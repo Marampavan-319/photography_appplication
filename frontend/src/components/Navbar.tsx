@@ -161,8 +161,11 @@ export function Navbar() {
             )}
           </Link>
 
-          {/* My Profile Dropdown - visible only to signed-in customers */}
-          {hydrated && isLoggedIn && (
+        </nav>
+
+        {/* Right Actions: Login/Profile CTA + Mobile Menu Button */}
+        <div className="flex items-center gap-2 shrink-0">
+          {hydrated && isLoggedIn ? (
             <div className="relative" ref={profRef}>
               <button
                 type="button"
@@ -171,17 +174,15 @@ export function Navbar() {
                   setCatOpen(false);
                 }}
                 aria-expanded={profOpen}
-                className={`inline-flex items-center gap-1 font-label text-sm font-semibold transition-colors px-3 py-1.5 rounded-full cursor-pointer ${
-                  isProfile || isSupport
-                    ? "bg-primary text-on-primary"
-                    : "text-on-surface-variant hover:text-primary"
-                }`}
+                aria-haspopup="true"
+                className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full bg-gold-shimmer text-on-tertiary font-label text-xs sm:text-sm font-semibold hover:opacity-95 transition-opacity shadow-sm cursor-pointer"
               >
-                <span>My Profile</span>
+                <User className="w-4 h-4" aria-hidden="true" />
+                <span className="max-w-24 truncate">
+                  {profile.name.split(" ")[0]}
+                </span>
                 <ChevronDown
-                  className={`w-4 h-4 transition-transform ${
-                    profOpen ? "rotate-180" : ""
-                  }`}
+                  className={`w-4 h-4 transition-transform ${profOpen ? "rotate-180" : ""}`}
                   aria-hidden="true"
                 />
               </button>
@@ -215,37 +216,20 @@ export function Navbar() {
                   >
                     Customer Support
                   </Link>
-                  {hydrated && isLoggedIn && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setProfOpen(false);
-                        logout();
-                      }}
-                      className="w-full text-left px-4 py-2 text-sm font-semibold text-error hover:bg-error-container/40 flex items-center gap-2 border-t border-outline-variant mt-1 pt-2 cursor-pointer"
-                    >
-                      <LogOut className="w-4 h-4" aria-hidden="true" />
-                      <span>Sign Out</span>
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setProfOpen(false);
+                      logout();
+                    }}
+                    className="w-full text-left px-4 py-2 text-sm font-semibold text-error hover:bg-error-container/40 flex items-center gap-2 border-t border-outline-variant mt-1 pt-2 cursor-pointer"
+                  >
+                    <LogOut className="w-4 h-4" aria-hidden="true" />
+                    <span>Sign Out</span>
+                  </button>
                 </div>
               )}
             </div>
-          )}
-        </nav>
-
-        {/* Right Actions: Login/Profile CTA + Mobile Menu Button */}
-        <div className="flex items-center gap-2 shrink-0">
-          {hydrated && isLoggedIn ? (
-            <Link
-              href="/profile"
-              className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full bg-gold-shimmer text-on-tertiary font-label text-xs sm:text-sm font-semibold hover:opacity-95 transition-opacity shadow-sm"
-            >
-              <User className="w-4 h-4" aria-hidden="true" />
-              <span className="max-w-24 truncate">
-                {profile.name.split(" ")[0]}
-              </span>
-            </Link>
           ) : (
             <Link
               href="/auth"
@@ -397,18 +381,6 @@ export function Navbar() {
               <span>Cart</span>
               {hydrated && <span>({cartCount})</span>}
             </Link>
-            {hydrated && isLoggedIn && (
-              <Link
-                href="/profile"
-                className={`px-3 py-2 rounded-md font-label text-xs font-semibold ${
-                  isProfile
-                    ? "bg-primary text-on-primary"
-                    : "text-on-surface hover:bg-primary-container"
-                }`}
-              >
-                My Profile &amp; Tracking
-              </Link>
-            )}
             <Link
               href="/support"
               className={`px-3 py-2 rounded-md font-label text-xs font-semibold ${
