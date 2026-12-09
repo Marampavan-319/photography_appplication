@@ -279,7 +279,7 @@ export default function ManufacturerPortalPage() {
             <div className="lg:col-span-6">
               <div className="rounded-2xl overflow-hidden border-4 border-tertiary border-gold-frame shadow-lg bg-primary">
                 <img
-                  src="/images/portal_manufacturer.jpg"
+                  src="/images/portal_ambassador.jpg"
                   alt="Mindful Photography Manufacturer Portal showcase"
                   className="w-full h-64 sm:h-72 md:h-80 object-cover"
                 />
