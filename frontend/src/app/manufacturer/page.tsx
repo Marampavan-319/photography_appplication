@@ -187,7 +187,7 @@ export default function ManufacturerPortalPage() {
 
           <div className="flex items-center gap-2 shrink-0">
             <Link
-              href="/auth"
+              href="/manufacturer/auth"
               className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-tertiary text-primary font-label text-xs font-semibold hover:bg-primary-container whitespace-nowrap"
             >
               <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
@@ -794,7 +794,7 @@ export default function ManufacturerPortalPage() {
             Lab
           </p>
           <div className="flex items-center gap-4">
-            <Link href="/auth" className="text-tertiary hover:underline">
+            <Link href="/manufacturer/auth" className="text-tertiary hover:underline">
               Login
             </Link>
             <Link href="/ambassador" className="text-tertiary hover:underline">
