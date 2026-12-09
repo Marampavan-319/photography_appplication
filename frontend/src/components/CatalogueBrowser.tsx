@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { ArrowUpDown, Search, SlidersHorizontal, X } from "lucide-react";
 import { CATEGORIES, PRODUCTS } from "@/data/catalogue";
 import { ProductCard } from "@/components/ProductCard";
+import { PAUSED_PRODUCTS_KEY } from "@/lib/portal-data";
 
 interface CatalogueBrowserProps {
   initialCategory?: string;
@@ -27,6 +28,27 @@ export function CatalogueBrowser({
   const [sortBy, setSortBy] = useState<
     "featured" | "price-asc" | "price-desc"
   >("featured");
+  const [pausedProductIds, setPausedProductIds] = useState<string[]>([]);
+
+  // Keep the customer catalogue synchronized with Manufacturer availability changes.
+  useEffect(() => {
+    const refreshPausedProducts = () => {
+      try {
+        const stored = window.localStorage.getItem(PAUSED_PRODUCTS_KEY);
+        const parsed: unknown = stored ? JSON.parse(stored) : [];
+        setPausedProductIds(Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === "string") : []);
+      } catch {
+        setPausedProductIds([]);
+      }
+    };
+    refreshPausedProducts();
+    window.addEventListener("mp-portal-data-updated", refreshPausedProducts);
+    window.addEventListener("storage", refreshPausedProducts);
+    return () => {
+      window.removeEventListener("mp-portal-data-updated", refreshPausedProducts);
+      window.removeEventListener("storage", refreshPausedProducts);
+    };
+  }, []);
 
   const selectedCategory =
     activeCategory !== undefined ? activeCategory : internalCat;
@@ -42,6 +64,7 @@ export function CatalogueBrowser({
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const list = PRODUCTS.filter((p) => {
+      if (pausedProductIds.includes(p.id)) return false;
       const matchCat =
         selectedCategory === "All" || p.category === selectedCategory;
       const matchSearch =
@@ -59,7 +82,7 @@ export function CatalogueBrowser({
       return [...list].sort((a, b) => b.price - a.price);
     }
     return list;
-  }, [selectedCategory, searchQuery, sortBy]);
+  }, [selectedCategory, searchQuery, sortBy, pausedProductIds]);
 
   return (
     <section
