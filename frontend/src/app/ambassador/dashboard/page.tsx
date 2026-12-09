@@ -15,6 +15,7 @@ import {
   Copy,
   Menu,
   ArrowLeft,
+  Package,
 } from "lucide-react";
 
 type AmbassadorSession = {
@@ -29,7 +30,8 @@ type Section =
   | "orders"
   | "commissions"
   | "profile"
-  | "notifications";
+  | "notifications"
+  | "showcase";
 
 const navigation: { id: Section; label: string; icon: React.ElementType }[] = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -37,6 +39,7 @@ const navigation: { id: Section; label: string; icon: React.ElementType }[] = [
   { id: "orders", label: "Customer Orders", icon: ClipboardList },
   { id: "commissions", label: "Commission & Payments", icon: Wallet },
   { id: "notifications", label: "Notifications", icon: Bell },
+  { id: "showcase", label: "Product Showcase", icon: Package },
 ];
 
 function EmptyState({
@@ -187,6 +190,10 @@ export default function AmbassadorDashboardPage() {
                   key={item.id}
                   type="button"
                   onClick={() => {
+                    if (item.id === "showcase") {
+                      router.push("/ambassador/showcase");
+                      return;
+                    }
                     setActiveSection(item.id);
                     setMobileNavOpen(false);
                   }}
