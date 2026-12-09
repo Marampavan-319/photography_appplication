@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Search, Package, ArrowUpDown } from "lucide-react";
 import { CATEGORIES, PRODUCTS, formatINR } from "@/data/catalogue";
 import { AMBASSADOR_SESSION_KEY, getAmbassadorSession } from "@/lib/ambassador-demo";
+import { PAUSED_PRODUCTS_KEY } from "@/lib/portal-data";
 
 export default function AmbassadorShowcasePage() {
   const router = useRouter();
@@ -13,6 +14,26 @@ export default function AmbassadorShowcasePage() {
   const [category, setCategory] = useState("All");
   const [query, setQuery] = useState("");
   const [sortBy, setSortBy] = useState("featured");
+  const [pausedProductIds, setPausedProductIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    const refreshPausedProducts = () => {
+      try {
+        const stored = window.localStorage.getItem(PAUSED_PRODUCTS_KEY);
+        const parsed: unknown = stored ? JSON.parse(stored) : [];
+        setPausedProductIds(Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === "string") : []);
+      } catch {
+        setPausedProductIds([]);
+      }
+    };
+    refreshPausedProducts();
+    window.addEventListener("mp-portal-data-updated", refreshPausedProducts);
+    window.addEventListener("storage", refreshPausedProducts);
+    return () => {
+      window.removeEventListener("mp-portal-data-updated", refreshPausedProducts);
+      window.removeEventListener("storage", refreshPausedProducts);
+    };
+  }, []);
 
   useEffect(() => {
     const session = getAmbassadorSession();
@@ -27,6 +48,7 @@ export default function AmbassadorShowcasePage() {
   const products = useMemo(() => {
     const term = query.trim().toLowerCase();
     const filtered = PRODUCTS.filter((product) =>
+      !pausedProductIds.includes(product.id) &&
       (category === "All" || product.category === category) &&
       (!term || product.name.toLowerCase().includes(term) ||
         product.description.toLowerCase().includes(term) ||
@@ -35,7 +57,7 @@ export default function AmbassadorShowcasePage() {
     if (sortBy === "price-low") return [...filtered].sort((a, b) => a.price - b.price);
     if (sortBy === "price-high") return [...filtered].sort((a, b) => b.price - a.price);
     return filtered;
-  }, [category, query, sortBy]);
+  }, [category, query, sortBy, pausedProductIds]);
 
   if (!ready) return <main className="min-h-screen grid place-items-center text-on-surface-variant">Opening product showcase...</main>;
 
