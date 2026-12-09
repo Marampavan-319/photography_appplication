@@ -36,9 +36,6 @@ export default function AmbassadorAuthPage() {
   return (
     <main className="flex-1 w-full max-w-xl mx-auto px-4 py-12">
       <div className="mb-7 text-center">
-        <p className="font-label text-xs font-semibold text-secondary uppercase tracking-wider">
-          Ambassador Access
-        </p>
         <h1 className="font-headline text-3xl md:text-4xl font-semibold text-primary mt-1">
           Welcome Back
         </h1>
@@ -54,7 +51,7 @@ export default function AmbassadorAuthPage() {
               Ambassador Sign In
             </h2>
             <p className="text-sm text-on-surface-variant mt-1">
-              Only approved and active ambassadors can access this portal.
+              Access your ambassador dashboard, referral activity, and commission details.
             </p>
           </div>
 
