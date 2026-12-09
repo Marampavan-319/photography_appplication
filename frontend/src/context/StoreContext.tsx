@@ -8,12 +8,7 @@ import React, {
   useState,
 } from "react";
 import {
-  DEFAULT_ADDRESSES,
-  DEFAULT_CART_ITEMS,
-  DEFAULT_CUSTOMER_PROFILE,
-  DEFAULT_ORDERS,
   DEFAULT_REVIEWS,
-  DEFAULT_WISHLIST_IDS,
   DEMO_CUSTOMER_PROFILE,
   ORDER_STAGES,
   getProductById,
@@ -30,7 +25,7 @@ import type {
 } from "@/types/store";
 
 const STORAGE_KEYS = {
-  SESSION: "mp_customer_session_v1",
+  SESSION: "mp_customer_session_v2",
   PROFILE: "mp_customer_profile_v1",
   WISHLIST: "mp_wishlist_v1",
   CART: "mp_cart_v1",
@@ -39,6 +34,35 @@ const STORAGE_KEYS = {
   REVIEWS: "mp_reviews_v1",
   TICKETS: "mp_support_tickets_v1",
 } as const;
+
+const EMPTY_CUSTOMER_PROFILE: CustomerProfile = {
+  id: "guest",
+  name: "",
+  email: "",
+  phone: "",
+  city: "",
+};
+
+function accountStorageKey(key: string, email: string | null): string {
+  const account = email ? encodeURIComponent(email.trim().toLowerCase()) : "guest";
+  return `${key}:${account}`;
+}
+
+function createProfileForEmail(email: string): CustomerProfile {
+  const normalizedEmail = email.trim().toLowerCase();
+  const name = normalizedEmail
+    .split("@")[0]
+    .replace(/[._-]+/g, " ")
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+
+  return {
+    id: `cust-${encodeURIComponent(normalizedEmail)}`,
+    name,
+    email: normalizedEmail,
+    phone: "",
+    city: "",
+  };
+}
 
 interface ToastState {
   id: number;
@@ -148,29 +172,59 @@ function writeLS<T>(key: string, value: T): void {
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [profile, setProfile] = useState<CustomerProfile>(DEFAULT_CUSTOMER_PROFILE);
-  const [wishlistIds, setWishlistIds] = useState<string[]>(DEFAULT_WISHLIST_IDS);
-  const [cart, setCart] = useState<CartItem[]>(DEFAULT_CART_ITEMS);
-  const [addresses, setAddresses] = useState<SavedAddress[]>(DEFAULT_ADDRESSES);
-  const [orders, setOrders] = useState<CustomerOrder[]>(DEFAULT_ORDERS);
+  const [accountEmail, setAccountEmail] = useState<string | null>(null);
+  const [profile, setProfile] = useState<CustomerProfile>(EMPTY_CUSTOMER_PROFILE);
+  const [wishlistIds, setWishlistIds] = useState<string[]>([]);
+  const [cart, setCart] = useState<CartItem[]>([]);
+  const [addresses, setAddresses] = useState<SavedAddress[]>([]);
+  const [orders, setOrders] = useState<CustomerOrder[]>([]);
   const [reviews, setReviews] = useState<ProductReview[]>(DEFAULT_REVIEWS);
   const [tickets, setTickets] = useState<SupportTicket[]>([]);
   const [toast, setToast] = useState<ToastState | null>(null);
 
+  const loadCustomerData = useCallback((email: string | null) => {
+    const normalizedEmail = email?.trim().toLowerCase() || null;
+    setProfile(
+      normalizedEmail
+        ? readLS<CustomerProfile>(
+            accountStorageKey(STORAGE_KEYS.PROFILE, normalizedEmail),
+            normalizedEmail === DEMO_CUSTOMER_PROFILE.email.toLowerCase()
+              ? DEMO_CUSTOMER_PROFILE
+              : createProfileForEmail(normalizedEmail)
+          )
+        : EMPTY_CUSTOMER_PROFILE
+    );
+    setWishlistIds(
+      readLS<string[]>(accountStorageKey(STORAGE_KEYS.WISHLIST, normalizedEmail), [])
+    );
+    setCart(readLS<CartItem[]>(accountStorageKey(STORAGE_KEYS.CART, normalizedEmail), []));
+    setAddresses(
+      readLS<SavedAddress[]>(accountStorageKey(STORAGE_KEYS.ADDRESSES, normalizedEmail), [])
+    );
+    setOrders(
+      readLS<CustomerOrder[]>(accountStorageKey(STORAGE_KEYS.ORDERS, normalizedEmail), [])
+    );
+    setTickets(
+      readLS<SupportTicket[]>(accountStorageKey(STORAGE_KEYS.TICKETS, normalizedEmail), [])
+    );
+  }, []);
+
   useEffect(() => {
     const id = window.setTimeout(() => {
-      setIsLoggedIn(readLS<boolean>(STORAGE_KEYS.SESSION, false));
-      setProfile(readLS<CustomerProfile>(STORAGE_KEYS.PROFILE, DEFAULT_CUSTOMER_PROFILE));
-      setWishlistIds(readLS<string[]>(STORAGE_KEYS.WISHLIST, DEFAULT_WISHLIST_IDS));
-      setCart(readLS<CartItem[]>(STORAGE_KEYS.CART, DEFAULT_CART_ITEMS));
-      setAddresses(readLS<SavedAddress[]>(STORAGE_KEYS.ADDRESSES, DEFAULT_ADDRESSES));
-      setOrders(readLS<CustomerOrder[]>(STORAGE_KEYS.ORDERS, DEFAULT_ORDERS));
+      const savedEmail = readLS<string | null>(STORAGE_KEYS.SESSION, null);
+      const sessionEmail =
+        typeof savedEmail === "string" && savedEmail.includes("@")
+          ? savedEmail.trim().toLowerCase()
+          : null;
+
+      setAccountEmail(sessionEmail);
+      setIsLoggedIn(Boolean(sessionEmail));
+      loadCustomerData(sessionEmail);
       setReviews(readLS<ProductReview[]>(STORAGE_KEYS.REVIEWS, DEFAULT_REVIEWS));
-      setTickets(readLS<SupportTicket[]>(STORAGE_KEYS.TICKETS, []));
       setHydrated(true);
     }, 0);
     return () => window.clearTimeout(id);
-  }, []);
+  }, [loadCustomerData]);
 
   const showToast = useCallback(
     (message: string, tone: "success" | "error" | "info" = "success") => {
@@ -197,44 +251,44 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           error: "Password must be at least 4 characters.",
         };
       }
-      setIsLoggedIn(true);
-      writeLS(STORAGE_KEYS.SESSION, true);
 
-      if (trimmedEmail === DEMO_CUSTOMER_PROFILE.email) {
-        setProfile(DEMO_CUSTOMER_PROFILE);
-        writeLS(STORAGE_KEYS.PROFILE, DEMO_CUSTOMER_PROFILE);
-        showToast(`Welcome back, ${DEMO_CUSTOMER_PROFILE.name}!`);
-      } else {
-        setProfile((prev) => {
-          const next =
-            prev.email.toLowerCase() === trimmedEmail
-              ? prev
-              : {
-                  ...prev,
-                  email: trimmedEmail,
-                  name:
-                    prev.email === DEFAULT_CUSTOMER_PROFILE.email &&
-                    trimmedEmail !== DEFAULT_CUSTOMER_PROFILE.email
-                      ? trimmedEmail.split("@")[0].replace(/[._]/g, " ")
-                      : prev.name,
-                };
-          writeLS(STORAGE_KEYS.PROFILE, next);
-          return next;
-        });
-        showToast("Signed in to your customer account.");
-      }
+      setAccountEmail(trimmedEmail);
+      setIsLoggedIn(true);
+      writeLS(STORAGE_KEYS.SESSION, trimmedEmail);
+      loadCustomerData(trimmedEmail);
+
+      const accountProfile = readLS<CustomerProfile>(
+        accountStorageKey(STORAGE_KEYS.PROFILE, trimmedEmail),
+        trimmedEmail === DEMO_CUSTOMER_PROFILE.email.toLowerCase()
+          ? DEMO_CUSTOMER_PROFILE
+          : createProfileForEmail(trimmedEmail)
+      );
+      writeLS(accountStorageKey(STORAGE_KEYS.PROFILE, trimmedEmail), accountProfile);
+      setProfile(accountProfile);
+      showToast(
+        trimmedEmail === DEMO_CUSTOMER_PROFILE.email.toLowerCase()
+          ? `Welcome back, ${DEMO_CUSTOMER_PROFILE.name}!`
+          : "Signed in to your customer account."
+      );
       return { ok: true };
     },
-    [showToast]
+    [loadCustomerData, showToast]
   );
 
   const loginDemo = useCallback(() => {
+    const email = DEMO_CUSTOMER_PROFILE.email.toLowerCase();
+    setAccountEmail(email);
     setIsLoggedIn(true);
-    setProfile(DEMO_CUSTOMER_PROFILE);
-    writeLS(STORAGE_KEYS.SESSION, true);
-    writeLS(STORAGE_KEYS.PROFILE, DEMO_CUSTOMER_PROFILE);
-    showToast(`Signed in as ${DEMO_CUSTOMER_PROFILE.name} (Demo Customer)`);
-  }, [showToast]);
+    writeLS(STORAGE_KEYS.SESSION, email);
+    loadCustomerData(email);
+    const demoProfile = readLS<CustomerProfile>(
+      accountStorageKey(STORAGE_KEYS.PROFILE, email),
+      DEMO_CUSTOMER_PROFILE
+    );
+    writeLS(accountStorageKey(STORAGE_KEYS.PROFILE, email), demoProfile);
+    setProfile(demoProfile);
+    showToast(`Signed in as ${demoProfile.name} (Demo Customer)`);
+  }, [loadCustomerData, showToast]);
 
   const registerCustomer = useCallback(
     (data: { name: string; email: string; phone: string; password: string }) => {
@@ -264,32 +318,36 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         phone,
         city: "Bengaluru, Karnataka",
       };
+      setAccountEmail(email);
       setIsLoggedIn(true);
+      writeLS(STORAGE_KEYS.SESSION, email);
+      writeLS(accountStorageKey(STORAGE_KEYS.PROFILE, email), nextProfile);
+      loadCustomerData(email);
       setProfile(nextProfile);
-      writeLS(STORAGE_KEYS.SESSION, true);
-      writeLS(STORAGE_KEYS.PROFILE, nextProfile);
       showToast(`Account created! Welcome, ${name}.`);
       return { ok: true };
     },
-    [showToast]
+    [loadCustomerData, showToast]
   );
 
   const logout = useCallback(() => {
     setIsLoggedIn(false);
-    writeLS(STORAGE_KEYS.SESSION, false);
+    setAccountEmail(null);
+    window.localStorage.removeItem(STORAGE_KEYS.SESSION);
+    loadCustomerData(null);
     showToast("You have been logged out.", "info");
-  }, [showToast]);
+  }, [loadCustomerData, showToast]);
 
   const updateProfile = useCallback(
     (updated: Partial<CustomerProfile>) => {
       setProfile((prev) => {
         const next = { ...prev, ...updated };
-        writeLS(STORAGE_KEYS.PROFILE, next);
+        writeLS(accountStorageKey(STORAGE_KEYS.PROFILE, accountEmail), next);
         return next;
       });
       showToast("Profile details updated.");
     },
-    [showToast]
+    [accountEmail, showToast]
   );
 
   const isWishlisted = useCallback(
@@ -305,7 +363,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         const next = exists
           ? prev.filter((id) => id !== productId)
           : [productId, ...prev];
-        writeLS(STORAGE_KEYS.WISHLIST, next);
+        writeLS(accountStorageKey(STORAGE_KEYS.WISHLIST, accountEmail), next);
         showToast(
           exists
             ? `Removed ${prod?.name ?? "item"} from Wishlist.`
@@ -323,7 +381,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const prod = getProductById(productId);
       setWishlistIds((prev) => {
         const next = prev.filter((id) => id !== productId);
-        writeLS(STORAGE_KEYS.WISHLIST, next);
+        writeLS(accountStorageKey(STORAGE_KEYS.WISHLIST, accountEmail), next);
         return next;
       });
       showToast(`Removed ${prod?.name ?? "item"} from Wishlist.`, "info");
@@ -389,7 +447,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           };
           next = [newItem, ...prev];
         }
-        writeLS(STORAGE_KEYS.CART, next);
+        writeLS(accountStorageKey(STORAGE_KEYS.CART, accountEmail), next);
         return next;
       });
 
@@ -412,7 +470,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       if (!res.ok) return res;
       setWishlistIds((prev) => {
         const next = prev.filter((id) => id !== productId);
-        writeLS(STORAGE_KEYS.WISHLIST, next);
+        writeLS(accountStorageKey(STORAGE_KEYS.WISHLIST, accountEmail), next);
         return next;
       });
       showToast(`Moved ${product.name} to your Shopping Cart.`);
@@ -428,7 +486,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         const nextQty = Math.max(1, item.qty + delta);
         return { ...item, qty: nextQty };
       });
-      writeLS(STORAGE_KEYS.CART, next);
+      writeLS(accountStorageKey(STORAGE_KEYS.CART, accountEmail), next);
       return next;
     });
   }, []);
@@ -438,7 +496,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       setCart((prev) => {
         const target = prev.find((i) => i.cartItemId === cartItemId);
         const next = prev.filter((i) => i.cartItemId !== cartItemId);
-        writeLS(STORAGE_KEYS.CART, next);
+        writeLS(accountStorageKey(STORAGE_KEYS.CART, accountEmail), next);
         if (target) {
           showToast(`Removed ${target.name} from cart.`, "info");
         }
@@ -450,7 +508,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const clearCart = useCallback(() => {
     setCart([]);
-    writeLS(STORAGE_KEYS.CART, []);
+    writeLS(accountStorageKey(STORAGE_KEYS.CART, accountEmail), []);
   }, []);
 
   const addAddress = useCallback(
@@ -463,7 +521,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           ...base,
           { ...addr, id: "addr-" + Date.now() },
         ];
-        writeLS(STORAGE_KEYS.ADDRESSES, next);
+        writeLS(accountStorageKey(STORAGE_KEYS.ADDRESSES, accountEmail), next);
         return next;
       });
       showToast("Delivery address added.");
@@ -480,7 +538,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           }
           return a.id === id ? { ...a, ...addr } : a;
         });
-        writeLS(STORAGE_KEYS.ADDRESSES, next);
+        writeLS(accountStorageKey(STORAGE_KEYS.ADDRESSES, accountEmail), next);
         return next;
       });
       showToast("Address updated.");
@@ -495,7 +553,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         if (filtered.length > 0 && !filtered.some((a) => a.isDefault)) {
           filtered[0] = { ...filtered[0], isDefault: true };
         }
-        writeLS(STORAGE_KEYS.ADDRESSES, filtered);
+        writeLS(accountStorageKey(STORAGE_KEYS.ADDRESSES, accountEmail), filtered);
         return filtered;
       });
       showToast("Address removed.", "info");
@@ -507,7 +565,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     (id: string) => {
       setAddresses((prev) => {
         const next = prev.map((a) => ({ ...a, isDefault: a.id === id }));
-        writeLS(STORAGE_KEYS.ADDRESSES, next);
+        writeLS(accountStorageKey(STORAGE_KEYS.ADDRESSES, accountEmail), next);
         return next;
       });
       showToast("Default delivery address updated.");
@@ -567,11 +625,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
       setOrders((prev) => {
         const next = [newOrder, ...prev];
-        writeLS(STORAGE_KEYS.ORDERS, next);
+        writeLS(accountStorageKey(STORAGE_KEYS.ORDERS, accountEmail), next);
         return next;
       });
       setCart([]);
-      writeLS(STORAGE_KEYS.CART, []);
+      writeLS(accountStorageKey(STORAGE_KEYS.CART, accountEmail), []);
       showToast(`Order #${newOrder.orderNumber} confirmed!`);
       return newOrder;
     },
@@ -590,7 +648,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             status: ORDER_STAGES[nextIdx],
           };
         });
-        writeLS(STORAGE_KEYS.ORDERS, next);
+        writeLS(accountStorageKey(STORAGE_KEYS.ORDERS, accountEmail), next);
         return next;
       });
       showToast("Order tracking stage updated.");
@@ -658,7 +716,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       };
       setTickets((prev) => {
         const next = [newTicket, ...prev];
-        writeLS(STORAGE_KEYS.TICKETS, next);
+        writeLS(accountStorageKey(STORAGE_KEYS.TICKETS, accountEmail), next);
         return next;
       });
       showToast(`Support ticket #${newTicket.id} received. Studio Care will reply shortly.`);
