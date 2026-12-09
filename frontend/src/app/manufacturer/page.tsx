@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowLeft,
+  LogIn,
   Bell,
   CheckCircle2,
   ClipboardCheck,
@@ -187,11 +187,11 @@ export default function ManufacturerPortalPage() {
 
           <div className="flex items-center gap-2 shrink-0">
             <Link
-              href="/"
+              href="/auth"
               className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-tertiary text-primary font-label text-xs font-semibold hover:bg-primary-container whitespace-nowrap"
             >
-              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Customer Storefront</span>
+              <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Login</span>
             </Link>
             <button
               type="button"
@@ -794,8 +794,8 @@ export default function ManufacturerPortalPage() {
             Lab
           </p>
           <div className="flex items-center gap-4">
-            <Link href="/" className="text-tertiary hover:underline">
-              Customer Portal
+            <Link href="/auth" className="text-tertiary hover:underline">
+              Login
             </Link>
             <Link href="/ambassador" className="text-tertiary hover:underline">
               Ambassador Portal
