@@ -1,3 +1,5 @@
+import { listManufacturerCustomers, listManufacturerOrders, readApprovedAmbassadors } from "@/lib/portal-data";
+
 export type AmbassadorAccount = {
   id: string;
   name: string;
@@ -47,9 +49,14 @@ export const AMBASSADOR_ACCOUNTS: AmbassadorAccount[] = [
   },
 ];
 
+export function getAmbassadorAccounts(): AmbassadorAccount[] {
+  const approved = typeof window === "undefined" ? [] : readApprovedAmbassadors();
+  return [...AMBASSADOR_ACCOUNTS, ...approved.map(({ id, name, email, password, referralCode }) => ({ id, name, email, password, referralCode }))];
+}
+
 export function authenticateAmbassador(email: string, password: string): AmbassadorAccount | null {
   const normalizedEmail = email.trim().toLowerCase();
-  return AMBASSADOR_ACCOUNTS.find(
+  return getAmbassadorAccounts().find(
     (account) => account.email.toLowerCase() === normalizedEmail && account.password === password
   ) ?? null;
 }
@@ -70,7 +77,7 @@ export function getAmbassadorSession(): AmbassadorSession | null {
 
   try {
     const session = JSON.parse(raw) as AmbassadorSession;
-    const account = AMBASSADOR_ACCOUNTS.find(
+    const account = getAmbassadorAccounts().find(
       (item) => item.id === session.ambassadorId && item.email.toLowerCase() === session.email.toLowerCase()
     );
     return account ? session : null;
@@ -94,10 +101,13 @@ export function getAmbassadorWorkspace(ambassadorId: string): AmbassadorWorkspac
     }
   }
 
+  const referralCode = account.referralCode;
+  const customers = listManufacturerCustomers().filter((customer) => customer.referredBy === referralCode);
+  const orders = listManufacturerOrders().filter((order) => order.referralCode === referralCode);
   const workspace: AmbassadorWorkspace = {
     ambassadorId,
-    customers: [],
-    orders: [],
+    customers,
+    orders,
     commissions: [],
     notifications: [],
   };
