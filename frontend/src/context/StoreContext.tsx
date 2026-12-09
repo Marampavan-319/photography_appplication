@@ -373,7 +373,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         return next;
       });
     },
-    [showToast]
+    [accountEmail, showToast]
   );
 
   const removeFromWishlist = useCallback(
@@ -386,7 +386,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       });
       showToast(`Removed ${prod?.name ?? "item"} from Wishlist.`, "info");
     },
-    [showToast]
+    [accountEmail, showToast]
   );
 
   const addToCart = useCallback(
@@ -454,7 +454,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       showToast(`Added ${product.name} with your photo to Shopping Cart.`);
       return { ok: true };
     },
-    [showToast]
+    [accountEmail, showToast]
   );
 
   const moveWishlistToCart = useCallback(
@@ -476,7 +476,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       showToast(`Moved ${product.name} to your Shopping Cart.`);
       return { ok: true };
     },
-    [addToCart, showToast]
+    [accountEmail, addToCart, showToast]
   );
 
   const updateCartQty = useCallback((cartItemId: string, delta: number) => {
@@ -489,7 +489,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       writeLS(accountStorageKey(STORAGE_KEYS.CART, accountEmail), next);
       return next;
     });
-  }, []);
+  }, [accountEmail]);
 
   const removeFromCart = useCallback(
     (cartItemId: string) => {
@@ -503,13 +503,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         return next;
       });
     },
-    [showToast]
+    [accountEmail, showToast]
   );
 
   const clearCart = useCallback(() => {
     setCart([]);
     writeLS(accountStorageKey(STORAGE_KEYS.CART, accountEmail), []);
-  }, []);
+  }, [accountEmail]);
 
   const addAddress = useCallback(
     (addr: Omit<SavedAddress, "id">) => {
@@ -526,7 +526,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       });
       showToast("Delivery address added.");
     },
-    [showToast]
+    [accountEmail, showToast]
   );
 
   const updateAddress = useCallback(
@@ -543,7 +543,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       });
       showToast("Address updated.");
     },
-    [showToast]
+    [accountEmail, showToast]
   );
 
   const deleteAddress = useCallback(
@@ -558,7 +558,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       });
       showToast("Address removed.", "info");
     },
-    [showToast]
+    [accountEmail, showToast]
   );
 
   const setDefaultAddress = useCallback(
@@ -570,7 +570,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       });
       showToast("Default delivery address updated.");
     },
-    [showToast]
+    [accountEmail, showToast]
   );
 
   const cartCount = cart.reduce((sum, i) => sum + i.qty, 0);
@@ -633,7 +633,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       showToast(`Order #${newOrder.orderNumber} confirmed!`);
       return newOrder;
     },
-    [cart, showToast]
+    [accountEmail, cart, showToast]
   );
 
   const advanceOrderStage = useCallback(
@@ -653,7 +653,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       });
       showToast("Order tracking stage updated.");
     },
-    [showToast]
+    [accountEmail, showToast]
   );
 
   const addReview = useCallback(
@@ -722,7 +722,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       showToast(`Support ticket #${newTicket.id} received. Studio Care will reply shortly.`);
       return newTicket;
     },
-    [showToast]
+    [accountEmail, showToast]
   );
 
   return (
