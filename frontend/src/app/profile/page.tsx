@@ -208,7 +208,7 @@ function ProfileInner({ initialTab }: { initialTab: ProfileTab }) {
             </button>
           ) : (
             <Link
-              href="/auth"
+              href="/customer/auth"
               className="px-5 py-2.5 rounded-full bg-primary text-on-primary font-label text-xs font-semibold hover:bg-secondary"
             >
               Sign In / Switch User
