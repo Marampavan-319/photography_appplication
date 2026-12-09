@@ -82,14 +82,23 @@ export default function AmbassadorDashboardPage() {
 
   useEffect(() => {
     if (!session) return;
-    const refreshWorkspace = () => setWorkspace(getAmbassadorWorkspace(session.ambassadorId));
+    const refreshWorkspace = () => {
+      const currentSession = getAmbassadorSession();
+      if (!currentSession) {
+        window.localStorage.removeItem(AMBASSADOR_SESSION_KEY);
+        setSession(null);
+        router.replace("/ambassador/auth");
+        return;
+      }
+      setWorkspace(getAmbassadorWorkspace(currentSession.ambassadorId));
+    };
     window.addEventListener("mp-portal-data-updated", refreshWorkspace);
     window.addEventListener("storage", refreshWorkspace);
     return () => {
       window.removeEventListener("mp-portal-data-updated", refreshWorkspace);
       window.removeEventListener("storage", refreshWorkspace);
     };
-  }, [session]);
+  }, [session, router]);
 
   function handleLogout() {
     window.localStorage.removeItem(AMBASSADOR_SESSION_KEY);
