@@ -163,7 +163,6 @@ export function Navbar() {
 
           {/* My Profile Dropdown - visible only to signed-in customers */}
           {hydrated && isLoggedIn && (
-            {/* My Profile Dropdown */}
             <div className="relative" ref={profRef}>
               <button
                 type="button"
