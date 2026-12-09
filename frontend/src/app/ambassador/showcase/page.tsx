@@ -5,8 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Search, Package, ArrowUpDown } from "lucide-react";
 import { CATEGORIES, PRODUCTS, formatINR } from "@/data/catalogue";
-
-type AmbassadorSession = { email: string; name: string; signedInAt: string };
+import { AMBASSADOR_SESSION_KEY, getAmbassadorSession } from "@/lib/ambassador-demo";
 
 export default function AmbassadorShowcasePage() {
   const router = useRouter();
@@ -16,20 +15,13 @@ export default function AmbassadorShowcasePage() {
   const [sortBy, setSortBy] = useState("featured");
 
   useEffect(() => {
-    const raw = window.localStorage.getItem("mp_ambassador_session_v1");
-    if (!raw) { router.replace("/ambassador/auth"); return; }
-    try {
-      const session = JSON.parse(raw) as AmbassadorSession;
-      if (session.email !== "pavandivyesh143@gmail.com") {
-        window.localStorage.removeItem("mp_ambassador_session_v1");
-        router.replace("/ambassador/auth");
-        return;
-      }
-      setReady(true);
-    } catch {
-      window.localStorage.removeItem("mp_ambassador_session_v1");
+    const session = getAmbassadorSession();
+    if (!session) {
+      window.localStorage.removeItem(AMBASSADOR_SESSION_KEY);
       router.replace("/ambassador/auth");
+      return;
     }
+    setReady(true);
   }, [router]);
 
   const products = useMemo(() => {
