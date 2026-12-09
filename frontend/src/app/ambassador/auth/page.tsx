@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { CheckCircle2, KeyRound, ShieldCheck } from "lucide-react";
 
 export default function AmbassadorAuthPage() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [notice, setNotice] = useState("");
@@ -15,9 +16,30 @@ export default function AmbassadorAuthPage() {
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setNotice(
-      "Ambassador authentication is not connected yet. Approved-account verification will be enabled when the backend is implemented."
+    setNotice("");
+
+    // Frontend-only demo credentials. Replace this check with server-side
+    // authentication when the backend is connected.
+    const validEmail = "pavandivyesh143@gmail.com";
+    const validPassword = "Pavan@1092";
+
+    if (
+      email.trim().toLowerCase() !== validEmail ||
+      password !== validPassword
+    ) {
+      setNotice("Invalid email address or password.");
+      return;
+    }
+
+    window.localStorage.setItem(
+      "mp_ambassador_session_v1",
+      JSON.stringify({
+        email: validEmail,
+        name: "Pavan Divyesh",
+        signedInAt: new Date().toISOString(),
+      })
     );
+    router.push("/ambassador/dashboard");
   }
 
   function handleForgotSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -193,7 +215,7 @@ export default function AmbassadorAuthPage() {
 
         <div className="mt-6 pt-4 border-t border-outline-variant flex items-center justify-center gap-2 text-xs text-on-surface-variant">
           <ShieldCheck className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
-          <span>Separate ambassador access. Authentication will be connected when the backend is implemented.</span>
+          <span>Demo Ambassador access. This browser-only sign-in will be replaced by secure backend authentication.</span>
         </div>
       </section>
       </div>
