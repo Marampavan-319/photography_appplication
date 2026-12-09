@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import {
-  ArrowLeft,
+  LogIn,
   ArrowRight,
   Award,
   Camera,
@@ -126,11 +126,11 @@ export default function AmbassadorPortalPage() {
 
           <div className="flex items-center gap-2 shrink-0">
             <Link
-              href="/"
+              href="/auth"
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary text-on-primary font-label text-xs font-semibold hover:bg-secondary whitespace-nowrap"
             >
-              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Customer Storefront</span>
+              <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Login</span>
             </Link>
             <button
               type="button"
@@ -603,8 +603,8 @@ export default function AmbassadorPortalPage() {
             >
               Referral Link &amp; Code
             </button>
-            <Link href="/" className="text-sm text-tertiary hover:underline">
-              Customer Storefront
+            <Link href="/auth" className="text-sm text-tertiary hover:underline">
+              Login
             </Link>
             <Link
               href="/manufacturer"
