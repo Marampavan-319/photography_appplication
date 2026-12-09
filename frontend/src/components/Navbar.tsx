@@ -185,49 +185,75 @@ export function Navbar() {
                   aria-hidden="true"
                 />
               </button>
-              {profOpen && (
-                <div className="absolute right-0 mt-3 w-60 bg-surface-container-lowest rounded-md border-4 border-tertiary border-gold-frame shadow-lg py-2 z-50">
-                  <Link
-                    href="/profile?tab=details"
-                    onClick={() => setProfOpen(false)}
-                    className="block px-4 py-2 text-sm text-on-surface hover:bg-primary-container hover:text-primary"
-                  >
-                    Personal Details &amp; Addresses
-                  </Link>
-                  <Link
-                    href="/profile?tab=orders"
-                    onClick={() => setProfOpen(false)}
-                    className="block px-4 py-2 text-sm text-on-surface hover:bg-primary-container hover:text-primary"
-                  >
-                    Order History &amp; Tracking
-                  </Link>
-                  <Link
-                    href="/support#reviews"
-                    onClick={() => setProfOpen(false)}
-                    className="block px-4 py-2 text-sm text-on-surface hover:bg-primary-container hover:text-primary"
-                  >
-                    Reviews &amp; Ratings
-                  </Link>
-                  <Link
-                    href="/support#support"
-                    onClick={() => setProfOpen(false)}
-                    className="block px-4 py-2 text-sm text-on-surface hover:bg-primary-container hover:text-primary"
-                  >
-                    Customer Support
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setProfOpen(false);
-                      logout();
-                    }}
-                    className="w-full text-left px-4 py-2 text-sm font-semibold text-error hover:bg-error-container/40 flex items-center gap-2 border-t border-outline-variant mt-1 pt-2 cursor-pointer"
-                  >
-                    <LogOut className="w-4 h-4" aria-hidden="true" />
-                    <span>Sign Out</span>
-                  </button>
+              <div
+                aria-hidden={!profOpen}
+                className={`absolute right-0 top-full mt-2 w-72 origin-top-right rounded-2xl border border-black/5 bg-white py-2 text-gray-800 shadow-[0_16px_40px_rgba(0,0,0,0.16)] z-50 transition-all duration-150 ease-out motion-reduce:transition-none ${
+                  profOpen
+                    ? "pointer-events-auto translate-y-0 scale-100 opacity-100"
+                    : "pointer-events-none -translate-y-1 scale-95 opacity-0"
+                }`}
+              >
+                <div className="flex items-center gap-3 px-4 py-3">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#f5e8c8] text-[#6b3d52]">
+                    <User className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-gray-900">
+                      {profile.name || "Customer"}
+                    </p>
+                    <p className="text-xs text-gray-500">Your account</p>
+                  </div>
                 </div>
-              )}
+
+                <div className="mx-3 my-1 border-t border-gray-200" />
+
+                <Link
+                  href="/profile?tab=details"
+                  onClick={() => setProfOpen(false)}
+                  className="flex items-center gap-3 px-4 py-2.5 text-sm transition-colors hover:bg-gray-100"
+                >
+                  <User className="h-4 w-4 text-gray-500" aria-hidden="true" />
+                  <span>Personal Details &amp; Addresses</span>
+                </Link>
+                <Link
+                  href="/profile?tab=orders"
+                  onClick={() => setProfOpen(false)}
+                  className="flex items-center gap-3 px-4 py-2.5 text-sm transition-colors hover:bg-gray-100"
+                >
+                  <ShoppingBag className="h-4 w-4 text-gray-500" aria-hidden="true" />
+                  <span>Order History &amp; Tracking</span>
+                </Link>
+                <Link
+                  href="/support#reviews"
+                  onClick={() => setProfOpen(false)}
+                  className="flex items-center gap-3 px-4 py-2.5 text-sm transition-colors hover:bg-gray-100"
+                >
+                  <Heart className="h-4 w-4 text-gray-500" aria-hidden="true" />
+                  <span>Reviews &amp; Ratings</span>
+                </Link>
+                <Link
+                  href="/support#support"
+                  onClick={() => setProfOpen(false)}
+                  className="flex items-center gap-3 px-4 py-2.5 text-sm transition-colors hover:bg-gray-100"
+                >
+                  <Camera className="h-4 w-4 text-gray-500" aria-hidden="true" />
+                  <span>Customer Support</span>
+                </Link>
+
+                <div className="mx-3 my-1 border-t border-gray-200" />
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setProfOpen(false);
+                    logout();
+                  }}
+                  className="flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm font-medium text-red-600 transition-colors hover:bg-red-50"
+                >
+                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                  <span>Sign Out</span>
+                </button>
+              </div>
             </div>
           ) : (
             <Link
