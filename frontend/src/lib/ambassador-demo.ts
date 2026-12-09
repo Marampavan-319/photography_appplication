@@ -53,11 +53,30 @@ export const AMBASSADOR_ACCOUNTS: AmbassadorAccount[] = [
     password: "DemoAmb@2026",
     referralCode: "AMB-THREE-0003",
   },
+  {
+    id: "AMB-0004",
+    name: "Meera Kapoor",
+    email: "meera.kapoor@demo.mindfulphoto.in",
+    password: "DemoAmb@2026",
+    referralCode: "MP-DEMO-004",
+  },
 ];
 
 export function getAmbassadorAccounts(): AmbassadorAccount[] {
   const approved = typeof window === "undefined" ? [] : readApprovedAmbassadors();
-  return [...AMBASSADOR_ACCOUNTS, ...approved.filter((account) => account.active !== false).map(({ id, name, email, password, referralCode }) => ({ id, name, email, password, referralCode }))];
+  const merged = [...AMBASSADOR_ACCOUNTS];
+  approved.filter((account) => account.active !== false).forEach((account) => {
+    if (!merged.some((item) => item.id === account.id || item.email.toLowerCase() === account.email.toLowerCase())) {
+      merged.push({
+        id: account.id,
+        name: account.name,
+        email: account.email,
+        password: account.password,
+        referralCode: account.referralCode,
+      });
+    }
+  });
+  return merged;
 }
 
 export function authenticateAmbassador(email: string, password: string): AmbassadorAccount | null {
