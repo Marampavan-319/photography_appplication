@@ -52,7 +52,7 @@ export default function AmbassadorAuthPage() {
               Ambassador Sign In
             </h2>
             <p className="text-sm text-on-surface-variant mt-1">
-              Access your saved wishlist, delivery addresses, and order tracking.
+              Sign in to access your approved Ambassador workspace.
             </p>
           </div>
 
@@ -189,15 +189,6 @@ export default function AmbassadorAuthPage() {
             </form>
           )}
 
-          <p className="text-center text-sm text-on-surface-variant pt-1">
-            Not an ambassador yet?{" "}
-            <Link
-              href="/ambassador/request"
-              className="font-semibold text-secondary hover:text-primary underline underline-offset-2"
-            >
-              Apply here
-            </Link>
-          </p>
         </div>
 
         <div className="mt-6 pt-4 border-t border-outline-variant flex items-center justify-center gap-2 text-xs text-on-surface-variant">
