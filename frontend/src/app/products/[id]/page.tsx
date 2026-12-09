@@ -1,6 +1,6 @@
 "use client";
 
-import React, { use, useMemo, useState } from "react";
+import React, { use, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -17,6 +17,7 @@ import { useStore } from "@/context/StoreContext";
 import { ProductCard } from "@/components/ProductCard";
 import { CustomerPhotoUpload } from "@/components/CustomerPhotoUpload";
 import type { Product, UploadedCustomerPhoto } from "@/types/store";
+import { isProductPaused } from "@/lib/portal-data";
 
 export default function ProductDetailsPage({
   params,
@@ -25,6 +26,20 @@ export default function ProductDetailsPage({
 }) {
   const { id } = use(params);
   const product = getProductById(id);
+  const [paused, setPaused] = useState(false);
+  const [availabilityReady, setAvailabilityReady] = useState(false);
+
+  useEffect(() => {
+    const refreshAvailability = () => setPaused(isProductPaused(id));
+    refreshAvailability();
+    setAvailabilityReady(true);
+    window.addEventListener("mp-portal-data-updated", refreshAvailability);
+    window.addEventListener("storage", refreshAvailability);
+    return () => {
+      window.removeEventListener("mp-portal-data-updated", refreshAvailability);
+      window.removeEventListener("storage", refreshAvailability);
+    };
+  }, [id]);
 
   if (!product) {
     return (
@@ -43,6 +58,18 @@ export default function ProductDetailsPage({
           <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           <span>Return to Catalogue</span>
         </Link>
+      </main>
+    );
+  }
+
+  if (!availabilityReady) return <main className="flex-1 grid place-items-center py-16 text-sm text-on-surface-variant">Checking product availability...</main>;
+
+  if (paused) {
+    return (
+      <main className="flex-1 max-w-4xl mx-auto px-4 py-16 text-center">
+        <h1 className="font-headline text-3xl font-semibold text-primary">Currently Unavailable</h1>
+        <p className="mt-3 text-sm text-on-surface-variant">This product is temporarily unavailable and cannot be ordered right now.</p>
+        <Link href="/products" className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-on-primary">Return to Catalogue</Link>
       </main>
     );
   }
