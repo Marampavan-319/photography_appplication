@@ -5,8 +5,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, CheckCircle2, Image as ImageIcon } from "lucide-react";
 import { getProductById, formatINR } from "@/data/catalogue";
-
-type AmbassadorSession = { email: string; name: string; signedInAt: string };
+import { AMBASSADOR_SESSION_KEY, getAmbassadorSession } from "@/lib/ambassador-demo";
 
 export default function AmbassadorShowcaseProductPage() {
   const router = useRouter();
@@ -16,20 +15,13 @@ export default function AmbassadorShowcaseProductPage() {
   const product = getProductById(params.id);
 
   useEffect(() => {
-    const raw = window.localStorage.getItem("mp_ambassador_session_v1");
-    if (!raw) { router.replace("/ambassador/auth"); return; }
-    try {
-      const session = JSON.parse(raw) as AmbassadorSession;
-      if (session.email !== "pavandivyesh143@gmail.com") {
-        window.localStorage.removeItem("mp_ambassador_session_v1");
-        router.replace("/ambassador/auth");
-        return;
-      }
-      setReady(true);
-    } catch {
-      window.localStorage.removeItem("mp_ambassador_session_v1");
+    const session = getAmbassadorSession();
+    if (!session) {
+      window.localStorage.removeItem(AMBASSADOR_SESSION_KEY);
       router.replace("/ambassador/auth");
+      return;
     }
+    setReady(true);
   }, [router]);
 
   if (!ready) return <main className="min-h-screen grid place-items-center text-on-surface-variant">Opening product details...</main>;
