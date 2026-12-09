@@ -5,7 +5,6 @@ export const APPROVED_AMBASSADORS_KEY = "mp_approved_ambassadors_v1";
 export const PAUSED_PRODUCTS_KEY = "mp_paused_products_v1";
 export const CUSTOMER_PROFILE_PREFIX = "mp_customer_profile_v1:";
 export const CUSTOMER_ORDERS_PREFIX = "mp_orders_v1:";
-export const CUSTOMER_STATUS_PREFIX = "mp_customer_status_v1:";
 
 export type ApplicationStatus = "Pending" | "Approved" | "Rejected";
 
@@ -35,7 +34,6 @@ export type ApprovedAmbassador = {
 };
 
 export type ManufacturerCustomer = CustomerProfile & {
-  status: "Active" | "Inactive";
   orderCount: number;
   totalSpend: number;
 };
@@ -93,12 +91,8 @@ export function listManufacturerCustomers(): ManufacturerCustomer[] {
       const orders = parseArray<CustomerOrder>(
         window.localStorage.getItem(`${CUSTOMER_ORDERS_PREFIX}${encodeURIComponent(email)}`)
       );
-      const status = window.localStorage.getItem(`${CUSTOMER_STATUS_PREFIX}${encodeURIComponent(email)}`) === "Inactive"
-        ? "Inactive"
-        : "Active";
       customers.push({
         ...profile,
-        status,
         orderCount: orders.length,
         totalSpend: orders.reduce((sum, order) => sum + (Number(order.total) || 0), 0),
       });
@@ -137,20 +131,6 @@ export function listManufacturerOrders(): ManufacturerOrder[] {
   }
 
   return orders.sort((a, b) => b.id.localeCompare(a.id));
-}
-
-export function isManufacturerCustomerActive(email: string): boolean {
-  if (typeof window === "undefined") return true;
-  return window.localStorage.getItem(`${CUSTOMER_STATUS_PREFIX}${encodeURIComponent(email.trim().toLowerCase())}`) !== "Inactive";
-}
-
-export function setManufacturerCustomerStatus(email: string, status: "Active" | "Inactive"): void {
-  const normalizedEmail = email.trim().toLowerCase();
-  window.localStorage.setItem(
-    `${CUSTOMER_STATUS_PREFIX}${encodeURIComponent(normalizedEmail)}`,
-    status
-  );
-  window.dispatchEvent(new Event("mp-portal-data-updated"));
 }
 
 export function advanceManufacturerOrder(order: ManufacturerOrder): CustomerOrder | null {
