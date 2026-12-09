@@ -14,7 +14,7 @@ import {
   Link2,
   Copy,
   Menu,
-  X,
+  ArrowLeft,
 } from "lucide-react";
 
 type AmbassadorSession = {
@@ -160,10 +160,10 @@ export default function AmbassadorDashboardPage() {
         />
       )}
 
-      <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-6 px-4 py-6 md:px-8 lg:ml-[280px] lg:mr-auto lg:max-w-[1100px] lg:grid-cols-1 lg:px-10 xl:px-14">
+      <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-6 px-4 py-6 md:px-8 lg:ml-[300px] lg:mr-auto lg:max-w-[1100px] lg:grid-cols-1 lg:px-10 xl:px-14">
         <aside
           id="ambassador-main-menu"
-          className={`fixed inset-y-0 left-0 z-50 w-[min(20rem,85vw)] overflow-y-auto rounded-r-2xl border-r border-outline-variant bg-surface-container-lowest p-3 shadow-xl transition-transform duration-300 ease-in-out lg:fixed lg:top-[76px] lg:bottom-0 lg:left-0 lg:z-40 lg:h-[calc(100vh-76px)] lg:w-[280px] lg:translate-x-0 lg:rounded-none lg:border-y-0 lg:border-l-0 lg:shadow-none ${mobileNavOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}
+          className={`fixed inset-y-0 left-0 z-50 w-[min(20rem,85vw)] overflow-y-auto rounded-r-2xl border-r border-outline-variant bg-surface-container-lowest p-3 shadow-xl transition-transform duration-300 ease-in-out lg:fixed lg:top-[76px] lg:bottom-0 lg:left-0 lg:z-40 lg:h-[calc(100vh-76px)] lg:w-[300px] lg:translate-x-0 lg:rounded-none lg:border-y-0 lg:border-l-0 lg:shadow-none ${mobileNavOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}
         >
           <div className="flex items-center justify-between px-3 py-3">
             <p className="text-base font-semibold uppercase tracking-wider text-on-surface-variant">Main menu</p>
@@ -173,7 +173,7 @@ export default function AmbassadorDashboardPage() {
               aria-label="Close main menu"
               className="rounded-lg p-2 text-primary hover:bg-primary-container lg:hidden"
             >
-              <X className="h-5 w-5" aria-hidden="true" />
+              <ArrowLeft className="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
           <nav className="grid gap-1" aria-label="Ambassador menu">
@@ -196,11 +196,6 @@ export default function AmbassadorDashboardPage() {
               );
             })}
           </nav>
-          <div className="mt-4 border-t border-outline-variant px-3 pt-4">
-            <p className="text-base leading-relaxed text-on-surface-variant">
-              Demo workspace. Customer, order and payment records will appear when the application is connected to its backend.
-            </p>
-          </div>
         </aside>
 
         <main className="min-w-0">
