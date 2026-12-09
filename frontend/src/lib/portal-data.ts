@@ -31,6 +31,7 @@ export type ApprovedAmbassador = {
   referralCode: string;
   approvedAt: string;
   applicationId: string;
+  active?: boolean;
 };
 
 export type ManufacturerCustomer = CustomerProfile & {
@@ -225,6 +226,15 @@ export function rejectAmbassadorApplication(applicationId: string): void {
       ? { ...item, status: "Rejected" }
       : item
   ));
+}
+
+
+export function setAmbassadorAccountStatus(ambassadorId: string, active: boolean): void {
+  const accounts = readApprovedAmbassadors().map((account) =>
+    account.id === ambassadorId ? { ...account, active } : account
+  );
+  window.localStorage.setItem(APPROVED_AMBASSADORS_KEY, JSON.stringify(accounts));
+  window.dispatchEvent(new Event("mp-portal-data-updated"));
 }
 
 export function isProductPaused(productId: string): boolean {
