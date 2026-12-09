@@ -13,7 +13,7 @@ import {
   ORDER_STAGES,
   getProductById,
 } from "@/data/catalogue";
-import { isManufacturerCustomerActive, isProductPaused } from "@/lib/portal-data";
+import { isProductPaused } from "@/lib/portal-data";
 import type {
   CartItem,
   CustomerOrder,
@@ -215,14 +215,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const referralFromUrl = new URLSearchParams(window.location.search).get("ref");
       if (referralFromUrl) window.localStorage.setItem("mp_pending_referral_v1", referralFromUrl.trim());
       const savedEmail = readLS<string | null>(STORAGE_KEYS.SESSION, null);
-      const storedSessionEmail =
+      const sessionEmail =
         typeof savedEmail === "string" && savedEmail.includes("@")
           ? savedEmail.trim().toLowerCase()
           : null;
-      const sessionEmail = storedSessionEmail && isManufacturerCustomerActive(storedSessionEmail)
-        ? storedSessionEmail
-        : null;
-      if (storedSessionEmail && !sessionEmail) window.localStorage.removeItem(STORAGE_KEYS.SESSION);
 
       setAccountEmail(sessionEmail);
       setIsLoggedIn(Boolean(sessionEmail));
@@ -245,23 +241,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       window.removeEventListener("storage", refreshOrders);
     };
   }, [accountEmail]);
-
-  useEffect(() => {
-    if (!accountEmail) return;
-    const enforceAccountStatus = () => {
-      if (isManufacturerCustomerActive(accountEmail)) return;
-      window.localStorage.removeItem(STORAGE_KEYS.SESSION);
-      setIsLoggedIn(false);
-      setAccountEmail(null);
-      loadCustomerData(null);
-    };
-    window.addEventListener("mp-portal-data-updated", enforceAccountStatus);
-    window.addEventListener("storage", enforceAccountStatus);
-    return () => {
-      window.removeEventListener("mp-portal-data-updated", enforceAccountStatus);
-      window.removeEventListener("storage", enforceAccountStatus);
-    };
-  }, [accountEmail, loadCustomerData]);
 
   const showToast = useCallback(
     (message: string, tone: "success" | "error" | "info" = "success") => {
@@ -287,9 +266,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           ok: false,
           error: "Password must be at least 4 characters.",
         };
-      }
-      if (!isManufacturerCustomerActive(trimmedEmail)) {
-        return { ok: false, error: "This customer account is inactive. Please contact support." };
       }
 
       setAccountEmail(trimmedEmail);
@@ -317,10 +293,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const loginDemo = useCallback(() => {
     const email = DEMO_CUSTOMER_PROFILE.email.toLowerCase();
-    if (!isManufacturerCustomerActive(email)) {
-      showToast("This customer account is inactive. Please contact support.", "error");
-      return;
-    }
     setAccountEmail(email);
     setIsLoggedIn(true);
     writeLS(STORAGE_KEYS.SESSION, email);
@@ -353,9 +325,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           ok: false,
           error: "Password must be at least 6 characters.",
         };
-      }
-      if (!isManufacturerCustomerActive(email)) {
-        return { ok: false, error: "This customer account is inactive. Please contact support." };
       }
 
       const pendingReferral = window.localStorage.getItem("mp_pending_referral_v1") || undefined;
