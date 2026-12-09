@@ -14,6 +14,7 @@ import {
   getProductById,
 } from "@/data/catalogue";
 import { isProductPaused } from "@/lib/portal-data";
+import { seedDemoDataset } from "@/lib/demo-seed";
 import type {
   CartItem,
   CustomerOrder,
@@ -212,6 +213,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const id = window.setTimeout(() => {
+      seedDemoDataset();
       const referralFromUrl = new URLSearchParams(window.location.search).get("ref");
       if (referralFromUrl) window.localStorage.setItem("mp_pending_referral_v1", referralFromUrl.trim());
       const savedEmail = readLS<string | null>(STORAGE_KEYS.SESSION, null);
