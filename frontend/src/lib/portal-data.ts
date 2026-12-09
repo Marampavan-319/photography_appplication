@@ -139,6 +139,11 @@ export function listManufacturerOrders(): ManufacturerOrder[] {
   return orders.sort((a, b) => b.id.localeCompare(a.id));
 }
 
+export function isManufacturerCustomerActive(email: string): boolean {
+  if (typeof window === "undefined") return true;
+  return window.localStorage.getItem(`${CUSTOMER_STATUS_PREFIX}${encodeURIComponent(email.trim().toLowerCase())}`) !== "Inactive";
+}
+
 export function setManufacturerCustomerStatus(email: string, status: "Active" | "Inactive"): void {
   const normalizedEmail = email.trim().toLowerCase();
   window.localStorage.setItem(
