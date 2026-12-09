@@ -13,7 +13,7 @@ import {
   ORDER_STAGES,
   getProductById,
 } from "@/data/catalogue";
-import { isProductPaused } from "@/lib/portal-data";
+import { isManufacturerCustomerActive, isProductPaused } from "@/lib/portal-data";
 import type {
   CartItem,
   CustomerOrder,
@@ -266,6 +266,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           ok: false,
           error: "Password must be at least 4 characters.",
         };
+      }
+      if (!isManufacturerCustomerActive(trimmedEmail)) {
+        return { ok: false, error: "This customer account is inactive. Please contact support." };
       }
 
       setAccountEmail(trimmedEmail);
