@@ -1,20 +1,42 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowDown, Award, BookOpen, Frame, Sparkles, Star } from "lucide-react";
 import { CATEGORIES, PRODUCTS, formatINR } from "@/data/catalogue";
 import { CatalogueBrowser } from "@/components/CatalogueBrowser";
 import { PhotoUploadOrderModal } from "@/components/PhotoUploadOrderModal";
 import type { Product } from "@/types/store";
+import { PAUSED_PRODUCTS_KEY } from "@/lib/portal-data";
 
 export default function StorefrontHomePage() {
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [uploadModalProduct, setUploadModalProduct] = useState<Product | null>(
     null
   );
+  const [pausedProductIds, setPausedProductIds] = useState<string[]>([]);
 
-  const featuredProducts = PRODUCTS.filter((p) => p.featured);
+  // Featured products must obey the same availability state as the full catalogue.
+  useEffect(() => {
+    const refreshPausedProducts = () => {
+      try {
+        const stored = window.localStorage.getItem(PAUSED_PRODUCTS_KEY);
+        const parsed: unknown = stored ? JSON.parse(stored) : [];
+        setPausedProductIds(Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === "string") : []);
+      } catch {
+        setPausedProductIds([]);
+      }
+    };
+    refreshPausedProducts();
+    window.addEventListener("mp-portal-data-updated", refreshPausedProducts);
+    window.addEventListener("storage", refreshPausedProducts);
+    return () => {
+      window.removeEventListener("mp-portal-data-updated", refreshPausedProducts);
+      window.removeEventListener("storage", refreshPausedProducts);
+    };
+  }, []);
+
+  const featuredProducts = PRODUCTS.filter((p) => p.featured && !pausedProductIds.includes(p.id));
 
   function handleSelectCategory(cat: string) {
     setSelectedCategory(cat);
