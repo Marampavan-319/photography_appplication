@@ -83,96 +83,36 @@ export default function AmbassadorPortalPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-surface text-on-surface font-body">
-      {/* Horizontal Ambassador Header */}
-      <header className="sticky top-0 z-40 bg-surface border-b-4 border-tertiary border-gold-frame">
-        <div className="max-w-7xl mx-auto px-4 md:px-8 py-3 flex items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={() => setActiveTab("home")}
-            className="flex items-center gap-2.5 shrink-0 text-left cursor-pointer"
-          >
-            <span className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-secondary text-on-primary inline-flex items-center justify-center shadow-sm">
-              <Camera className="w-5 h-5" aria-hidden="true" />
-            </span>
-            <div>
-              <span className="font-headline text-lg font-semibold text-primary block leading-none">
-                Mindful Photography
-              </span>
-              <span className="font-label text-xs font-semibold text-secondary">
-                Ambassador Portal
-              </span>
-            </div>
-          </button>
-
-          <nav
-            aria-label="Ambassador navigation"
-            className="hidden lg:flex items-center gap-1"
-          >
-            {navItems.map((item) => (
-              <button
-                key={item.key}
-                type="button"
-                onClick={() => setActiveTab(item.key)}
-                className={`px-3 py-1.5 rounded-full font-label text-xs font-semibold transition-colors cursor-pointer ${
-                  activeTab === item.key
-                    ? "bg-gold-shimmer text-on-tertiary shadow-sm"
-                    : "text-on-surface-variant hover:text-primary"
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
-          </nav>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <Link
-              href="/ambassador/auth"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary text-on-primary font-label text-xs font-semibold hover:bg-secondary whitespace-nowrap"
-            >
-              <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Login</span>
-            </Link>
-            <button
-              type="button"
-              onClick={() => setMobileOpen((v) => !v)}
-              aria-label="Toggle Menu"
-              className="lg:hidden w-10 h-10 rounded-full border border-tertiary text-primary inline-flex items-center justify-center"
-            >
-              {mobileOpen ? (
-                <X className="w-4 h-4" aria-hidden="true" />
-              ) : (
-                <Menu className="w-4 h-4" aria-hidden="true" />
-              )}
-            </button>
-          </div>
-        </div>
-
-        {mobileOpen && (
-          <div className="lg:hidden border-t-4 border-tertiary bg-surface-container-lowest px-4 py-3">
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+      <main className="flex-1 pb-16">
+        <div className="sticky top-0 z-30 border-b border-outline-variant bg-surface/95 backdrop-blur">
+          <div className="max-w-7xl mx-auto flex items-center justify-between gap-3 py-3">
+            <nav aria-label="Ambassador navigation" className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
               {navItems.map((item) => (
                 <button
                   key={item.key}
                   type="button"
-                  onClick={() => {
-                    setActiveTab(item.key);
-                    setMobileOpen(false);
-                  }}
-                  className={`text-left px-3 py-2 rounded-md font-label text-xs font-semibold ${
+                  onClick={() => setActiveTab(item.key)}
+                  aria-current={activeTab === item.key ? "page" : undefined}
+                  className={`shrink-0 rounded-full px-3.5 py-2 font-label text-xs font-semibold transition-colors cursor-pointer ${
                     activeTab === item.key
-                      ? "bg-primary text-on-primary"
-                      : "text-primary hover:bg-primary-container"
+                      ? "bg-primary text-on-primary shadow-sm"
+                      : "text-on-surface-variant hover:bg-primary-container hover:text-primary"
                   }`}
                 >
                   {item.label}
                 </button>
               ))}
-            </div>
+            </nav>
+            <Link
+              href="/ambassador/auth"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-gold-shimmer px-4 py-2 font-label text-xs font-semibold text-on-tertiary shadow-sm transition-opacity hover:opacity-95"
+            >
+              <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Login</span>
+            </Link>
           </div>
-        )}
-      </header>
+        </div>
 
-      <main className="flex-1 pb-16">
         {/* Deep Burgundy & Plum Hero with Silk Wave SVG and Image 3 (portal_ambassador.jpg) */}
         <section className="relative overflow-hidden bg-gradient-to-br from-primary via-secondary to-primary text-on-primary border-b-4 border-tertiary border-gold-frame">
           <svg
@@ -236,7 +176,7 @@ export default function AmbassadorPortalPage() {
 
             {/* Image 3 -> Ambassador Portal */}
             <div className="lg:col-span-5 flex justify-center lg:justify-end">
-              <div className="w-full max-w-md rounded-t-full rounded-b-xl overflow-hidden border-4 border-tertiary border-gold-frame shadow-lg bg-primary p-2">
+              <div className="w-full max-w-md rounded-t-full rounded-b-xl overflow-hidden border border-outline-variant shadow-lg bg-primary p-2">
                 <img
                   src="/images/portal_ambassador.jpg"
                   alt="Mindful Photography Ambassador Portal studio craftsmanship showcase"
@@ -288,7 +228,7 @@ export default function AmbassadorPortalPage() {
                 ].map((step) => (
                   <article
                     key={step.num}
-                    className="bg-surface-container-lowest rounded-xl border-4 border-tertiary border-gold-frame p-6 flex flex-col gap-3 shadow-sm"
+                    className="bg-surface-container-lowest rounded-xl border border-outline-variant p-6 flex flex-col gap-3 shadow-sm"
                   >
                     <div className="flex items-center justify-between">
                       <span className="w-10 h-10 rounded-full bg-primary-container text-primary inline-flex items-center justify-center">
@@ -310,9 +250,9 @@ export default function AmbassadorPortalPage() {
             </section>
 
             {/* Ambassador Benefits */}
-            <section className="bg-primary-container/55 border-y-4 border-tertiary border-gold-frame py-12">
+            <section className="bg-primary-container/55 border-y border-outline-variant py-12">
               <div className="max-w-7xl mx-auto px-4 md:px-8 grid grid-cols-1 md:grid-cols-3 gap-6">
-                <article className="bg-surface-container-lowest rounded-xl border-4 border-tertiary border-gold-frame p-6 flex flex-col gap-2">
+                <article className="bg-surface-container-lowest rounded-xl border border-outline-variant p-6 flex flex-col gap-2">
                   <Percent
                     className="w-7 h-7 text-tertiary"
                     aria-hidden="true"
@@ -325,7 +265,7 @@ export default function AmbassadorPortalPage() {
                     print, and photo calendar ordered through your link.
                   </p>
                 </article>
-                <article className="bg-surface-container-lowest rounded-xl border-4 border-tertiary border-gold-frame p-6 flex flex-col gap-2">
+                <article className="bg-surface-container-lowest rounded-xl border border-outline-variant p-6 flex flex-col gap-2">
                   <Truck className="w-7 h-7 text-tertiary" aria-hidden="true" />
                   <h3 className="font-title text-lg font-semibold text-primary">
                     Live Production Tracking
@@ -335,7 +275,7 @@ export default function AmbassadorPortalPage() {
                     Quality Check through Packaging and Delivery.
                   </p>
                 </article>
-                <article className="bg-surface-container-lowest rounded-xl border-4 border-tertiary border-gold-frame p-6 flex flex-col gap-2">
+                <article className="bg-surface-container-lowest rounded-xl border border-outline-variant p-6 flex flex-col gap-2">
                   <Award className="w-7 h-7 text-tertiary" aria-hidden="true" />
                   <h3 className="font-title text-lg font-semibold text-primary">
                     Studio Sample Swatches
@@ -353,7 +293,7 @@ export default function AmbassadorPortalPage() {
         {activeTab === "dashboard" && (
           <section className="max-w-7xl mx-auto px-4 md:px-8 py-10 flex flex-col gap-8">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <article className="bg-surface-container-lowest rounded-xl border-4 border-tertiary border-gold-frame p-5 shadow-sm">
+              <article className="bg-surface-container-lowest rounded-xl border border-outline-variant p-5 shadow-sm">
                 <p className="text-xs font-label font-semibold text-on-surface-variant">
                   Referred Customers
                 </p>
@@ -361,7 +301,7 @@ export default function AmbassadorPortalPage() {
                   14
                 </p>
               </article>
-              <article className="bg-surface-container-lowest rounded-xl border-4 border-tertiary border-gold-frame p-5 shadow-sm">
+              <article className="bg-surface-container-lowest rounded-xl border border-outline-variant p-5 shadow-sm">
                 <p className="text-xs font-label font-semibold text-on-surface-variant">
                   Total Referred Sales
                 </p>
@@ -369,7 +309,7 @@ export default function AmbassadorPortalPage() {
                   ₹48,500
                 </p>
               </article>
-              <article className="bg-surface-container-lowest rounded-xl border-4 border-tertiary border-gold-frame p-5 shadow-sm">
+              <article className="bg-surface-container-lowest rounded-xl border border-outline-variant p-5 shadow-sm">
                 <p className="text-xs font-label font-semibold text-on-surface-variant">
                   Commission Earned (10%)
                 </p>
@@ -377,7 +317,7 @@ export default function AmbassadorPortalPage() {
                   ₹4,850
                 </p>
               </article>
-              <article className="bg-surface-container-lowest rounded-xl border-4 border-tertiary border-gold-frame p-5 shadow-sm">
+              <article className="bg-surface-container-lowest rounded-xl border border-outline-variant p-5 shadow-sm">
                 <p className="text-xs font-label font-semibold text-on-surface-variant">
                   Partner Tier
                 </p>
@@ -391,7 +331,7 @@ export default function AmbassadorPortalPage() {
 
         {activeTab === "referrals" && (
           <section className="max-w-4xl mx-auto px-4 md:px-8 py-10">
-            <div className="bg-surface-container-lowest rounded-xl border-4 border-tertiary border-gold-frame p-8 shadow-sm">
+            <div className="bg-surface-container-lowest rounded-2xl border border-outline-variant p-8 shadow-sm">
               <h2 className="font-headline text-2xl font-semibold text-primary mb-2">
                 Your Active Referral Link &amp; Code
               </h2>
@@ -495,7 +435,7 @@ export default function AmbassadorPortalPage() {
                 setAppSubmitted(true);
                 showToast("Ambassador application submitted for review.");
               }}
-              className="bg-surface-container-lowest rounded-xl border-4 border-tertiary border-gold-frame p-8 shadow-sm flex flex-col gap-4"
+              className="bg-surface-container-lowest rounded-2xl border border-outline-variant p-8 shadow-sm flex flex-col gap-4"
             >
               <h2 className="font-headline text-2xl font-semibold text-primary">
                 Apply to Join Mindful Photography Partners
@@ -519,7 +459,7 @@ export default function AmbassadorPortalPage() {
                   value={appName}
                   onChange={(e) => setAppName(e.target.value)}
                   placeholder="Ananya Rao"
-                  className="rounded-md border border-outline-variant bg-surface px-3.5 py-2.5 text-sm"
+                  className="rounded-xl border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                 />
               </label>
               <label className="flex flex-col gap-1">
@@ -532,7 +472,7 @@ export default function AmbassadorPortalPage() {
                   value={appEmail}
                   onChange={(e) => setAppEmail(e.target.value)}
                   placeholder="ananya.rao@mindfulphoto.in"
-                  className="rounded-md border border-outline-variant bg-surface px-3.5 py-2.5 text-sm"
+                  className="rounded-xl border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                 />
               </label>
               <label className="flex flex-col gap-1">
@@ -545,7 +485,7 @@ export default function AmbassadorPortalPage() {
                   value={appSocial}
                   onChange={(e) => setAppSocial(e.target.value)}
                   placeholder="@ananyarao.frames"
-                  className="rounded-md border border-outline-variant bg-surface px-3.5 py-2.5 text-sm"
+                  className="rounded-xl border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                 />
               </label>
               <label className="flex flex-col gap-1">
@@ -558,7 +498,7 @@ export default function AmbassadorPortalPage() {
                   value={appBio}
                   onChange={(e) => setAppBio(e.target.value)}
                   placeholder="Wedding & lifestyle storyteller..."
-                  className="rounded-md border border-outline-variant bg-surface px-3.5 py-2.5 text-sm"
+                  className="rounded-xl border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                 />
               </label>
               <button
@@ -572,63 +512,6 @@ export default function AmbassadorPortalPage() {
         )}
       </main>
 
-      {/* Footer */}
-      <footer className="bg-primary text-on-primary border-t-4 border-tertiary border-gold-frame mt-auto">
-        <div className="max-w-7xl mx-auto px-4 md:px-8 py-10 grid grid-cols-1 md:grid-cols-4 gap-8">
-          <div className="md:col-span-2 flex flex-col gap-2">
-            <span className="font-headline text-xl font-semibold text-on-primary">
-              Mindful Photography — Ambassador Program
-            </span>
-            <p className="text-sm text-on-primary/85 max-w-prose">
-              Partner with our Bengaluru print &amp; album studio. Share
-              heirloom photography keepsakes with your community and earn
-              transparent commissions on every delivered order.
-            </p>
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <h3 className="font-label text-sm font-semibold text-tertiary mb-1">
-              Portal Shortcuts
-            </h3>
-            <button
-              type="button"
-              onClick={() => setActiveTab("dashboard")}
-              className="text-left text-sm text-on-primary/85 hover:text-tertiary cursor-pointer"
-            >
-              Ambassador Dashboard
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("referrals")}
-              className="text-left text-sm text-on-primary/85 hover:text-tertiary cursor-pointer"
-            >
-              Referral Link &amp; Code
-            </button>
-            <Link href="/ambassador/auth" className="text-sm text-tertiary hover:underline">
-              Login
-            </Link>
-            <Link
-              href="/manufacturer"
-              className="text-sm text-tertiary hover:underline"
-            >
-              Manufacturer Portal
-            </Link>
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <h3 className="font-label text-sm font-semibold text-tertiary mb-1">
-              Partner Desk
-            </h3>
-            <span className="text-sm text-on-primary/85">
-              ambassadors@mindfulphoto.in
-            </span>
-            <span className="text-sm text-on-primary/85">
-              +91 80 4123 7895
-            </span>
-            <span className="text-sm text-on-primary/85">
-              100 Feet Road, Bengaluru
-            </span>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }
