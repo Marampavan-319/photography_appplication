@@ -9,7 +9,11 @@ import React, {
 } from "react";
 import {
   DEFAULT_ADDRESSES,
+  DEFAULT_AMBASSADORS,
+  DEFAULT_AMBASSADOR_APPLICATIONS,
+  DEFAULT_AMBASSADOR_PROFILE,
   DEFAULT_CART_ITEMS,
+  DEFAULT_CUSTOMERS,
   DEFAULT_CUSTOMER_PROFILE,
   DEFAULT_ORDERS,
   DEFAULT_REVIEWS,
@@ -19,7 +23,11 @@ import {
   getProductById,
 } from "@/data/catalogue";
 import type {
+  AmbassadorApplication,
+  AmbassadorProfile,
+  ApplicationStatus,
   CartItem,
+  CustomerNotification,
   CustomerOrder,
   CustomerProfile,
   Product,
@@ -28,10 +36,23 @@ import type {
   SupportTicket,
   UploadedCustomerPhoto,
 } from "@/types/store";
+import {
+  DEFAULT_MFG_AUTH_DIGEST,
+  DEFAULT_MFG_STUDIO_EMAIL,
+  hashManufacturerSecret,
+} from "@/lib/cryptoAuth";
 
 const STORAGE_KEYS = {
   SESSION: "mp_customer_session_v1",
   PROFILE: "mp_customer_profile_v1",
+  CUSTOMERS: "mp_customers_v1",
+  AMB_SESSION: "mp_ambassador_session_v1",
+  AMB_PROFILE: "mp_ambassador_profile_v1",
+  AMBASSADORS: "mp_ambassadors_v1",
+  AMB_APPLICATIONS: "mp_ambassador_applications_v1",
+  NOTIFICATIONS: "mp_customer_notifications_v1",
+  MFG_SESSION: "mp_manufacturer_session_v1",
+  MFG_AUTH_DIGEST: "mp_manufacturer_auth_digest_v1",
   WISHLIST: "mp_wishlist_v1",
   CART: "mp_cart_v1",
   ADDRESSES: "mp_addresses_v1",
@@ -50,6 +71,14 @@ interface StoreContextValue {
   hydrated: boolean;
   isLoggedIn: boolean;
   profile: CustomerProfile;
+  customers: CustomerProfile[];
+  isAmbassadorLoggedIn: boolean;
+  ambassadorProfile: AmbassadorProfile;
+  ambassadors: AmbassadorProfile[];
+  ambassadorApplications: AmbassadorApplication[];
+  customerNotifications: CustomerNotification[];
+  isManufacturerLoggedIn: boolean;
+  manufacturerEmail: string;
   wishlistIds: string[];
   cart: CartItem[];
   addresses: SavedAddress[];
@@ -74,6 +103,56 @@ interface StoreContextValue {
   }) => { ok: boolean; error?: string };
   logout: () => void;
   updateProfile: (updated: Partial<CustomerProfile>) => void;
+  loginAmbassador: (
+    email: string,
+    password: string
+  ) => { ok: boolean; error?: string };
+  loginAmbassadorDemo: () => void;
+  logoutAmbassador: () => void;
+  updateAmbassadorProfile: (updated: Partial<AmbassadorProfile>) => void;
+  loginManufacturer: (
+    email: string,
+    password: string
+  ) => Promise<{ ok: boolean; error?: string }>;
+  loginManufacturerDemo: () => void;
+  logoutManufacturer: () => void;
+  resetManufacturerPassword: (params: {
+    currentPassword: string;
+    newPassword: string;
+    confirmPassword: string;
+  }) => Promise<{ ok: boolean; error?: string; message?: string }>;
+  toggleCustomerStatus: (customerId: string) => {
+    ok: boolean;
+    error?: string;
+  };
+  toggleAmbassadorStatus: (ambassadorId: string) => {
+    ok: boolean;
+    error?: string;
+  };
+  submitAmbassadorApplication: (data: {
+    fullName: string;
+    email: string;
+    phone: string;
+    avatarUrl?: string;
+    socialLinks: string;
+    reason: string;
+    experience?: string;
+  }) => {
+    ok: boolean;
+    error?: string;
+    application?: AmbassadorApplication;
+  };
+  reviewAmbassadorApplication: (
+    applicationId: string,
+    decision: "Approved" | "Rejected",
+    reviewNotes?: string
+  ) => { ok: boolean; error?: string };
+  getCustomerApplicationStatus: (email: string) => {
+    status: ApplicationStatus;
+    latest?: AmbassadorApplication;
+    history: AmbassadorApplication[];
+  };
+  markNotificationsReadForEmail: (email: string) => void;
   isWishlisted: (productId: string) => boolean;
   toggleWishlist: (productId: string) => void;
   removeFromWishlist: (productId: string) => void;
@@ -149,6 +228,21 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [profile, setProfile] = useState<CustomerProfile>(DEFAULT_CUSTOMER_PROFILE);
+  const [customers, setCustomers] = useState<CustomerProfile[]>(DEFAULT_CUSTOMERS);
+  const [isAmbassadorLoggedIn, setIsAmbassadorLoggedIn] = useState(false);
+  const [ambassadorProfile, setAmbassadorProfile] = useState<AmbassadorProfile>(
+    DEFAULT_AMBASSADOR_PROFILE
+  );
+  const [ambassadors, setAmbassadors] = useState<AmbassadorProfile[]>(
+    DEFAULT_AMBASSADORS
+  );
+  const [ambassadorApplications, setAmbassadorApplications] = useState<
+    AmbassadorApplication[]
+  >(DEFAULT_AMBASSADOR_APPLICATIONS);
+  const [customerNotifications, setCustomerNotifications] = useState<
+    CustomerNotification[]
+  >([]);
+  const [isManufacturerLoggedIn, setIsManufacturerLoggedIn] = useState(false);
   const [wishlistIds, setWishlistIds] = useState<string[]>(DEFAULT_WISHLIST_IDS);
   const [cart, setCart] = useState<CartItem[]>(DEFAULT_CART_ITEMS);
   const [addresses, setAddresses] = useState<SavedAddress[]>(DEFAULT_ADDRESSES);
@@ -161,6 +255,24 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     const id = window.setTimeout(() => {
       setIsLoggedIn(readLS<boolean>(STORAGE_KEYS.SESSION, false));
       setProfile(readLS<CustomerProfile>(STORAGE_KEYS.PROFILE, DEFAULT_CUSTOMER_PROFILE));
+      setCustomers(readLS<CustomerProfile[]>(STORAGE_KEYS.CUSTOMERS, DEFAULT_CUSTOMERS));
+      setIsAmbassadorLoggedIn(readLS<boolean>(STORAGE_KEYS.AMB_SESSION, false));
+      setAmbassadorProfile(
+        readLS<AmbassadorProfile>(STORAGE_KEYS.AMB_PROFILE, DEFAULT_AMBASSADOR_PROFILE)
+      );
+      setAmbassadors(
+        readLS<AmbassadorProfile[]>(STORAGE_KEYS.AMBASSADORS, DEFAULT_AMBASSADORS)
+      );
+      setAmbassadorApplications(
+        readLS<AmbassadorApplication[]>(
+          STORAGE_KEYS.AMB_APPLICATIONS,
+          DEFAULT_AMBASSADOR_APPLICATIONS
+        )
+      );
+      setCustomerNotifications(
+        readLS<CustomerNotification[]>(STORAGE_KEYS.NOTIFICATIONS, [])
+      );
+      setIsManufacturerLoggedIn(readLS<boolean>(STORAGE_KEYS.MFG_SESSION, false));
       setWishlistIds(readLS<string[]>(STORAGE_KEYS.WISHLIST, DEFAULT_WISHLIST_IDS));
       setCart(readLS<CartItem[]>(STORAGE_KEYS.CART, DEFAULT_CART_ITEMS));
       setAddresses(readLS<SavedAddress[]>(STORAGE_KEYS.ADDRESSES, DEFAULT_ADDRESSES));
@@ -185,6 +297,22 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const dismissToast = useCallback(() => setToast(null), []);
 
+  const upsertCustomerRecord = useCallback((cust: CustomerProfile) => {
+    setCustomers((prev) => {
+      const idx = prev.findIndex(
+        (c) =>
+          c.id === cust.id ||
+          c.email.toLowerCase() === cust.email.toLowerCase()
+      );
+      const next =
+        idx > -1
+          ? prev.map((c, i) => (i === idx ? { ...c, ...cust } : c))
+          : [cust, ...prev];
+      writeLS(STORAGE_KEYS.CUSTOMERS, next);
+      return next;
+    });
+  }, []);
+
   const login = useCallback(
     (email: string, password: string) => {
       const trimmedEmail = email.trim().toLowerCase();
@@ -197,44 +325,83 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           error: "Password must be at least 4 characters.",
         };
       }
+
+      const existing = customers.find(
+        (c) => c.email.toLowerCase() === trimmedEmail
+      );
+      if (existing && existing.status === "Inactive") {
+        return {
+          ok: false,
+          error:
+            "This customer account is currently inactive. Please contact Bengaluru Studio Support.",
+        };
+      }
+
       setIsLoggedIn(true);
       writeLS(STORAGE_KEYS.SESSION, true);
 
-      if (trimmedEmail === DEMO_CUSTOMER_PROFILE.email) {
-        setProfile(DEMO_CUSTOMER_PROFILE);
-        writeLS(STORAGE_KEYS.PROFILE, DEMO_CUSTOMER_PROFILE);
-        showToast(`Welcome back, ${DEMO_CUSTOMER_PROFILE.name}!`);
-      } else {
+      if (existing) {
+        setProfile(existing);
+        writeLS(STORAGE_KEYS.PROFILE, existing);
+        showToast(`Welcome back, ${existing.name}!`);
+      } else if (trimmedEmail === DEMO_CUSTOMER_PROFILE.email) {
         setProfile((prev) => {
-          const next =
-            prev.email.toLowerCase() === trimmedEmail
-              ? prev
-              : {
-                  ...prev,
-                  email: trimmedEmail,
-                  name:
-                    prev.email === DEFAULT_CUSTOMER_PROFILE.email &&
-                    trimmedEmail !== DEFAULT_CUSTOMER_PROFILE.email
-                      ? trimmedEmail.split("@")[0].replace(/[._]/g, " ")
-                      : prev.name,
-                };
+          const next = {
+            ...DEMO_CUSTOMER_PROFILE,
+            avatarUrl:
+              prev.email === DEMO_CUSTOMER_PROFILE.email
+                ? prev.avatarUrl
+                : undefined,
+          };
           writeLS(STORAGE_KEYS.PROFILE, next);
+          upsertCustomerRecord(next);
           return next;
         });
+        showToast(`Welcome back, ${DEMO_CUSTOMER_PROFILE.name}!`);
+      } else {
+        const today = new Date().toLocaleDateString("en-GB", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        });
+        const next: CustomerProfile = {
+          id: "cust-" + Date.now(),
+          name: trimmedEmail.split("@")[0].replace(/[._]/g, " "),
+          email: trimmedEmail,
+          phone: "+91 98450 00000",
+          city: "Bengaluru, Karnataka",
+          status: "Active",
+          registeredAt: today,
+        };
+        setProfile(next);
+        writeLS(STORAGE_KEYS.PROFILE, next);
+        upsertCustomerRecord(next);
         showToast("Signed in to your customer account.");
       }
       return { ok: true };
     },
-    [showToast]
+    [customers, showToast, upsertCustomerRecord]
   );
 
   const loginDemo = useCallback(() => {
+    const existingDemo = customers.find(
+      (c) => c.email.toLowerCase() === DEMO_CUSTOMER_PROFILE.email
+    );
+    if (existingDemo && existingDemo.status === "Inactive") {
+      showToast(
+        "Demo customer account was deactivated by Manufacturer Team. Reactivate in Customer Management or sign in with another account.",
+        "error"
+      );
+      return;
+    }
     setIsLoggedIn(true);
-    setProfile(DEMO_CUSTOMER_PROFILE);
     writeLS(STORAGE_KEYS.SESSION, true);
-    writeLS(STORAGE_KEYS.PROFILE, DEMO_CUSTOMER_PROFILE);
-    showToast(`Signed in as ${DEMO_CUSTOMER_PROFILE.name} (Demo Customer)`);
-  }, [showToast]);
+    const resolved = existingDemo ?? DEMO_CUSTOMER_PROFILE;
+    setProfile(resolved);
+    writeLS(STORAGE_KEYS.PROFILE, resolved);
+    upsertCustomerRecord(resolved);
+    showToast(`Signed in as ${resolved.name} (Demo Customer)`);
+  }, [customers, showToast, upsertCustomerRecord]);
 
   const registerCustomer = useCallback(
     (data: { name: string; email: string; phone: string; password: string }) => {
@@ -257,21 +424,29 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         };
       }
 
+      const today = new Date().toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      });
       const nextProfile: CustomerProfile = {
         id: "cust-" + Date.now(),
         name,
         email,
         phone,
         city: "Bengaluru, Karnataka",
+        status: "Active",
+        registeredAt: today,
       };
       setIsLoggedIn(true);
       setProfile(nextProfile);
       writeLS(STORAGE_KEYS.SESSION, true);
       writeLS(STORAGE_KEYS.PROFILE, nextProfile);
+      upsertCustomerRecord(nextProfile);
       showToast(`Account created! Welcome, ${name}.`);
       return { ok: true };
     },
-    [showToast]
+    [showToast, upsertCustomerRecord]
   );
 
   const logout = useCallback(() => {
@@ -285,12 +460,575 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       setProfile((prev) => {
         const next = { ...prev, ...updated };
         writeLS(STORAGE_KEYS.PROFILE, next);
+        upsertCustomerRecord(next);
         return next;
       });
       showToast("Profile details updated.");
     },
+    [showToast, upsertCustomerRecord]
+  );
+
+  const loginAmbassador = useCallback(
+    (email: string, password: string) => {
+      const trimmedEmail = email.trim().toLowerCase();
+      if (!trimmedEmail || !trimmedEmail.includes("@")) {
+        return { ok: false, error: "Please enter a valid partner email address." };
+      }
+      if (!password || password.trim().length < 4) {
+        return {
+          ok: false,
+          error: "Password must be at least 4 characters.",
+        };
+      }
+
+      const approvedAmb = ambassadors.find(
+        (a) => a.email.toLowerCase() === trimmedEmail
+      );
+      if (!approvedAmb) {
+        const pendingApp = ambassadorApplications.find(
+          (ap) => ap.email.toLowerCase() === trimmedEmail && ap.status === "Pending"
+        );
+        if (pendingApp) {
+          return {
+            ok: false,
+            error:
+              "Your Ambassador application is still Pending review by the Manufacturer Team. Access is granted once approved.",
+          };
+        }
+        const rejectedApp = ambassadorApplications.find(
+          (ap) => ap.email.toLowerCase() === trimmedEmail && ap.status === "Rejected"
+        );
+        if (rejectedApp) {
+          return {
+            ok: false,
+            error:
+              "Your Ambassador application was not approved. Please check your Customer Profile for review notes.",
+          };
+        }
+        return {
+          ok: false,
+          error:
+            "No approved Ambassador account found for this email. Apply via Apply Ambassador or use Demo Ambassador Login.",
+        };
+      }
+
+      if (approvedAmb.status === "Inactive") {
+        return {
+          ok: false,
+          error:
+            "This Ambassador account is currently Inactive. Please contact the Manufacturer Team.",
+        };
+      }
+
+      setIsAmbassadorLoggedIn(true);
+      writeLS(STORAGE_KEYS.AMB_SESSION, true);
+      setAmbassadorProfile(approvedAmb);
+      writeLS(STORAGE_KEYS.AMB_PROFILE, approvedAmb);
+      showToast(`Signed in to Ambassador Portal as ${approvedAmb.name}.`);
+      return { ok: true };
+    },
+    [ambassadorApplications, ambassadors, showToast]
+  );
+
+  const loginAmbassadorDemo = useCallback(() => {
+    const existingDemo = ambassadors.find(
+      (a) => a.email.toLowerCase() === DEFAULT_AMBASSADOR_PROFILE.email
+    );
+    if (existingDemo && existingDemo.status === "Inactive") {
+      showToast(
+        "Demo Ambassador account is currently Inactive. Reactivate in Manufacturer Ambassador Management.",
+        "error"
+      );
+      return;
+    }
+    const resolved = existingDemo ?? DEFAULT_AMBASSADOR_PROFILE;
+    setIsAmbassadorLoggedIn(true);
+    writeLS(STORAGE_KEYS.AMB_SESSION, true);
+    setAmbassadorProfile(resolved);
+    writeLS(STORAGE_KEYS.AMB_PROFILE, resolved);
+    showToast(`Signed in as ${resolved.name} (Ambassador)`);
+  }, [ambassadors, showToast]);
+
+  const logoutAmbassador = useCallback(() => {
+    setIsAmbassadorLoggedIn(false);
+    writeLS(STORAGE_KEYS.AMB_SESSION, false);
+    showToast("Signed out of Ambassador Portal.", "info");
+  }, [showToast]);
+
+  const updateAmbassadorProfile = useCallback(
+    (updated: Partial<AmbassadorProfile>) => {
+      setAmbassadorProfile((prev) => {
+        const next = { ...prev, ...updated };
+        writeLS(STORAGE_KEYS.AMB_PROFILE, next);
+        setAmbassadors((list) => {
+          const updatedList = list.map((a) =>
+            a.id === next.id || a.email.toLowerCase() === next.email.toLowerCase()
+              ? { ...a, ...next }
+              : a
+          );
+          writeLS(STORAGE_KEYS.AMBASSADORS, updatedList);
+          return updatedList;
+        });
+        return next;
+      });
+      showToast("Ambassador profile updated.");
+    },
     [showToast]
   );
+
+  const loginManufacturer = useCallback(
+    async (
+      email: string,
+      password: string
+    ): Promise<{ ok: boolean; error?: string }> => {
+      const normalized = email.trim().toLowerCase();
+      if (normalized !== DEFAULT_MFG_STUDIO_EMAIL) {
+        return {
+          ok: false,
+          error: `Unrecognized studio account. Sign in with ${DEFAULT_MFG_STUDIO_EMAIL}.`,
+        };
+      }
+      if (!password.trim()) {
+        return {
+          ok: false,
+          error: "Enter your Manufacturer Team password.",
+        };
+      }
+      const hashed = await hashManufacturerSecret(normalized, password);
+      if (!hashed.ok) {
+        return { ok: false, error: hashed.error };
+      }
+      const storedDigest = readLS<string>(
+        STORAGE_KEYS.MFG_AUTH_DIGEST,
+        DEFAULT_MFG_AUTH_DIGEST
+      );
+      if (hashed.digest !== storedDigest) {
+        return {
+          ok: false,
+          error: "Invalid studio password. Use Demo Sign In if you need demo access.",
+        };
+      }
+      setIsManufacturerLoggedIn(true);
+      writeLS(STORAGE_KEYS.MFG_SESSION, true);
+      showToast("Authorized as Manufacturer Team.");
+      return { ok: true };
+    },
+    [showToast]
+  );
+
+  const loginManufacturerDemo = useCallback(() => {
+    setIsManufacturerLoggedIn(true);
+    writeLS(STORAGE_KEYS.MFG_SESSION, true);
+    showToast("Signed in as Manufacturer Team (Bengaluru Lab).");
+  }, [showToast]);
+
+  const logoutManufacturer = useCallback(() => {
+    setIsManufacturerLoggedIn(false);
+    writeLS(STORAGE_KEYS.MFG_SESSION, false);
+    showToast("Signed out of Manufacturer Team.", "info");
+  }, [showToast]);
+
+  const resetManufacturerPassword = useCallback(
+    async (params: {
+      currentPassword: string;
+      newPassword: string;
+      confirmPassword: string;
+    }): Promise<{ ok: boolean; error?: string; message?: string }> => {
+      if (!isManufacturerLoggedIn) {
+        return {
+          ok: false,
+          error:
+            "Manufacturer Team authorization is required before updating account security settings.",
+        };
+      }
+      if (!params.currentPassword.trim()) {
+        return { ok: false, error: "Current Password is required." };
+      }
+      if (!params.newPassword.trim()) {
+        return { ok: false, error: "New Password cannot be empty." };
+      }
+      if (params.newPassword.length < 8) {
+        return {
+          ok: false,
+          error: "New Password must be at least 8 characters long.",
+        };
+      }
+      if (!params.confirmPassword.trim()) {
+        return { ok: false, error: "Please confirm your New Password." };
+      }
+      if (params.newPassword !== params.confirmPassword) {
+        return {
+          ok: false,
+          error: "New Password and Confirm New Password do not match.",
+        };
+      }
+      if (params.newPassword === params.currentPassword) {
+        return {
+          ok: false,
+          error: "New Password must be different from your Current Password.",
+        };
+      }
+
+      const currHash = await hashManufacturerSecret(
+        DEFAULT_MFG_STUDIO_EMAIL,
+        params.currentPassword
+      );
+      if (!currHash.ok) {
+        return { ok: false, error: currHash.error };
+      }
+      const storedDigest = readLS<string>(
+        STORAGE_KEYS.MFG_AUTH_DIGEST,
+        DEFAULT_MFG_AUTH_DIGEST
+      );
+      if (currHash.digest !== storedDigest) {
+        return {
+          ok: false,
+          error: "Current Password is incorrect.",
+        };
+      }
+
+      const nextHash = await hashManufacturerSecret(
+        DEFAULT_MFG_STUDIO_EMAIL,
+        params.newPassword
+      );
+      if (!nextHash.ok) {
+        return { ok: false, error: nextHash.error };
+      }
+
+      writeLS(STORAGE_KEYS.MFG_AUTH_DIGEST, nextHash.digest);
+      const msg =
+        "Manufacturer password digest updated locally via Web Crypto SHA-256 (no plain-text password stored). Demo note: Without a backend authentication server, this update applies only to this browser session's LocalStorage verification.";
+      showToast("Manufacturer demo password digest updated.");
+      return { ok: true, message: msg };
+    },
+    [isManufacturerLoggedIn, showToast]
+  );
+
+  const toggleCustomerStatus = useCallback(
+    (customerId: string): { ok: boolean; error?: string } => {
+      if (!isManufacturerLoggedIn) {
+        const err = "Manufacturer Team authorization required to change account status.";
+        showToast(err, "error");
+        return { ok: false, error: err };
+      }
+      const found = customers.find((c) => c.id === customerId);
+      if (!found) {
+        return { ok: false, error: "Customer not found." };
+      }
+      const nextStatus: "Active" | "Inactive" =
+        found.status === "Active" ? "Inactive" : "Active";
+      const targetEmail = found.email;
+      setCustomers((prev) => {
+        const next = prev.map((c) =>
+          c.id === customerId ? { ...c, status: nextStatus } : c
+        );
+        writeLS(STORAGE_KEYS.CUSTOMERS, next);
+        return next;
+      });
+      if (
+        targetEmail &&
+        profile.email.toLowerCase() === targetEmail.toLowerCase()
+      ) {
+        setProfile((prev) => {
+          const updated = { ...prev, status: nextStatus };
+          writeLS(STORAGE_KEYS.PROFILE, updated);
+          return updated;
+        });
+        if (nextStatus === "Inactive") {
+          setIsLoggedIn(false);
+          writeLS(STORAGE_KEYS.SESSION, false);
+        }
+      }
+      showToast(`Customer account marked ${nextStatus}.`);
+      return { ok: true };
+    },
+    [customers, isManufacturerLoggedIn, profile.email, showToast]
+  );
+
+  const toggleAmbassadorStatus = useCallback(
+    (ambassadorId: string): { ok: boolean; error?: string } => {
+      if (!isManufacturerLoggedIn) {
+        const err = "Manufacturer Team authorization required to change ambassador status.";
+        showToast(err, "error");
+        return { ok: false, error: err };
+      }
+      const found = ambassadors.find((a) => a.id === ambassadorId);
+      if (!found) {
+        return { ok: false, error: "Ambassador not found." };
+      }
+      const nextStatus: "Active" | "Inactive" =
+        found.status === "Active" ? "Inactive" : "Active";
+      const targetEmail = found.email;
+      setAmbassadors((prev) => {
+        const next = prev.map((a) =>
+          a.id === ambassadorId ? { ...a, status: nextStatus } : a
+        );
+        writeLS(STORAGE_KEYS.AMBASSADORS, next);
+        return next;
+      });
+      if (
+        targetEmail &&
+        ambassadorProfile.email.toLowerCase() === targetEmail.toLowerCase()
+      ) {
+        setAmbassadorProfile((prev) => {
+          const updated = { ...prev, status: nextStatus };
+          writeLS(STORAGE_KEYS.AMB_PROFILE, updated);
+          return updated;
+        });
+        if (nextStatus === "Inactive") {
+          setIsAmbassadorLoggedIn(false);
+          writeLS(STORAGE_KEYS.AMB_SESSION, false);
+        }
+      }
+      showToast(`Ambassador account marked ${nextStatus}.`);
+      return { ok: true };
+    },
+    [ambassadorProfile.email, ambassadors, isManufacturerLoggedIn, showToast]
+  );
+
+  const submitAmbassadorApplication = useCallback(
+    (data: {
+      fullName: string;
+      email: string;
+      phone: string;
+      avatarUrl?: string;
+      socialLinks: string;
+      reason: string;
+      experience?: string;
+    }): {
+      ok: boolean;
+      error?: string;
+      application?: AmbassadorApplication;
+    } => {
+      const email = data.email.trim().toLowerCase();
+      if (data.fullName.trim().length < 2) {
+        return { ok: false, error: "Please enter your full name." };
+      }
+      if (!email.includes("@")) {
+        return { ok: false, error: "Please enter a valid email address." };
+      }
+      if (data.phone.trim().length < 7) {
+        return { ok: false, error: "Please enter a valid phone number." };
+      }
+      if (!data.socialLinks.trim()) {
+        return { ok: false, error: "Please include your social media link(s)." };
+      }
+      if (data.reason.trim().length < 10) {
+        return {
+          ok: false,
+          error: "Please share your reason for becoming an Ambassador.",
+        };
+      }
+
+      const hasPending = ambassadorApplications.some(
+        (a) => a.email.toLowerCase() === email && a.status === "Pending"
+      );
+      if (hasPending) {
+        return {
+          ok: false,
+          error:
+            "You already have a Pending Ambassador application under review.",
+        };
+      }
+
+      const alreadyApproved = ambassadors.some(
+        (a) => a.email.toLowerCase() === email && a.status === "Active"
+      );
+      if (alreadyApproved) {
+        return {
+          ok: false,
+          error: "Your account is already an approved Mindful Photography Ambassador.",
+        };
+      }
+
+      const today = new Date().toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      });
+
+      const app: AmbassadorApplication = {
+        id: "app-" + Date.now(),
+        customerId: profile.id,
+        fullName: data.fullName.trim(),
+        email,
+        phone: data.phone.trim(),
+        avatarUrl: data.avatarUrl || profile.avatarUrl,
+        socialLinks: data.socialLinks.trim(),
+        reason: data.reason.trim(),
+        experience: data.experience?.trim() || undefined,
+        status: "Pending",
+        submittedAt: today,
+      };
+
+      setAmbassadorApplications((prev) => {
+        const next = [app, ...prev];
+        writeLS(STORAGE_KEYS.AMB_APPLICATIONS, next);
+        return next;
+      });
+
+      showToast(
+        "Ambassador application submitted to the Manufacturer Team for review."
+      );
+      return { ok: true, application: app };
+    },
+    [ambassadorApplications, ambassadors, profile.avatarUrl, profile.id, showToast]
+  );
+
+  const reviewAmbassadorApplication = useCallback(
+    (
+      applicationId: string,
+      decision: "Approved" | "Rejected",
+      reviewNotes?: string
+    ): { ok: boolean; error?: string } => {
+      if (!isManufacturerLoggedIn) {
+        const err =
+          "Manufacturer Team authorization required to review applications.";
+        showToast(err, "error");
+        return { ok: false, error: err };
+      }
+
+      const target = ambassadorApplications.find((a) => a.id === applicationId);
+      if (!target) {
+        return { ok: false, error: "Application not found." };
+      }
+
+      const today = new Date().toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      });
+      const notes = reviewNotes?.trim() || undefined;
+
+      setAmbassadorApplications((prev) => {
+        const next = prev.map((a) =>
+          a.id === applicationId
+            ? { ...a, status: decision, reviewedAt: today, reviewNotes: notes }
+            : a
+        );
+        writeLS(STORAGE_KEYS.AMB_APPLICATIONS, next);
+        return next;
+      });
+
+      if (decision === "Approved") {
+        const firstToken =
+          target.fullName
+            .split(/\s+/)[0]
+            .replace(/[^A-Za-z0-9]/g, "")
+            .toUpperCase() || "PARTNER";
+        const newAmb: AmbassadorProfile = {
+          id: "amb-" + Date.now(),
+          name: target.fullName,
+          email: target.email.toLowerCase(),
+          phone: target.phone,
+          city: "Bengaluru, Karnataka",
+          social: target.socialLinks,
+          bio: target.reason,
+          referralCode: `${firstToken}-MP10`,
+          tier: "Gold Studio Partner (10% Commission)",
+          avatarUrl: target.avatarUrl,
+          status: "Active",
+          registeredAt: today,
+          referredCustomersCount: 0,
+          referredOrdersCount: 0,
+          totalCommissionEarned: 0,
+        };
+
+        setAmbassadors((prev) => {
+          const existsIdx = prev.findIndex(
+            (a) => a.email.toLowerCase() === target.email.toLowerCase()
+          );
+          const next =
+            existsIdx > -1
+              ? prev.map((a, i) =>
+                  i === existsIdx ? { ...a, ...newAmb, id: a.id, status: "Active" as const } : a
+                )
+              : [newAmb, ...prev];
+          writeLS(STORAGE_KEYS.AMBASSADORS, next);
+          return next;
+        });
+
+        const notif: CustomerNotification = {
+          id: "notif-" + Date.now(),
+          recipientEmail: target.email.toLowerCase(),
+          title: "Ambassador Application Approved",
+          message: `Congratulations ${target.fullName}! The Manufacturer Team approved your Ambassador application. Your referral code is ${newAmb.referralCode}, and your Customer account & orders remain intact.`,
+          type: "approved",
+          createdAt: today,
+          read: false,
+        };
+        setCustomerNotifications((prev) => {
+          const next = [notif, ...prev];
+          writeLS(STORAGE_KEYS.NOTIFICATIONS, next);
+          return next;
+        });
+
+        showToast(`Approved ${target.fullName} as a Mindful Photography Ambassador.`);
+      } else {
+        const notif: CustomerNotification = {
+          id: "notif-" + Date.now(),
+          recipientEmail: target.email.toLowerCase(),
+          title: "Ambassador Application Update",
+          message: notes
+            ? `Your Ambassador application was not approved at this time. Studio note: ${notes}`
+            : "Your Ambassador application was not approved at this time. Your Customer account remains active.",
+          type: "rejected",
+          createdAt: today,
+          read: false,
+        };
+        setCustomerNotifications((prev) => {
+          const next = [notif, ...prev];
+          writeLS(STORAGE_KEYS.NOTIFICATIONS, next);
+          return next;
+        });
+        showToast(`Application for ${target.fullName} marked Rejected.`, "info");
+      }
+
+      return { ok: true };
+    },
+    [ambassadorApplications, isManufacturerLoggedIn, showToast]
+  );
+
+  const getCustomerApplicationStatus = useCallback(
+    (email: string) => {
+      const normalized = email.trim().toLowerCase();
+      const history = ambassadorApplications.filter(
+        (a) => a.email.toLowerCase() === normalized
+      );
+      const isActiveAmb = ambassadors.some(
+        (a) => a.email.toLowerCase() === normalized && a.status === "Active"
+      );
+      if (isActiveAmb) {
+        const approvedLatest =
+          history.find((h) => h.status === "Approved") ?? history[0];
+        return {
+          status: "Approved" as ApplicationStatus,
+          latest: approvedLatest,
+          history,
+        };
+      }
+      if (history.length === 0) {
+        return { status: "Not Applied" as ApplicationStatus, history: [] };
+      }
+      return {
+        status: history[0].status as ApplicationStatus,
+        latest: history[0],
+        history,
+      };
+    },
+    [ambassadorApplications, ambassadors]
+  );
+
+  const markNotificationsReadForEmail = useCallback((email: string) => {
+    const normalized = email.trim().toLowerCase();
+    setCustomerNotifications((prev) => {
+      const next = prev.map((n) =>
+        n.recipientEmail.toLowerCase() === normalized ? { ...n, read: true } : n
+      );
+      writeLS(STORAGE_KEYS.NOTIFICATIONS, next);
+      return next;
+    });
+  }, []);
 
   const isWishlisted = useCallback(
     (productId: string) => wishlistIds.includes(productId),
@@ -543,6 +1281,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const newOrder: CustomerOrder = {
         id: "ord-" + Date.now(),
         orderNumber: `MP-2026-${code}`,
+        customerId: profile.id,
+        customerEmail: params.customerEmail || profile.email,
+        customerName: params.customerName || profile.name,
         date: today,
         status: ORDER_STAGES[1], // Order Confirmed
         stageIndex: 1,
@@ -575,7 +1316,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       showToast(`Order #${newOrder.orderNumber} confirmed!`);
       return newOrder;
     },
-    [cart, showToast]
+    [cart, profile.email, profile.id, profile.name, showToast]
   );
 
   const advanceOrderStage = useCallback(
@@ -673,6 +1414,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         hydrated,
         isLoggedIn,
         profile,
+        customers,
+        isAmbassadorLoggedIn,
+        ambassadorProfile,
+        ambassadors,
+        ambassadorApplications,
+        customerNotifications,
+        isManufacturerLoggedIn,
+        manufacturerEmail: DEFAULT_MFG_STUDIO_EMAIL,
         wishlistIds,
         cart,
         addresses,
@@ -692,6 +1441,20 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         registerCustomer,
         logout,
         updateProfile,
+        loginAmbassador,
+        loginAmbassadorDemo,
+        logoutAmbassador,
+        updateAmbassadorProfile,
+        loginManufacturer,
+        loginManufacturerDemo,
+        logoutManufacturer,
+        resetManufacturerPassword,
+        toggleCustomerStatus,
+        toggleAmbassadorStatus,
+        submitAmbassadorApplication,
+        reviewAmbassadorApplication,
+        getCustomerApplicationStatus,
+        markNotificationsReadForEmail,
         isWishlisted,
         toggleWishlist,
         removeFromWishlist,

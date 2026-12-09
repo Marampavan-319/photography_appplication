@@ -4,30 +4,42 @@ import React, { Suspense, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
+  Award,
+  Bell,
+  Camera,
+  Check,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Clock,
   Edit3,
+  ExternalLink,
   Headphones,
   LogOut,
   MapPin,
   Package,
   Plus,
   Trash2,
+  XCircle,
 } from "lucide-react";
 import { ORDER_STAGES, formatINR } from "@/data/catalogue";
 import { useStore } from "@/context/StoreContext";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { UserAvatar } from "@/components/UserAvatar";
+import { processCustomerPhotoUpload } from "@/lib/photoUpload";
 import type { SavedAddress } from "@/types/store";
 
-type ProfileTab = "orders" | "details" | "addresses";
+type ProfileTab = "orders" | "details" | "addresses" | "ambassador";
 
 function ProfileContent() {
   const searchParams = useSearchParams();
   const rawTab = (searchParams.get("tab") as ProfileTab) || "orders";
-  const initialTab: ProfileTab = ["orders", "details", "addresses"].includes(
-    rawTab
-  )
+  const initialTab: ProfileTab = [
+    "orders",
+    "details",
+    "addresses",
+    "ambassador",
+  ].includes(rawTab)
     ? rawTab
     : "orders";
   const { hydrated, profile } = useStore();
@@ -49,12 +61,15 @@ function ProfileInner({ initialTab }: { initialTab: ProfileTab }) {
     profile,
     orders,
     addresses,
+    customerNotifications,
     updateProfile,
     addAddress,
     updateAddress,
     deleteAddress,
     setDefaultAddress,
     advanceOrderStage,
+    getCustomerApplicationStatus,
+    markNotificationsReadForEmail,
     logout,
   } = useStore();
 
@@ -88,6 +103,16 @@ function ProfileInner({ initialTab }: { initialTab: ProfileTab }) {
     null
   );
   const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false);
+
+  const appSummary = hydrated
+    ? getCustomerApplicationStatus(profile.email)
+    : { status: "Not Applied" as const, latest: undefined, history: [] };
+  const myNotifications = hydrated
+    ? customerNotifications.filter(
+        (n) => n.recipientEmail.toLowerCase() === profile.email.toLowerCase()
+      )
+    : [];
+  const unreadNotifications = myNotifications.filter((n) => !n.read);
 
   function handleSaveProfile(e: React.FormEvent) {
     e.preventDefault();
@@ -217,6 +242,39 @@ function ProfileInner({ initialTab }: { initialTab: ProfileTab }) {
         </div>
       </div>
 
+      {/* Unread Notification Banner */}
+      {hydrated && isLoggedIn && unreadNotifications.length > 0 && (
+        <div className="mb-6 rounded-2xl border border-secondary/30 bg-primary-container/70 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <Bell className="w-5 h-5 text-primary shrink-0 mt-0.5" aria-hidden="true" />
+            <div>
+              <p className="font-label text-xs font-bold text-primary uppercase tracking-wider">
+                {unreadNotifications[0].title}
+              </p>
+              <p className="text-sm text-on-surface mt-0.5">
+                {unreadNotifications[0].message}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setActiveTab("ambassador")}
+              className="px-4 py-2 rounded-full bg-primary text-on-primary font-label text-xs font-semibold hover:bg-secondary cursor-pointer"
+            >
+              View Status
+            </button>
+            <button
+              type="button"
+              onClick={() => markNotificationsReadForEmail(profile.email)}
+              className="px-3 py-2 rounded-full border border-outline-variant bg-surface-container-lowest text-primary font-label text-xs font-semibold hover:bg-primary-container cursor-pointer"
+            >
+              Dismiss
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Horizontal Sub-Navigation Tabs (NO Vertical Sidebar) */}
       <div
         role="tablist"
@@ -263,6 +321,35 @@ function ProfileInner({ initialTab }: { initialTab: ProfileTab }) {
           }`}
         >
           Saved Addresses ({hydrated ? addresses.length : 0})
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "ambassador"}
+          onClick={() => setActiveTab("ambassador")}
+          className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-label text-sm font-semibold transition-colors cursor-pointer ${
+            activeTab === "ambassador"
+              ? "bg-primary text-on-primary"
+              : "bg-surface-container-lowest border border-outline-variant text-primary hover:bg-primary-container"
+          }`}
+        >
+          <span>Ambassador Application</span>
+          {hydrated && appSummary.status !== "Not Applied" && (
+            <span
+              className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                activeTab === "ambassador"
+                  ? "bg-white/20 text-white"
+                  : appSummary.status === "Approved"
+                  ? "bg-emerald-100 text-emerald-800"
+                  : appSummary.status === "Pending"
+                  ? "bg-amber-100 text-amber-800"
+                  : "bg-error-container text-error"
+              }`}
+            >
+              {appSummary.status}
+            </span>
+          )}
         </button>
       </div>
 
@@ -504,8 +591,65 @@ function ProfileInner({ initialTab }: { initialTab: ProfileTab }) {
             Personal Details
           </h2>
           <p className="text-sm text-on-surface-variant mb-6">
-            Update your studio contact details saved in this browser.
+            Update your studio contact details and profile picture saved in this
+            browser.
           </p>
+
+          {/* Profile Picture Upload / Replace / Remove */}
+          <div className="mb-6 p-4 rounded-xl bg-primary-container/35 border border-outline-variant flex flex-wrap items-center gap-4">
+            <UserAvatar
+              avatarUrl={profile.avatarUrl}
+              name={profile.name}
+              size="lg"
+            />
+            <div className="flex-1 min-w-0">
+              <p className="font-label text-sm font-semibold text-primary">
+                Profile Picture
+              </p>
+              <p className="text-xs text-on-surface-variant mt-0.5">
+                JPG, JPEG, PNG, or WebP up to 5 MB. Shown in the storefront
+                navigation bar when signed in.
+              </p>
+              <div className="flex flex-wrap items-center gap-3 mt-3">
+                <label
+                  htmlFor="custAvatarUpload"
+                  className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-primary text-on-primary font-label text-xs font-semibold hover:bg-secondary cursor-pointer"
+                >
+                  <Camera className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>
+                    {profile.avatarUrl ? "Change Photo" : "Upload Photo"}
+                  </span>
+                </label>
+                <input
+                  id="custAvatarUpload"
+                  type="file"
+                  accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                  className="sr-only"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    setProfError("");
+                    const res = await processCustomerPhotoUpload(file);
+                    if (!res.ok) {
+                      setProfError(res.error);
+                      return;
+                    }
+                    updateProfile({ avatarUrl: res.photo.dataUrl });
+                    setProfSaved(true);
+                  }}
+                />
+                {profile.avatarUrl && (
+                  <button
+                    type="button"
+                    onClick={() => updateProfile({ avatarUrl: undefined })}
+                    className="px-4 py-1.5 rounded-full border border-outline-variant text-error font-label text-xs font-semibold hover:bg-error-container/30 cursor-pointer"
+                  >
+                    Remove Photo
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
 
           {profError && (
             <div
@@ -846,6 +990,241 @@ function ProfileInner({ initialTab }: { initialTab: ProfileTab }) {
                   </div>
                 </article>
               ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* TAB 4: AMBASSADOR APPLICATION & NOTIFICATIONS */}
+      {activeTab === "ambassador" && (
+        <section className="space-y-6">
+          <div className="bg-surface-container-lowest rounded-2xl border border-outline-variant p-6 md:p-8 shadow-sm">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-outline-variant">
+              <div>
+                <p className="font-label text-xs font-semibold text-secondary uppercase tracking-wider">
+                  Customer → Manufacturer Review
+                </p>
+                <h2 className="font-headline text-2xl font-semibold text-primary mt-1">
+                  Ambassador Application Status
+                </h2>
+                <p className="text-sm text-on-surface-variant mt-1">
+                  Track your Mindful Photography Ambassador application reviewed directly by our Manufacturer Studio Team.
+                </p>
+              </div>
+              <span
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-full font-label text-xs font-bold self-start ${
+                  appSummary.status === "Approved"
+                    ? "bg-emerald-100 text-emerald-800 border border-emerald-200"
+                    : appSummary.status === "Pending"
+                    ? "bg-amber-100 text-amber-800 border border-amber-200"
+                    : appSummary.status === "Rejected"
+                    ? "bg-error-container text-error border border-error/20"
+                    : "bg-surface-container text-on-surface-variant border border-outline-variant"
+                }`}
+              >
+                {appSummary.status === "Approved" && (
+                  <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+                )}
+                {appSummary.status === "Pending" && (
+                  <Clock className="w-4 h-4" aria-hidden="true" />
+                )}
+                {appSummary.status === "Rejected" && (
+                  <XCircle className="w-4 h-4" aria-hidden="true" />
+                )}
+                {appSummary.status === "Not Applied" && (
+                  <Award className="w-4 h-4" aria-hidden="true" />
+                )}
+                <span>Status: {appSummary.status}</span>
+              </span>
+            </div>
+
+            {appSummary.status === "Not Applied" && (
+              <div className="pt-6 space-y-4">
+                <p className="text-sm text-on-surface leading-relaxed max-w-2xl">
+                  You have not submitted an Ambassador application yet. Share how you celebrate Mindful Photography on campus or online, and submit your application directly to our Manufacturer Team.
+                </p>
+                <Link
+                  href="/apply-ambassador"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-primary text-on-primary font-label text-sm font-semibold hover:bg-secondary transition-colors"
+                >
+                  <Award className="w-4 h-4" aria-hidden="true" />
+                  <span>Apply to Become an Ambassador</span>
+                </Link>
+              </div>
+            )}
+
+            {appSummary.latest && (
+              <div className="pt-6 space-y-5">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-surface-container rounded-xl p-5 border border-outline-variant">
+                  <div>
+                    <p className="font-label text-[11px] uppercase tracking-wider text-on-surface-variant">
+                      Application ID
+                    </p>
+                    <p className="font-mono text-sm font-bold text-primary mt-1">
+                      {appSummary.latest.id}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="font-label text-[11px] uppercase tracking-wider text-on-surface-variant">
+                      Submitted On
+                    </p>
+                    <p className="text-sm font-semibold text-on-surface mt-1">
+                      {appSummary.latest.submittedAt}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="font-label text-[11px] uppercase tracking-wider text-on-surface-variant">
+                      Social Media Links
+                    </p>
+                    <p className="text-sm text-primary font-medium mt-1 truncate">
+                      {appSummary.latest.socialLinks}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-outline-variant p-5 bg-surface-container-lowest space-y-2">
+                  <p className="font-label text-xs font-semibold text-secondary uppercase tracking-wider">
+                    Submitted Motivation
+                  </p>
+                  <p className="text-sm text-on-surface leading-relaxed">
+                    {appSummary.latest.reason}
+                  </p>
+                  {appSummary.latest.experience && (
+                    <p className="text-xs text-on-surface-variant pt-1">
+                      <span className="font-semibold text-primary">Experience:</span>{" "}
+                      {appSummary.latest.experience}
+                    </p>
+                  )}
+                </div>
+
+                {appSummary.latest.reviewNotes && (
+                  <div className="rounded-xl border border-tertiary/40 bg-primary-container/50 p-4">
+                    <p className="font-label text-xs font-bold text-primary uppercase tracking-wider">
+                      Manufacturer Team Review Note
+                    </p>
+                    <p className="text-sm text-on-surface mt-1">
+                      {appSummary.latest.reviewNotes}
+                    </p>
+                    {appSummary.latest.reviewedAt && (
+                      <p className="text-[11px] text-on-surface-variant mt-1">
+                        Reviewed on {appSummary.latest.reviewedAt}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                <div className="flex flex-wrap gap-3">
+                  {appSummary.status === "Approved" && (
+                    <Link
+                      href="/ambassador"
+                      className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-primary text-on-primary font-label text-sm font-semibold hover:bg-secondary transition-colors"
+                    >
+                      <span>Open Ambassador Portal</span>
+                      <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                    </Link>
+                  )}
+                  {appSummary.status === "Rejected" && (
+                    <Link
+                      href="/apply-ambassador"
+                      className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-primary text-on-primary font-label text-sm font-semibold hover:bg-secondary transition-colors"
+                    >
+                      <span>Submit a New Application</span>
+                    </Link>
+                  )}
+                  {appSummary.status === "Pending" && (
+                    <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-amber-50 border border-amber-200 text-amber-900 font-label text-xs font-semibold">
+                      <Clock className="w-4 h-4" aria-hidden="true" />
+                      <span>Awaiting Manufacturer Team verification — Ambassador Portal access unlocks upon approval.</span>
+                    </span>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Notifications */}
+          <div className="bg-surface-container-lowest rounded-2xl border border-outline-variant p-6 md:p-8 shadow-sm">
+            <div className="flex items-center justify-between gap-4 mb-4">
+              <div className="flex items-center gap-2">
+                <Bell className="w-5 h-5 text-primary" aria-hidden="true" />
+                <h3 className="font-headline text-xl font-semibold text-primary">
+                  Application Notifications ({myNotifications.length})
+                </h3>
+              </div>
+              {unreadNotifications.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => markNotificationsReadForEmail(profile.email)}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-outline-variant text-primary font-label text-xs font-semibold hover:bg-primary-container cursor-pointer"
+                >
+                  <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Mark All Read</span>
+                </button>
+              )}
+            </div>
+
+            {myNotifications.length === 0 ? (
+              <p className="text-sm text-on-surface-variant">
+                No notifications yet. Updates from the Manufacturer Team about your Ambassador application will appear here.
+              </p>
+            ) : (
+              <div className="space-y-3">
+                {myNotifications.map((note) => (
+                  <div
+                    key={note.id}
+                    className={`rounded-xl border p-4 ${
+                      note.read
+                        ? "border-outline-variant bg-surface-container/50"
+                        : "border-secondary/40 bg-primary-container/40"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="font-label text-xs font-bold text-primary uppercase tracking-wider">
+                        {note.title}
+                      </p>
+                      <span className="text-[11px] text-on-surface-variant">
+                        {note.createdAt}
+                      </span>
+                    </div>
+                    <p className="text-sm text-on-surface mt-1">{note.message}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Previous Application History */}
+          {appSummary.history.length > 1 && (
+            <div className="bg-surface-container-lowest rounded-2xl border border-outline-variant p-6 shadow-sm">
+              <h3 className="font-headline text-lg font-semibold text-primary mb-3">
+                Previous Application History
+              </h3>
+              <div className="space-y-2">
+                {appSummary.history.map((item) => (
+                  <div
+                    key={item.id}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-outline-variant px-4 py-3 text-xs"
+                  >
+                    <div>
+                      <span className="font-mono font-bold text-primary">{item.id}</span>
+                      <span className="text-on-surface-variant ml-2">
+                        Submitted {item.submittedAt}
+                      </span>
+                    </div>
+                    <span
+                      className={`px-2.5 py-0.5 rounded-full font-semibold ${
+                        item.status === "Approved"
+                          ? "bg-emerald-100 text-emerald-800"
+                          : item.status === "Pending"
+                          ? "bg-amber-100 text-amber-800"
+                          : "bg-error-container text-error"
+                      }`}
+                    >
+                      {item.status}
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
         </section>

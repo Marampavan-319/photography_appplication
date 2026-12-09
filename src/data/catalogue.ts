@@ -1,4 +1,6 @@
 import type {
+  AmbassadorApplication,
+  AmbassadorProfile,
   CartItem,
   CategoryName,
   CustomerOrder,
@@ -407,6 +409,8 @@ export const DEFAULT_CUSTOMER_PROFILE: CustomerProfile = {
   email: "ananya.sharma@example.in",
   phone: "+91 98450 11234",
   city: "Bengaluru, Karnataka",
+  status: "Active",
+  registeredAt: "02 Nov 2026",
 };
 
 export const DEMO_CUSTOMER_PROFILE: CustomerProfile = {
@@ -415,7 +419,138 @@ export const DEMO_CUSTOMER_PROFILE: CustomerProfile = {
   email: "meera.nair@mindfulphoto.in",
   phone: "+91 98450 22991",
   city: "Bengaluru, Karnataka",
+  status: "Active",
+  registeredAt: "12 Nov 2026",
 };
+
+export const DEFAULT_CUSTOMERS: CustomerProfile[] = [
+  DEMO_CUSTOMER_PROFILE,
+  DEFAULT_CUSTOMER_PROFILE,
+  {
+    id: "cust-rohan-01",
+    name: "Rohan Deshmukh",
+    email: "rohan.d@example.in",
+    phone: "+91 97650 11234",
+    city: "Pune, Maharashtra",
+    status: "Active",
+    registeredAt: "25 Nov 2026",
+  },
+  {
+    id: "cust-priya-01",
+    name: "Priya Kulkarni",
+    email: "priya.k@example.in",
+    phone: "+91 98201 77610",
+    city: "Mumbai, Maharashtra",
+    status: "Active",
+    registeredAt: "01 Dec 2026",
+  },
+  {
+    id: "cust-aarav-01",
+    name: "Aarav Mehta",
+    email: "aarav.mehta@example.in",
+    phone: "+91 98111 45090",
+    city: "Hyderabad, Telangana",
+    status: "Inactive",
+    registeredAt: "18 Oct 2026",
+  },
+];
+
+export const DEFAULT_AMBASSADOR_PROFILE: AmbassadorProfile = {
+  id: "amb-ananya-01",
+  name: "Ananya Rao",
+  email: "ananya.rao@mindfulphoto.in",
+  phone: "+91 98801 44520",
+  city: "Bengaluru, Karnataka",
+  social: "@ananyarao.frames",
+  bio: "Wedding & lifestyle storyteller partnering with families across South India.",
+  referralCode: "ANANYA-MP10",
+  tier: "Gold Studio Partner (10% Commission)",
+  status: "Active",
+  registeredAt: "15 Oct 2026",
+  referredCustomersCount: 14,
+  referredOrdersCount: 19,
+  totalCommissionEarned: 4850,
+};
+
+export const DEFAULT_AMBASSADORS: AmbassadorProfile[] = [
+  DEFAULT_AMBASSADOR_PROFILE,
+  {
+    id: "amb-vikram-01",
+    name: "Vikramaditya Sen",
+    email: "vikram.sen@mindfulphoto.in",
+    phone: "+91 98301 66712",
+    city: "Kolkata, West Bengal",
+    social: "@vikramsen.weddings",
+    bio: "Fine-art destination wedding photographer and archival print curator.",
+    referralCode: "VIKRAM-MP10",
+    tier: "Gold Studio Partner (10% Commission)",
+    status: "Active",
+    registeredAt: "29 Oct 2026",
+    referredCustomersCount: 9,
+    referredOrdersCount: 12,
+    totalCommissionEarned: 3420,
+  },
+  {
+    id: "amb-kavya-01",
+    name: "Kavya Menon",
+    email: "kavya.menon@mindfulphoto.in",
+    phone: "+91 98950 22314",
+    city: "Kochi, Kerala",
+    social: "@kavyamenon.stories",
+    bio: "Editorial portrait artist and bespoke wedding album consultant.",
+    referralCode: "KAVYA-MP10",
+    tier: "Silver Studio Partner (10% Commission)",
+    status: "Inactive",
+    registeredAt: "04 Nov 2026",
+    referredCustomersCount: 4,
+    referredOrdersCount: 5,
+    totalCommissionEarned: 1180,
+  },
+];
+
+export const DEFAULT_AMBASSADOR_APPLICATIONS: AmbassadorApplication[] = [
+  {
+    id: "app-1001",
+    customerId: "cust-rohan-01",
+    fullName: "Rohan Deshmukh",
+    email: "rohan.d@example.in",
+    phone: "+91 97650 11234",
+    socialLinks: "https://instagram.com/rohan.frames · @rohandeshmukh",
+    reason:
+      "I lead a college photography collective in Pune and frequently recommend Mindful Photography layflat albums to graduating students and families.",
+    experience: "3 years organizing campus photo exhibitions and portrait drives.",
+    status: "Pending",
+    submittedAt: "08 Dec 2026",
+  },
+  {
+    id: "app-1002",
+    customerId: "cust-priya-01",
+    fullName: "Priya Kulkarni",
+    email: "priya.k@example.in",
+    phone: "+91 98201 77610",
+    socialLinks: "https://instagram.com/priyakulkarni.studio",
+    reason:
+      "I style family portrait walls in Mumbai and want to share solid walnut frames and cotton rag print sets with my interior clients.",
+    experience: "Interior stylist collaborating with boutique portrait studios.",
+    status: "Pending",
+    submittedAt: "07 Dec 2026",
+  },
+  {
+    id: "app-0998",
+    customerId: "cust-ananya-rao",
+    fullName: "Ananya Rao",
+    email: "ananya.rao@mindfulphoto.in",
+    phone: "+91 98801 44520",
+    socialLinks: "@ananyarao.frames (Instagram · 24.5K)",
+    reason:
+      "Wedding & lifestyle storyteller partnering with families across South India.",
+    experience: "5 years as lead wedding photographer in Bengaluru.",
+    status: "Approved",
+    submittedAt: "12 Oct 2026",
+    reviewedAt: "15 Oct 2026",
+    reviewNotes: "Strong portfolio alignment and verified Bengaluru studio referrals.",
+  },
+];
 
 export const DEFAULT_ADDRESSES: SavedAddress[] = [
   {
@@ -492,6 +627,9 @@ export const DEFAULT_ORDERS: CustomerOrder[] = [
   {
     id: "ord-8410",
     orderNumber: "MP-2026-8410",
+    customerId: "cust-meera-01",
+    customerEmail: "meera.nair@mindfulphoto.in",
+    customerName: "Meera Nair",
     date: "05 Dec 2026",
     status: "Quality Check",
     stageIndex: 4, // 0..7 => Quality Check
@@ -523,6 +661,9 @@ export const DEFAULT_ORDERS: CustomerOrder[] = [
   {
     id: "ord-7902",
     orderNumber: "MP-2026-7902",
+    customerId: "cust-ananya-01",
+    customerEmail: "ananya.sharma@example.in",
+    customerName: "Ananya Sharma",
     date: "14 Nov 2026",
     status: "Delivery",
     stageIndex: 7, // Delivered

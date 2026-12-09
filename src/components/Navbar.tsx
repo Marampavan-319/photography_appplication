@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { CATEGORIES } from "@/data/catalogue";
 import { useStore } from "@/context/StoreContext";
+import { UserAvatar } from "@/components/UserAvatar";
 
 export function Navbar() {
   const pathname = usePathname();
@@ -31,11 +32,13 @@ export function Navbar() {
 
   const [catOpen, setCatOpen] = useState(false);
   const [profOpen, setProfOpen] = useState(false);
+  const [avatarMenuOpen, setAvatarMenuOpen] = useState(false);
   const [searchText, setSearchText] = useState("");
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const catRef = useRef<HTMLDivElement>(null);
   const profRef = useRef<HTMLDivElement>(null);
+  const avatarRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     function handleOutside(e: MouseEvent) {
@@ -44,6 +47,9 @@ export function Navbar() {
       }
       if (profRef.current && !profRef.current.contains(e.target as Node)) {
         setProfOpen(false);
+      }
+      if (avatarRef.current && !avatarRef.current.contains(e.target as Node)) {
+        setAvatarMenuOpen(false);
       }
     }
     document.addEventListener("mousedown", handleOutside);
@@ -74,7 +80,7 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 bg-surface-container-lowest border-b-4 border-tertiary border-gold-frame">
-      {/* Row 1: Top Navigation Bar (Logo | Home | Products | Wishlist | Cart | My Profile | Login) */}
+      {/* Row 1: Top Navigation Bar */}
       <div className="max-w-7xl mx-auto px-4 md:px-8 py-3.5 flex items-center justify-between gap-4">
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2.5 shrink-0">
@@ -113,29 +119,31 @@ export function Navbar() {
             Products
           </Link>
 
-          {/* Wishlist with count */}
-          <Link
-            href="/wishlist"
-            className={`inline-flex items-center gap-1.5 font-label text-sm font-semibold transition-colors px-3 py-1.5 rounded-full ${
-              isWishlist
-                ? "bg-primary text-on-primary"
-                : "text-on-surface-variant hover:text-primary"
-            }`}
-          >
-            <Heart className="w-4 h-4" aria-hidden="true" />
-            <span>Wishlist</span>
-            {hydrated && wishlistCount > 0 && (
-              <span
-                className={`inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full text-xs font-semibold tabular-nums ${
-                  isWishlist
-                    ? "bg-tertiary text-on-tertiary"
-                    : "bg-primary-container text-primary"
-                }`}
-              >
-                {wishlistCount}
-              </span>
-            )}
-          </Link>
+          {/* Wishlist with count — visible ONLY when Customer is logged in */}
+          {hydrated && isLoggedIn && (
+            <Link
+              href="/wishlist"
+              className={`inline-flex items-center gap-1.5 font-label text-sm font-semibold transition-colors px-3 py-1.5 rounded-full ${
+                isWishlist
+                  ? "bg-primary text-on-primary"
+                  : "text-on-surface-variant hover:text-primary"
+              }`}
+            >
+              <Heart className="w-4 h-4" aria-hidden="true" />
+              <span>Wishlist</span>
+              {wishlistCount > 0 && (
+                <span
+                  className={`inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full text-xs font-semibold tabular-nums ${
+                    isWishlist
+                      ? "bg-tertiary text-on-tertiary"
+                      : "bg-primary-container text-primary"
+                  }`}
+                >
+                  {wishlistCount}
+                </span>
+              )}
+            </Link>
+          )}
 
           {/* Cart with count */}
           <Link
@@ -168,6 +176,7 @@ export function Navbar() {
               onClick={() => {
                 setProfOpen((v) => !v);
                 setCatOpen(false);
+                setAvatarMenuOpen(false);
               }}
               aria-expanded={profOpen}
               className={`inline-flex items-center gap-1 font-label text-sm font-semibold transition-colors px-3 py-1.5 rounded-full cursor-pointer ${
@@ -201,6 +210,13 @@ export function Navbar() {
                   Order History &amp; Tracking
                 </Link>
                 <Link
+                  href="/profile?tab=ambassador"
+                  onClick={() => setProfOpen(false)}
+                  className="block px-4 py-2 text-sm text-on-surface hover:bg-primary-container hover:text-primary"
+                >
+                  Apply / Track Ambassador
+                </Link>
+                <Link
                   href="/support#reviews"
                   onClick={() => setProfOpen(false)}
                   className="block px-4 py-2 text-sm text-on-surface hover:bg-primary-container hover:text-primary"
@@ -232,18 +248,96 @@ export function Navbar() {
           </div>
         </nav>
 
-        {/* Right Actions: Login/Profile CTA + Mobile Menu Button */}
-        <div className="flex items-center gap-2 shrink-0">
+        {/* Right Actions: Guest Login OR Logged-in Customer Profile Avatar + Mobile Menu Button */}
+        <div className="flex items-center gap-2.5 shrink-0">
           {hydrated && isLoggedIn ? (
-            <Link
-              href="/profile"
-              className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full bg-gold-shimmer text-on-tertiary font-label text-xs sm:text-sm font-semibold hover:opacity-95 transition-opacity shadow-sm"
-            >
-              <User className="w-4 h-4" aria-hidden="true" />
-              <span className="max-w-24 truncate">
-                {profile.name.split(" ")[0]}
-              </span>
-            </Link>
+            <div className="relative" ref={avatarRef}>
+              <button
+                type="button"
+                onClick={() => {
+                  setAvatarMenuOpen((v) => !v);
+                  setProfOpen(false);
+                  setCatOpen(false);
+                }}
+                aria-label="Customer account menu"
+                aria-expanded={avatarMenuOpen}
+                className="inline-flex items-center gap-2 p-1 pr-2.5 rounded-full border border-tertiary bg-primary-container/45 hover:bg-primary-container transition-colors cursor-pointer"
+              >
+                <UserAvatar
+                  avatarUrl={profile.avatarUrl}
+                  name={profile.name}
+                  size="sm"
+                />
+                <span className="hidden sm:inline font-label text-xs font-semibold text-primary max-w-28 truncate">
+                  {profile.name.split(" ")[0]}
+                </span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 text-primary transition-transform ${
+                    avatarMenuOpen ? "rotate-180" : ""
+                  }`}
+                  aria-hidden="true"
+                />
+              </button>
+
+              {avatarMenuOpen && (
+                <div className="absolute right-0 mt-3 w-64 bg-surface-container-lowest rounded-md border-4 border-tertiary border-gold-frame shadow-lg py-2 z-50">
+                  <div className="px-4 py-2.5 border-b border-outline-variant flex items-center gap-3">
+                    <UserAvatar
+                      avatarUrl={profile.avatarUrl}
+                      name={profile.name}
+                      size="sm"
+                    />
+                    <div className="min-w-0">
+                      <p className="font-label text-sm font-semibold text-primary truncate">
+                        {profile.name}
+                      </p>
+                      <p className="text-xs text-on-surface-variant truncate">
+                        {profile.email}
+                      </p>
+                    </div>
+                  </div>
+                  <Link
+                    href="/profile?tab=details"
+                    onClick={() => setAvatarMenuOpen(false)}
+                    className="block px-4 py-2 text-sm text-on-surface hover:bg-primary-container hover:text-primary"
+                  >
+                    My Profile &amp; Photo
+                  </Link>
+                  <Link
+                    href="/profile?tab=orders"
+                    onClick={() => setAvatarMenuOpen(false)}
+                    className="block px-4 py-2 text-sm text-on-surface hover:bg-primary-container hover:text-primary"
+                  >
+                    Order History &amp; Tracking
+                  </Link>
+                  <Link
+                    href="/profile?tab=addresses"
+                    onClick={() => setAvatarMenuOpen(false)}
+                    className="block px-4 py-2 text-sm text-on-surface hover:bg-primary-container hover:text-primary"
+                  >
+                    Saved Addresses
+                  </Link>
+                  <Link
+                    href="/profile?tab=ambassador"
+                    onClick={() => setAvatarMenuOpen(false)}
+                    className="block px-4 py-2 text-sm text-on-surface hover:bg-primary-container hover:text-primary"
+                  >
+                    Ambassador Application
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAvatarMenuOpen(false);
+                      logout();
+                    }}
+                    className="w-full text-left px-4 py-2 text-sm font-semibold text-error hover:bg-error-container/40 flex items-center gap-2 border-t border-outline-variant mt-1 pt-2 cursor-pointer"
+                  >
+                    <LogOut className="w-4 h-4" aria-hidden="true" />
+                    <span>Sign Out</span>
+                  </button>
+                </div>
+              )}
+            </div>
           ) : (
             <Link
               href="/auth"
@@ -308,6 +402,7 @@ export function Navbar() {
               onClick={() => {
                 setCatOpen((v) => !v);
                 setProfOpen(false);
+                setAvatarMenuOpen(false);
               }}
               aria-expanded={catOpen}
               className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full border border-tertiary bg-surface-container-lowest font-label text-xs sm:text-sm font-semibold text-primary hover:bg-primary-container transition-colors cursor-pointer shadow-sm"
@@ -373,17 +468,19 @@ export function Navbar() {
             >
               Products
             </Link>
-            <Link
-              href="/wishlist"
-              className={`px-3 py-2 rounded-md font-label text-xs font-semibold flex items-center justify-between ${
-                isWishlist
-                  ? "bg-primary text-on-primary"
-                  : "text-on-surface hover:bg-primary-container"
-              }`}
-            >
-              <span>Wishlist</span>
-              {hydrated && <span>({wishlistCount})</span>}
-            </Link>
+            {hydrated && isLoggedIn && (
+              <Link
+                href="/wishlist"
+                className={`px-3 py-2 rounded-md font-label text-xs font-semibold flex items-center justify-between ${
+                  isWishlist
+                    ? "bg-primary text-on-primary"
+                    : "text-on-surface hover:bg-primary-container"
+                }`}
+              >
+                <span>Wishlist</span>
+                <span>({wishlistCount})</span>
+              </Link>
+            )}
             <Link
               href="/cart"
               className={`px-3 py-2 rounded-md font-label text-xs font-semibold flex items-center justify-between ${
@@ -415,12 +512,14 @@ export function Navbar() {
             >
               Reviews &amp; Support
             </Link>
-            <Link
-              href="/auth"
-              className="px-3 py-2 rounded-md font-label text-xs font-semibold text-primary hover:bg-primary-container"
-            >
-              {hydrated && isLoggedIn ? "Account Session" : "Login / Register"}
-            </Link>
+            {!(hydrated && isLoggedIn) && (
+              <Link
+                href="/auth"
+                className="px-3 py-2 rounded-md font-label text-xs font-semibold text-primary hover:bg-primary-container"
+              >
+                Login / Register
+              </Link>
+            )}
           </div>
         </div>
       )}
