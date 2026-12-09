@@ -97,12 +97,14 @@ export default function StorefrontHomePage() {
                 <span>Explore Products</span>
                 <ArrowDown className="w-4 h-4" aria-hidden="true" />
               </a>
-              <Link
-                href="/products/mp-wa-01"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-secondary text-on-secondary border border-tertiary font-label text-sm font-semibold hover:opacity-95 transition-opacity"
-              >
-                <span>View Bestseller</span>
-              </Link>
+              {!pausedProductIds.includes("mp-wa-01") && (
+                <Link
+                  href="/products/mp-wa-01"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-secondary text-on-secondary border border-tertiary font-label text-sm font-semibold hover:opacity-95 transition-opacity"
+                >
+                  <span>View Bestseller</span>
+                </Link>
+              )}
             </div>
           </div>
 
