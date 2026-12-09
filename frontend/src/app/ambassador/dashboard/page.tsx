@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { AMBASSADOR_SESSION_KEY, AmbassadorSession, AmbassadorWorkspace, getAmbassadorSession, getAmbassadorWorkspace } from "@/lib/ambassador-demo";
 import {
   Bell,
   CircleDollarSign,
@@ -17,12 +18,6 @@ import {
   ArrowLeft,
   Package,
 } from "lucide-react";
-
-type AmbassadorSession = {
-  email: string;
-  name: string;
-  signedInAt: string;
-};
 
 type Section =
   | "dashboard"
@@ -65,40 +60,32 @@ function EmptyState({
 export default function AmbassadorDashboardPage() {
   const router = useRouter();
   const [session, setSession] = useState<AmbassadorSession | null>(null);
+  const [workspace, setWorkspace] = useState<AmbassadorWorkspace | null>(null);
   const [ready, setReady] = useState(false);
   const [activeSection, setActiveSection] = useState<Section>("dashboard");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    const raw = window.localStorage.getItem("mp_ambassador_session_v1");
-    if (!raw) {
+    const parsed = getAmbassadorSession();
+    if (!parsed) {
+      window.localStorage.removeItem(AMBASSADOR_SESSION_KEY);
       router.replace("/ambassador/auth");
       return;
     }
 
-    try {
-      const parsed = JSON.parse(raw) as AmbassadorSession;
-      if (parsed.email !== "pavandivyesh143@gmail.com") {
-        window.localStorage.removeItem("mp_ambassador_session_v1");
-        router.replace("/ambassador/auth");
-        return;
-      }
-      setSession(parsed);
-      setReady(true);
-    } catch {
-      window.localStorage.removeItem("mp_ambassador_session_v1");
-      router.replace("/ambassador/auth");
-    }
+    setSession(parsed);
+    setWorkspace(getAmbassadorWorkspace(parsed.ambassadorId));
+    setReady(true);
   }, [router]);
 
   function handleLogout() {
-    window.localStorage.removeItem("mp_ambassador_session_v1");
+    window.localStorage.removeItem(AMBASSADOR_SESSION_KEY);
     router.replace("/ambassador/auth");
   }
 
   async function copyReferralLink() {
-    const referralLink = `${window.location.origin}/?ref=AMB-DEMO`;
+    const referralLink = `${window.location.origin}/?ref=${session?.referralCode ?? ""}`;
     try {
       await navigator.clipboard.writeText(referralLink);
       setCopied(true);
@@ -242,10 +229,10 @@ export default function AmbassadorDashboardPage() {
 
               <section className="grid w-full min-w-0 grid-cols-1 gap-3 min-[480px]:grid-cols-2 sm:gap-4 2xl:grid-cols-4" aria-label="Ambassador overview">
                 {[
-                  { label: "Referred Customers", value: "—", note: "No connected records", icon: Users },
-                  { label: "Customer Orders", value: "—", note: "No connected records", icon: ClipboardList },
-                  { label: "Pending Commission", value: "—", note: "Awaiting order data", icon: CircleDollarSign },
-                  { label: "Paid Commission", value: "—", note: "No payment records", icon: Wallet },
+                  { label: "Referred Customers", value: String(workspace?.customers.length ?? 0), note: "Only your referred customers", icon: Users },
+                  { label: "Customer Orders", value: String(workspace?.orders.length ?? 0), note: "Only your attributed orders", icon: ClipboardList },
+                  { label: "Pending Commission", value: "₹0", note: "Your pending commission", icon: CircleDollarSign },
+                  { label: "Paid Commission", value: "₹0", note: "Your paid commission", icon: Wallet },
                 ].map((metric) => {
                   const Icon = metric.icon;
                   return (
@@ -265,22 +252,26 @@ export default function AmbassadorDashboardPage() {
                   <h2 className="font-headline text-xl font-semibold text-primary">Referral Link & Code</h2>
                 </div>
                 <p className="mt-2 text-base text-on-surface-variant">
-                  A unique referral link and code will be assigned after the referral system is connected. This demo does not generate a working referral code.
+                  This frontend demo assigns a different referral identity to every Ambassador account. Referral attribution is not connected to customer registration yet.
                 </p>
-                <button type="button" disabled onClick={copyReferralLink} className="mt-4 inline-flex cursor-not-allowed items-center gap-2 rounded-full border border-outline-variant px-4 py-2 text-base font-semibold text-on-surface-variant opacity-60">
-                  <Copy className="h-4 w-4" aria-hidden="true" /> Referral link not assigned
-                </button>
+                <div className="mt-4 flex flex-wrap items-center gap-3">
+                  <span className="rounded-lg bg-surface px-3 py-2 text-sm font-semibold text-primary">Code: {session.referralCode}</span>
+                  <button type="button" onClick={copyReferralLink} className="inline-flex items-center gap-2 rounded-full border border-outline-variant px-4 py-2 text-sm font-semibold text-primary hover:bg-primary-container">
+                    <Copy className="h-4 w-4" aria-hidden="true" /> Copy My Referral Link
+                  </button>
+                  {copied && <span className="text-sm font-semibold text-secondary">Copied</span>}
+                </div>
                 {copied && <span className="ml-3 text-base text-secondary">Copied</span>}
               </section>
             </div>
           )}
 
           {activeSection === "customers" && (
-            <EmptyState icon={Users} title="No referred customers yet" description="Customer details will appear here after someone registers or places an order through your assigned referral link. No sample customer records are shown." />
+            <EmptyState icon={Users} title="No referred customers yet" description={`Your referred-customer list is reserved for ${session.ambassadorId}. It is currently empty in this frontend demo.`} />
           )}
 
           {activeSection === "orders" && (
-            <EmptyState icon={ClipboardList} title="No customer orders yet" description="Orders associated with your referral account will appear here, including order ID, products, quantity, purchase amount and order status." />
+            <EmptyState icon={ClipboardList} title="No customer orders yet" description={`Only orders attributed to ${session.referralCode} will appear here. This account currently has no demo order records.`} />
           )}
 
           {activeSection === "commissions" && (
@@ -312,12 +303,14 @@ export default function AmbassadorDashboardPage() {
                 <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary-container text-primary"><UserRound className="h-6 w-6" aria-hidden="true" /></span>
                 <div>
                   <h2 className="font-headline text-xl font-semibold text-primary">Personal Details</h2>
-                  <p className="text-base text-on-surface-variant">Your current demo account information.</p>
+                  <p className="text-base text-on-surface-variant">Your individual frontend demo account.</p>
                 </div>
               </div>
               <dl className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="rounded-lg bg-surface p-4"><dt className="text-base font-semibold text-on-surface-variant">Name</dt><dd className="mt-1 text-base font-semibold text-primary">{session.name}</dd></div>
                 <div className="rounded-lg bg-surface p-4"><dt className="text-base font-semibold text-on-surface-variant">Email</dt><dd className="mt-1 break-all text-base font-semibold text-primary">{session.email}</dd></div>
+                <div className="rounded-lg bg-surface p-4"><dt className="text-base font-semibold text-on-surface-variant">Ambassador ID</dt><dd className="mt-1 text-base font-semibold text-primary">{session.ambassadorId}</dd></div>
+                <div className="rounded-lg bg-surface p-4"><dt className="text-base font-semibold text-on-surface-variant">Referral Code</dt><dd className="mt-1 text-base font-semibold text-primary">{session.referralCode}</dd></div>
               </dl>
               <p className="mt-4 text-base text-on-surface-variant">Profile editing will be enabled when profile storage is implemented.</p>
             </section>
@@ -328,7 +321,7 @@ export default function AmbassadorDashboardPage() {
           )}
 
           <p className="mt-6 text-center text-base text-on-surface-variant">
-            Frontend demonstration only. The dashboard contains no fabricated customer, order, commission or payment records. Browser-side access is not secure and will be replaced by backend authentication.
+            Frontend-only demo: each Ambassador has a separate browser storage workspace. These records are not shared across devices and this is not secure authentication.
           </p>
         </main>
       </div>
