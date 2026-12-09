@@ -332,27 +332,49 @@ export function Navbar() {
               />
             </button>
 
-            {catOpen && (
-              <div className="absolute right-0 mt-2.5 w-56 bg-surface-container-lowest rounded-md border-4 border-tertiary border-gold-frame shadow-lg py-2 z-50">
-                {CATEGORIES.map((cat) => (
-                  <Link
-                    key={cat.name}
-                    href={`/products?category=${encodeURIComponent(cat.name)}`}
-                    onClick={() => setCatOpen(false)}
-                    className="block px-4 py-2 text-sm text-on-surface hover:bg-primary-container hover:text-primary"
-                  >
-                    {cat.name}
-                  </Link>
-                ))}
-                <Link
-                  href="/products"
-                  onClick={() => setCatOpen(false)}
-                  className="block px-4 py-2 text-sm font-semibold text-primary border-t border-outline-variant mt-1 pt-2 hover:bg-primary-container"
-                >
-                  All Categories
-                </Link>
+            <div
+              aria-hidden={!catOpen}
+              className={`absolute right-0 top-full mt-2 w-72 origin-top-right rounded-2xl border border-black/5 bg-white py-2 text-gray-800 shadow-[0_16px_40px_rgba(0,0,0,0.16)] z-50 transition-all duration-150 ease-out motion-reduce:transition-none ${
+                catOpen
+                  ? "pointer-events-auto translate-y-0 scale-100 opacity-100"
+                  : "pointer-events-none -translate-y-1 scale-95 opacity-0"
+              }`}
+            >
+              <div className="flex items-center gap-3 px-4 py-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#f5e8c8] text-[#6b3d52]">
+                  <Camera className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="text-sm font-semibold text-gray-900">Explore categories</p>
+                  <p className="text-xs text-gray-500">Find the perfect photo product</p>
+                </div>
               </div>
-            )}
+
+              <div className="mx-3 my-1 border-t border-gray-200" />
+
+              {CATEGORIES.map((cat) => (
+                <Link
+                  key={cat.name}
+                  href={`/products?category=${encodeURIComponent(cat.name)}`}
+                  onClick={() => setCatOpen(false)}
+                  tabIndex={catOpen ? 0 : -1}
+                  className="block px-4 py-2.5 text-sm text-gray-700 transition-colors hover:bg-gray-100 hover:text-gray-950"
+                >
+                  {cat.name}
+                </Link>
+              ))}
+
+              <div className="mx-3 my-1 border-t border-gray-200" />
+
+              <Link
+                href="/products"
+                onClick={() => setCatOpen(false)}
+                tabIndex={catOpen ? 0 : -1}
+                className="block px-4 py-2.5 text-sm font-semibold text-[#6b3d52] transition-colors hover:bg-gray-100"
+              >
+                View all products
+              </Link>
+            </div>
           </div>
         </div>
       </div>
