@@ -178,7 +178,7 @@ export default function ManufacturerPortalPage() {
     { key: "quality", label: "Quality & Dispatch", icon: ClipboardCheck },
     { key: "payments", label: "Payments & Alerts", icon: CircleDollarSign },
     { key: "ambassadors", label: "Ambassador Management", icon: Users },
-    { key: "profile", label: "Lab Profile", icon: UserRound },
+    { key: "profile", label: "Manufacturer Profile", icon: UserRound },
   ];
 
   return (
@@ -286,9 +286,7 @@ export default function ManufacturerPortalPage() {
                 Manufacturer Operations Overview
               </h1>
               <p className="text-sm md:text-base text-on-primary/90 leading-relaxed">
-                Customer order queue across order intake, product
-                printing, 3-point quality inspection, and insured courier
-                dispatch.
+                Manage customer orders, production stages, quality checks, dispatch, catalogue availability and Ambassador applications from one workspace.
               </p>
               <div className="flex flex-wrap gap-3 pt-1">
                 <button
@@ -452,7 +450,7 @@ export default function ManufacturerPortalPage() {
                     </thead>
                     <tbody className="divide-y divide-outline-variant">
                       {mfgOrders.map((ord) => (
-                        <tr key={ord.orderNumber}>
+                        <tr key={ord.id}>
                           <td className="py-3 pr-3 font-mono text-xs text-primary">
                             {ord.orderNumber}
                           </td>
