@@ -242,6 +242,23 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     };
   }, [accountEmail]);
 
+  useEffect(() => {
+    if (!accountEmail) return;
+    const enforceAccountStatus = () => {
+      if (isManufacturerCustomerActive(accountEmail)) return;
+      window.localStorage.removeItem(STORAGE_KEYS.SESSION);
+      setIsLoggedIn(false);
+      setAccountEmail(null);
+      loadCustomerData(null);
+    };
+    window.addEventListener("mp-portal-data-updated", enforceAccountStatus);
+    window.addEventListener("storage", enforceAccountStatus);
+    return () => {
+      window.removeEventListener("mp-portal-data-updated", enforceAccountStatus);
+      window.removeEventListener("storage", enforceAccountStatus);
+    };
+  }, [accountEmail, loadCustomerData]);
+
   const showToast = useCallback(
     (message: string, tone: "success" | "error" | "info" = "success") => {
       const id = Date.now();
