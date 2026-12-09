@@ -229,6 +229,19 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     return () => window.clearTimeout(id);
   }, [loadCustomerData]);
 
+  useEffect(() => {
+    if (!accountEmail) return;
+    const refreshOrders = () => {
+      setOrders(readLS<CustomerOrder[]>(accountStorageKey(STORAGE_KEYS.ORDERS, accountEmail), []));
+    };
+    window.addEventListener("mp-portal-data-updated", refreshOrders);
+    window.addEventListener("storage", refreshOrders);
+    return () => {
+      window.removeEventListener("mp-portal-data-updated", refreshOrders);
+      window.removeEventListener("storage", refreshOrders);
+    };
+  }, [accountEmail]);
+
   const showToast = useCallback(
     (message: string, tone: "success" | "error" | "info" = "success") => {
       const id = Date.now();
