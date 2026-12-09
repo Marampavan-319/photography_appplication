@@ -481,28 +481,16 @@ export default function ManufacturerPortalPage() {
                     </h2>
                   </div>
                   <div className="bg-surface-container-lowest rounded-lg border border-outline-variant p-3">
-                    <p className="font-label text-xs font-semibold text-primary">
-                      New Order #MP-2026-8412
-                    </p>
-                    <p className="text-xs text-on-surface-variant mt-0.5">
-                      Gold foil monogram requested · 10m ago
-                    </p>
+                    <p className="font-label text-xs font-semibold text-primary">{mfgOrders.filter((order) => order.stageIndex <= 1).length} orders need production review</p>
+                    <p className="text-xs text-on-surface-variant mt-0.5">Customer orders currently awaiting early-stage processing.</p>
                   </div>
                   <div className="bg-surface-container-lowest rounded-lg border border-outline-variant p-3">
-                    <p className="font-label text-xs font-semibold text-primary">
-                      QC Passed: #MP-2026-8398
-                    </p>
-                    <p className="text-xs text-on-surface-variant mt-0.5">
-                      Moved to Packaging &amp; Dispatch · 1h ago
-                    </p>
+                    <p className="font-label text-xs font-semibold text-primary">{mfgOrders.filter((order) => order.stageIndex === 4).length} orders in quality check</p>
+                    <p className="text-xs text-on-surface-variant mt-0.5">Review quality queue before packaging.</p>
                   </div>
                   <div className="bg-surface-container-lowest rounded-lg border border-outline-variant p-3">
-                    <p className="font-label text-xs font-semibold text-primary">
-                      Settlement Credited: ₹42,850
-                    </p>
-                    <p className="text-xs text-on-surface-variant mt-0.5">
-                      Batch #ST-1208 cleared · Today
-                    </p>
+                    <p className="font-label text-xs font-semibold text-primary">{ambassadorApplications.filter((application) => application.status === "Pending").length} Ambassador applications pending</p>
+                    <p className="text-xs text-on-surface-variant mt-0.5">Review applications in Partner Management.</p>
                   </div>
                 </aside>
               </section>
