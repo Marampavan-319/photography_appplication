@@ -221,7 +221,7 @@ export default function AmbassadorDashboardPage() {
                 </div>
               </section>
 
-              <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Ambassador overview">
+              <section className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 sm:gap-4 xl:grid-cols-4" aria-label="Ambassador overview">
                 {[
                   { label: "Referred Customers", value: "—", note: "No connected records", icon: Users },
                   { label: "Customer Orders", value: "—", note: "No connected records", icon: ClipboardList },
@@ -230,11 +230,11 @@ export default function AmbassadorDashboardPage() {
                 ].map((metric) => {
                   const Icon = metric.icon;
                   return (
-                    <article key={metric.label} className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary-container text-primary"><Icon className="h-5 w-5" aria-hidden="true" /></span>
-                      <p className="mt-4 text-base font-semibold text-on-surface-variant">{metric.label}</p>
-                      <p className="mt-1 font-headline text-3xl font-semibold text-primary">{metric.value}</p>
-                      <p className="mt-1 text-base text-on-surface-variant">{metric.note}</p>
+                    <article key={metric.label} className="min-w-0 rounded-xl border border-outline-variant bg-surface-container-lowest p-3 shadow-sm sm:p-4 xl:p-5">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary-container text-primary sm:h-9 sm:w-9 xl:h-10 xl:w-10"><Icon className="h-4 w-4 sm:h-[18px] sm:w-[18px] xl:h-5 xl:w-5" aria-hidden="true" /></span>
+                      <p className="mt-3 break-words text-sm font-semibold text-on-surface-variant sm:mt-4 sm:text-base">{metric.label}</p>
+                      <p className="mt-1 font-headline text-2xl font-semibold text-primary sm:text-3xl">{metric.value}</p>
+                      <p className="mt-1 break-words text-sm text-on-surface-variant sm:text-base">{metric.note}</p>
                     </article>
                   );
                 })}
