@@ -34,7 +34,8 @@ export default function AmbassadorAuthPage() {
   }
 
   return (
-    <main className="flex-1 w-full max-w-2xl mx-auto px-4 pt-2 pb-12">
+    <main className="flex-1 w-full px-4 pt-2 pb-12 border-b-4 border-tertiary border-gold-frame">
+      <div className="max-w-2xl mx-auto">
       <div className="mb-7 text-center">
         <h1 className="font-headline text-3xl md:text-4xl font-semibold text-primary mt-1">
           Welcome Back
@@ -204,6 +205,7 @@ export default function AmbassadorAuthPage() {
           <span>Separate ambassador access. Authentication will be connected when the backend is implemented.</span>
         </div>
       </section>
+      </div>
     </main>
   );
 }
