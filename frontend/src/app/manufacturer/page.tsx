@@ -286,7 +286,7 @@ export default function ManufacturerPortalPage() {
                 Manufacturer Operations Overview
               </h1>
               <p className="text-sm md:text-base text-on-primary/90 leading-relaxed">
-                Live studio queue across order intake, archival pigment
+                Customer order queue across order intake, product
                 printing, 3-point quality inspection, and insured courier
                 dispatch.
               </p>
@@ -669,7 +669,13 @@ export default function ManufacturerPortalPage() {
               </div>
 
               <div className="flex flex-col gap-3">
-                {mfgOrders.map((ord) => (
+                {mfgOrders.filter((ord) => activeTab !== "quality" || ord.stageIndex >= 4).length === 0 ? (
+                  <div className="rounded-xl border border-dashed border-outline-variant p-10 text-center">
+                    <PackageCheck className="mx-auto h-8 w-8 text-primary" aria-hidden="true" />
+                    <h3 className="mt-3 font-headline text-xl font-semibold text-primary">No orders in this queue</h3>
+                    <p className="mt-1 text-sm text-on-surface-variant">Customer orders will appear here when they are placed.</p>
+                  </div>
+                ) : mfgOrders.filter((ord) => activeTab !== "quality" || ord.stageIndex >= 4).map((ord) => (
                   <div
                     key={ord.orderNumber}
                     className="p-4 rounded-xl border border-outline-variant bg-surface flex flex-col sm:flex-row sm:items-center justify-between gap-4"
