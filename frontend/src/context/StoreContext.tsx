@@ -13,6 +13,7 @@ import {
   ORDER_STAGES,
   getProductById,
 } from "@/data/catalogue";
+import { isProductPaused } from "@/lib/portal-data";
 import type {
   CartItem,
   CustomerOrder,
@@ -211,6 +212,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const id = window.setTimeout(() => {
+      const referralFromUrl = new URLSearchParams(window.location.search).get("ref");
+      if (referralFromUrl) window.localStorage.setItem("mp_pending_referral_v1", referralFromUrl.trim());
       const savedEmail = readLS<string | null>(STORAGE_KEYS.SESSION, null);
       const sessionEmail =
         typeof savedEmail === "string" && savedEmail.includes("@")
@@ -311,12 +314,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         };
       }
 
+      const pendingReferral = window.localStorage.getItem("mp_pending_referral_v1") || undefined;
       const nextProfile: CustomerProfile = {
         id: "cust-" + Date.now(),
         name,
         email,
         phone,
         city: "Bengaluru, Karnataka",
+        referredBy: pendingReferral,
       };
       setAccountEmail(email);
       setIsLoggedIn(true);
@@ -324,6 +329,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       writeLS(accountStorageKey(STORAGE_KEYS.PROFILE, email), nextProfile);
       loadCustomerData(email);
       setProfile(nextProfile);
+      if (pendingReferral) window.localStorage.removeItem("mp_pending_referral_v1");
       showToast(`Account created! Welcome, ${name}.`);
       return { ok: true };
     },
@@ -397,6 +403,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       monogram?: string,
       uploadedPhoto?: UploadedCustomerPhoto
     ): { ok: boolean; error?: string } => {
+      if (isProductPaused(product.id)) {
+        const error = "This product is temporarily unavailable. Please choose another product.";
+        showToast(error, "error");
+        return { ok: false, error };
+      }
       if (!uploadedPhoto || !uploadedPhoto.dataUrl) {
         const error =
           "Please upload your photo before adding this product to cart.";
@@ -621,6 +632,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         deliveryAddress: params.deliveryAddress,
         deliveryNotes: params.deliveryNotes,
         estimatedDispatch: "4–5 business days · Insured Courier",
+        referralCode: profile.referredBy,
       };
 
       setOrders((prev) => {
