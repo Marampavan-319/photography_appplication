@@ -80,6 +80,17 @@ export default function AmbassadorDashboardPage() {
     setReady(true);
   }, [router]);
 
+  useEffect(() => {
+    if (!session) return;
+    const refreshWorkspace = () => setWorkspace(getAmbassadorWorkspace(session.ambassadorId));
+    window.addEventListener("mp-portal-data-updated", refreshWorkspace);
+    window.addEventListener("storage", refreshWorkspace);
+    return () => {
+      window.removeEventListener("mp-portal-data-updated", refreshWorkspace);
+      window.removeEventListener("storage", refreshWorkspace);
+    };
+  }, [session]);
+
   function handleLogout() {
     window.localStorage.removeItem(AMBASSADOR_SESSION_KEY);
     router.replace("/ambassador/auth");
