@@ -126,7 +126,7 @@ export default function AmbassadorPortalPage() {
 
           <div className="flex items-center gap-2 shrink-0">
             <Link
-              href="/auth"
+              href="/ambassador/auth"
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary text-on-primary font-label text-xs font-semibold hover:bg-secondary whitespace-nowrap"
             >
               <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
@@ -603,7 +603,7 @@ export default function AmbassadorPortalPage() {
             >
               Referral Link &amp; Code
             </button>
-            <Link href="/auth" className="text-sm text-tertiary hover:underline">
+            <Link href="/ambassador/auth" className="text-sm text-tertiary hover:underline">
               Login
             </Link>
             <Link
