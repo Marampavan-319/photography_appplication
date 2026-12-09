@@ -71,6 +71,7 @@ export default function AmbassadorAuthPage() {
           </div>
 
           {!showForgot ? (
+            <>
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
               {notice && (
                 <div
@@ -155,6 +156,7 @@ export default function AmbassadorAuthPage() {
                 ))}
               </div>
             </div>
+            </>
           ) : (
             <form
               onSubmit={handleForgotSubmit}
