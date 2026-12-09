@@ -69,6 +69,19 @@ body {
   background-color: #FFF8F5;
   color: #24181D;
   font-family: var(--font-raleway), "Raleway", sans-serif;
+  line-height: 1.5;
+}
+
+/* Application-wide readability and consistent horizontal page gutters */
+html {
+  font-size: 17px;
+}
+
+.max-w-7xl.mx-auto {
+  width: 100%;
+  max-width: 90rem;
+  padding-left: clamp(1.25rem, 4vw, 4rem);
+  padding-right: clamp(1.25rem, 4vw, 4rem);
 }
 
 /* Signature Champagne Gold Metallic Shimmer & Borders from Stitch Design */
