@@ -10,11 +10,33 @@ export default function ManufacturerAuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [notice, setNotice] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    // Frontend demo flow only: real credential verification will be added with backend authentication.
-    router.push("/manufacturer/dashboard");
+    setNotice("");
+    setIsSubmitting(true);
+
+    try {
+      const response = await fetch("/api/manufacturer/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      const result = await response.json();
+
+      if (!response.ok) {
+        setNotice(result.error || "Unable to sign in. Check your credentials and try again.");
+        return;
+      }
+
+      router.replace("/manufacturer/dashboard");
+      router.refresh();
+    } catch {
+      setNotice("Unable to connect. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -32,7 +54,7 @@ export default function ManufacturerAuthPage() {
       </div>
       <section className="rounded-xl border border-outline-variant bg-surface-container-lowest p-6 shadow-sm sm:p-8">
         <h2 className="font-headline text-2xl font-semibold text-primary">Staff Sign In</h2>
-        <p className="mt-1 text-sm text-on-surface-variant">Use the account provided by the manufacturer organization.</p>
+        <p className="mt-1 text-sm text-on-surface-variant">Enter your authorized Manufacturer account credentials.</p>
         <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
           <label className="flex flex-col gap-1.5">
             <span className="font-label text-xs font-semibold text-primary">Work Email</span>
@@ -42,12 +64,14 @@ export default function ManufacturerAuthPage() {
             <span className="font-label text-xs font-semibold text-primary">Password</span>
             <input type="password" required value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" placeholder="Enter your password" className="rounded-md border border-outline-variant bg-surface px-3.5 py-3 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary" />
           </label>
-          <button type="submit" className="mt-1 rounded-full bg-primary px-6 py-3 font-label text-sm font-semibold text-on-primary transition-colors hover:bg-secondary">Sign In</button>
+          <button type="submit" disabled={isSubmitting} className="mt-1 rounded-full bg-primary px-6 py-3 font-label text-sm font-semibold text-on-primary transition-colors hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-60">
+            {isSubmitting ? "Signing In..." : "Sign In"}
+          </button>
         </form>
-        {notice && <p role="status" className="mt-4 rounded-lg border border-outline-variant bg-primary-container/40 p-3 text-xs font-medium text-primary">{notice}</p>}
+        {notice && <p role="alert" className="mt-4 rounded-lg border border-error/40 bg-error-container/40 p-3 text-xs font-medium text-error">{notice}</p>}
         <div className="mt-6 flex items-center justify-center gap-2 border-t border-outline-variant pt-4 text-xs text-on-surface-variant">
           <ShieldCheck className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-          <span>Restricted manufacturer access. Demo sign-in only. Secure credential verification is not connected yet.</span>
+          <span>Credentials are verified securely. Your session expires after 8 hours.</span>
         </div>
       </section>
     </main>
