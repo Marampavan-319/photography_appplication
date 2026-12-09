@@ -242,9 +242,11 @@ export default function ManufacturerPortalPage() {
         <div className="mt-auto border-t border-outline-variant pt-4">
           <button
             type="button"
-            onClick={() => {
+            onClick={async () => {
               setMobileOpen(false);
-              router.push("/manufacturer/login");
+              await fetch("/api/manufacturer/logout", { method: "POST" });
+              router.replace("/manufacturer/login");
+              router.refresh();
             }}
             className="flex w-full items-center gap-3 rounded-xl px-3 py-3.5 text-left text-sm font-semibold text-on-surface-variant transition-colors hover:bg-primary-container hover:text-primary"
           >
