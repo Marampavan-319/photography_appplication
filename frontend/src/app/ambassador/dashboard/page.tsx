@@ -264,7 +264,7 @@ export default function AmbassadorDashboardPage() {
                   <h2 className="font-headline text-xl font-semibold text-primary">Referral Link & Code</h2>
                 </div>
                 <p className="mt-2 text-base text-on-surface-variant">
-                  This frontend demo assigns a different referral identity to every Ambassador account. Referral attribution is not connected to customer registration yet.
+                  Customers who register through your referral link and place orders will be listed in this workspace.
                 </p>
                 <div className="mt-4 flex flex-wrap items-center gap-3">
                   <span className="rounded-lg bg-surface px-3 py-2 text-sm font-semibold text-primary">Code: {session.referralCode}</span>
@@ -278,11 +278,63 @@ export default function AmbassadorDashboardPage() {
           )}
 
           {activeSection === "customers" && (
-            <EmptyState icon={Users} title="No referred customers yet" description={`Your referred-customer list is reserved for ${session.ambassadorId}. It is currently empty in this frontend demo.`} />
+            <section className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+              <div className="mb-4">
+                <h2 className="font-headline text-xl font-semibold text-primary">Referred Customers</h2>
+                <p className="mt-1 text-sm text-on-surface-variant">Customers attributed to referral code {session.referralCode}.</p>
+              </div>
+              {(workspace?.customers.length ?? 0) === 0 ? (
+                <EmptyState icon={Users} title="No referred customers yet" description="Customers who register using your referral link will appear here." />
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[620px] text-left text-sm">
+                    <thead className="border-b border-outline-variant text-xs text-secondary">
+                      <tr><th className="py-3 pr-3">Customer</th><th className="py-3 pr-3">Email</th><th className="py-3 pr-3">Orders</th><th className="py-3">Order Value</th></tr>
+                    </thead>
+                    <tbody className="divide-y divide-outline-variant">
+                      {workspace?.customers.map((customer) => (
+                        <tr key={customer.email}>
+                          <td className="py-3 pr-3 font-semibold text-primary">{customer.name}</td>
+                          <td className="py-3 pr-3">{customer.email}</td>
+                          <td className="py-3 pr-3 tabular-nums">{customer.orderCount}</td>
+                          <td className="py-3 tabular-nums">{customer.totalSpend.toLocaleString("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 })}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
           )}
 
           {activeSection === "orders" && (
-            <EmptyState icon={ClipboardList} title="No customer orders yet" description={`Only orders attributed to ${session.referralCode} will appear here. This account currently has no demo order records.`} />
+            <section className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+              <div className="mb-4">
+                <h2 className="font-headline text-xl font-semibold text-primary">Referred Customer Orders</h2>
+                <p className="mt-1 text-sm text-on-surface-variant">Order progress for purchases attributed to {session.referralCode}.</p>
+              </div>
+              {(workspace?.orders.length ?? 0) === 0 ? (
+                <EmptyState icon={ClipboardList} title="No customer orders yet" description="Orders placed by customers who registered through your referral link will appear here." />
+              ) : (
+                <div className="flex flex-col gap-3">
+                  {workspace?.orders.map((order) => (
+                    <article key={order.id} className="rounded-lg border border-outline-variant bg-surface p-4">
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div>
+                          <p className="font-mono text-xs text-secondary">{order.orderNumber}</p>
+                          <h3 className="mt-1 font-semibold text-primary">{order.items.map((item) => item.name).join(", ")}</h3>
+                          <p className="mt-1 text-xs text-on-surface-variant">{order.customerName} · {order.customerEmail} · {order.date}</p>
+                        </div>
+                        <div className="text-right">
+                          <p className="font-semibold text-primary">{order.total.toLocaleString("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 })}</p>
+                          <span className="mt-1 inline-block rounded-full bg-primary-container px-3 py-1 text-xs font-semibold text-primary">{order.status}</span>
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </section>
           )}
 
           {activeSection === "commissions" && (
