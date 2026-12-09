@@ -54,6 +54,7 @@ type MfgTab =
   | "ambassadors";
 
 const PAUSED_PRODUCTS_KEY = "mp_paused_products_v1";
+const MANUFACTURER_ACTIVE_TAB_KEY = "mp_manufacturer_active_tab_v1";
 
 export default function ManufacturerPortalPage() {
   const router = useRouter();
@@ -83,6 +84,10 @@ export default function ManufacturerPortalPage() {
   }
 
   useEffect(() => {
+    // Restore the last selected Manufacturer section after a browser refresh.
+    const savedTab = window.localStorage.getItem(MANUFACTURER_ACTIVE_TAB_KEY) as MfgTab | null;
+    const validTabs: MfgTab[] = ["dashboard", "products", "orders", "customers", "quality", "payments", "profile", "ambassadors"];
+    if (savedTab && validTabs.includes(savedTab)) setActiveTab(savedTab);
     refreshPortalData();
     window.addEventListener("mp-portal-data-updated", refreshPortalData);
     window.addEventListener("storage", refreshPortalData);
@@ -100,6 +105,8 @@ export default function ManufacturerPortalPage() {
     setPausedProductIds(updated);
     try {
       window.localStorage.setItem(PAUSED_PRODUCTS_KEY, JSON.stringify(updated));
+      // Notify customer and Ambassador catalogues in this tab; storage handles other tabs.
+      window.dispatchEvent(new Event("mp-portal-data-updated"));
       setStatusNote(`Product ${productId} is now ${isPaused ? "available" : "unavailable"} in the catalogue.`);
     } catch {
       setStatusNote("Unable to save this product availability change in this browser.");
@@ -228,6 +235,8 @@ export default function ManufacturerPortalPage() {
                 type="button"
                 onClick={() => {
                   setActiveTab(item.key);
+                  // Save the selected section so refresh returns to this same section.
+                  window.localStorage.setItem(MANUFACTURER_ACTIVE_TAB_KEY, item.key);
                   setMobileOpen(false);
                 }}
                 className={`flex w-full items-center gap-3 rounded-xl px-3 py-3.5 text-left text-sm font-semibold transition-colors ${active ? "bg-primary text-on-primary shadow-sm" : "text-on-surface-variant hover:bg-primary-container hover:text-primary"}`}
