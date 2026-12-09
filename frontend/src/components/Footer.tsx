@@ -81,26 +81,15 @@ export function Footer() {
 
         <div className="flex flex-col gap-2">
           <p className="font-label text-sm font-semibold text-tertiary mb-1">
-            Ecosystem Portals
+            Our Studio
           </p>
-          <Link
-            href="/"
-            className="text-sm text-on-primary/85 hover:text-tertiary transition-colors"
-          >
-            Customer Portal
-          </Link>
-          <Link
-            href="/manufacturer"
-            className="text-sm text-on-primary/85 hover:text-tertiary transition-colors"
-          >
-            Manufacturer Portal
-          </Link>
-          <Link
-            href="/ambassador"
-            className="text-sm text-on-primary/85 hover:text-tertiary transition-colors"
-          >
-            Ambassador Portal
-          </Link>
+          <span className="text-sm text-on-primary/85">
+            Thoughtfully crafted photo keepsakes, made to preserve your most
+            meaningful moments.
+          </span>
+          <span className="text-sm text-on-primary/85">
+            Customer services are available through the support section.
+          </span>
         </div>
       </div>
 
