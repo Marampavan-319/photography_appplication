@@ -1,9 +1,11 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Bell,
+  Search,
+  ArrowUpDown,
   CheckCircle2,
   ClipboardCheck,
   Factory,
@@ -22,7 +24,7 @@ import {
   LogOut,
   ArrowLeft,
 } from "lucide-react";
-import { PRODUCTS, formatINR } from "@/data/catalogue";
+import { CATEGORIES, PRODUCTS, formatINR } from "@/data/catalogue";
 
 type MfgTab =
   | "dashboard"
@@ -94,7 +96,9 @@ export default function ManufacturerPortalPage() {
   const [activeTab, setActiveTab] = useState<MfgTab>("dashboard");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mfgOrders, setMfgOrders] = useState(INITIAL_MFG_ORDERS);
-  const [pausedIds, setPausedIds] = useState<string[]>([]);
+  const [productCategory, setProductCategory] = useState("All");
+  const [productQuery, setProductQuery] = useState("");
+  const [productSort, setProductSort] = useState("featured");
   const [statusNote, setStatusNote] = useState<string | null>(null);
   const [ambassadorApplications, setAmbassadorApplications] = useState<AmbassadorApplication[]>([]);
 
@@ -133,11 +137,24 @@ export default function ManufacturerPortalPage() {
     );
   }
 
-  function toggleProductPause(id: string) {
-    setPausedIds((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+  const filteredProducts = useMemo(() => {
+    const term = productQuery.trim().toLowerCase();
+    const filtered = PRODUCTS.filter((product) =>
+      (productCategory === "All" || product.category === productCategory) &&
+      (!term ||
+        product.name.toLowerCase().includes(term) ||
+        product.description.toLowerCase().includes(term) ||
+        product.category.toLowerCase().includes(term))
     );
-  }
+
+    if (productSort === "price-low") {
+      return [...filtered].sort((a, b) => a.price - b.price);
+    }
+    if (productSort === "price-high") {
+      return [...filtered].sort((a, b) => b.price - a.price);
+    }
+    return filtered;
+  }, [productCategory, productQuery, productSort]);
 
   const navItems: { key: MfgTab; label: string; icon: React.ElementType }[] = [
     { key: "dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -553,66 +570,141 @@ export default function ManufacturerPortalPage() {
             <section className="flex flex-col gap-6">
               <div>
                 <h2 className="font-headline text-2xl font-semibold text-primary">
-                  Studio Inventory &amp; Catalogue Availability
+                  Product Catalogue
                 </h2>
                 <p className="text-sm text-on-surface-variant">
-                  All 10 Mindful Photography studio editions manufactured at our
-                  Bengaluru facility.
+                  Browse the official Mindful Photography catalogue. Product information and displayed prices are read-only in this portal.
                 </p>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {PRODUCTS.map((p) => {
-                  const paused = pausedIds.includes(p.id);
-                  return (
-                    <article
-                      key={p.id}
-                      className="bg-surface-container-lowest rounded-xl border border-outline-variant overflow-hidden shadow-sm flex flex-col justify-between"
+
+              <div className="flex flex-col gap-4">
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setProductCategory("All")}
+                    className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${productCategory === "All" ? "bg-primary text-on-primary" : "border border-outline-variant bg-surface-container-lowest text-primary hover:bg-primary-container"}`}
+                  >
+                    All Products
+                  </button>
+                  {CATEGORIES.map((item) => (
+                    <button
+                      key={item.name}
+                      type="button"
+                      onClick={() => setProductCategory(item.name)}
+                      className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${productCategory === item.name ? "bg-primary text-on-primary" : "border border-outline-variant bg-surface-container-lowest text-primary hover:bg-primary-container"}`}
                     >
-                      <div>
-                        <img
-                          src={p.img}
-                          alt={p.name}
-                          className="w-full h-48 object-cover"
-                        />
-                        <div className="p-5 flex flex-col gap-2">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="px-2.5 py-0.5 rounded-full bg-primary-container text-primary font-label text-xs font-semibold">
-                              {p.category}
-                            </span>
-                            <span
-                              className={`px-2.5 py-0.5 rounded-full font-label text-xs font-semibold ${
-                                paused
-                                  ? "bg-surface border border-outline-variant text-on-surface-variant"
-                                  : "bg-primary text-on-primary"
-                              }`}
-                            >
-                              {paused ? "Paused" : "Active"}
-                            </span>
-                          </div>
-                          <h3 className="font-headline text-lg font-semibold text-primary">
-                            {p.name}
-                          </h3>
-                          <p className="text-xs text-on-surface-variant">
-                            {p.description}
-                          </p>
-                          <p className="font-title text-base font-semibold text-primary tabular-nums pt-1">
-                            {formatINR(p.price)}
-                          </p>
+                      {item.name}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex flex-col gap-3 rounded-xl border border-outline-variant bg-surface-container-lowest p-3 sm:flex-row">
+                  <label className="relative min-w-0 flex-1">
+                    <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-on-surface-variant" aria-hidden="true" />
+                    <input
+                      type="search"
+                      value={productQuery}
+                      onChange={(event) => setProductQuery(event.target.value)}
+                      placeholder="Search products, materials or categories..."
+                      aria-label="Search manufacturer catalogue"
+                      className="w-full rounded-full border border-outline-variant bg-surface py-2.5 pl-10 pr-4 text-sm outline-none focus:border-primary"
+                    />
+                  </label>
+                  <label className="relative flex items-center">
+                    <ArrowUpDown className="pointer-events-none absolute left-3 h-4 w-4 text-primary" aria-hidden="true" />
+                    <select
+                      value={productSort}
+                      onChange={(event) => setProductSort(event.target.value)}
+                      aria-label="Sort manufacturer catalogue"
+                      className="w-full rounded-full border border-outline-variant bg-surface py-2.5 pl-9 pr-4 text-sm font-semibold text-primary sm:w-auto"
+                    >
+                      <option value="featured">Sort: Featured</option>
+                      <option value="price-low">Price: Low to High</option>
+                      <option value="price-high">Price: High to Low</option>
+                    </select>
+                  </label>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-sm text-on-surface-variant" aria-live="polite">
+                    {filteredProducts.length} {filteredProducts.length === 1 ? "product" : "products"} found
+                  </p>
+                  {(productQuery || productCategory !== "All" || productSort !== "featured") && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProductQuery("");
+                        setProductCategory("All");
+                        setProductSort("featured");
+                      }}
+                      className="text-sm font-semibold text-primary underline underline-offset-4 hover:text-secondary"
+                    >
+                      Clear filters
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {filteredProducts.length > 0 ? (
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+                  {filteredProducts.map((product) => (
+                    <article
+                      key={product.id}
+                      className="flex h-full flex-col overflow-hidden rounded-2xl border border-outline-variant bg-surface-container-lowest shadow-sm transition-shadow hover:shadow-md"
+                    >
+                      <img
+                        src={product.img}
+                        alt={product.name}
+                        className="h-52 w-full object-cover"
+                      />
+                      <div className="flex flex-1 flex-col p-5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="rounded-full bg-primary-container px-3 py-1 text-xs font-semibold text-primary">
+                            {product.category}
+                          </span>
+                          <span className="text-xs font-semibold text-on-surface-variant">
+                            {product.availability}
+                          </span>
+                        </div>
+                        <h3 className="mt-3 font-headline text-lg font-semibold text-primary">
+                          {product.name}
+                        </h3>
+                        <p className="mt-2 flex-1 text-sm leading-relaxed text-on-surface-variant">
+                          {product.description}
+                        </p>
+                        <div className="mt-5 flex items-center justify-between gap-3 border-t border-outline-variant pt-4">
+                          <span className="font-headline text-xl font-semibold text-primary tabular-nums">
+                            {formatINR(product.price)}
+                          </span>
+                          <span className="rounded-full border border-outline-variant px-3 py-1.5 text-xs font-semibold text-on-surface-variant">
+                            Catalogue item
+                          </span>
                         </div>
                       </div>
-                      <footer className="px-5 pb-5 pt-3 border-t border-outline-variant">
-                        <button
-                          type="button"
-                          onClick={() => toggleProductPause(p.id)}
-                          className="w-full py-2 rounded-full border border-tertiary text-primary font-label text-xs font-semibold hover:bg-primary-container cursor-pointer"
-                        >
-                          {paused ? "Activate Production" : "Pause SKU"}
-                        </button>
-                      </footer>
                     </article>
-                  );
-                })}
-              </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="rounded-2xl border border-dashed border-outline-variant bg-surface-container-lowest px-6 py-16 text-center">
+                  <h3 className="font-headline text-2xl font-semibold text-primary">
+                    No matching products
+                  </h3>
+                  <p className="mt-2 text-sm text-on-surface-variant">
+                    Try another search term or select a different category.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setProductQuery("");
+                      setProductCategory("All");
+                      setProductSort("featured");
+                    }}
+                    className="mt-5 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-on-primary hover:bg-secondary"
+                  >
+                    Clear Filters
+                  </button>
+                </div>
+              )}
             </section>
           )}
 
