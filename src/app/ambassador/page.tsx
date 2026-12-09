@@ -1,26 +1,52 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
   Award,
   Camera,
   CheckCircle2,
+  ChevronDown,
+  Clock,
   Copy,
   FileEdit,
   Link2,
+  Lock,
+  LogOut,
   Menu,
   Percent,
+  ShieldAlert,
   ShoppingBag,
   Truck,
+  User,
   X,
 } from "lucide-react";
 import { formatINR } from "@/data/catalogue";
 import { useStore } from "@/context/StoreContext";
+import { UserAvatar } from "@/components/UserAvatar";
+import { processCustomerPhotoUpload } from "@/lib/photoUpload";
 
-type AmbTab = "home" | "dashboard" | "referrals" | "orders" | "apply";
+type AmbTab =
+  | "home"
+  | "dashboard"
+  | "referrals"
+  | "orders"
+  | "apply"
+  | "login"
+  | "profile";
+
+const VALID_TABS: AmbTab[] = [
+  "home",
+  "dashboard",
+  "referrals",
+  "orders",
+  "apply",
+  "login",
+  "profile",
+];
 
 const REFERRED_ORDERS = [
   {
@@ -52,25 +78,123 @@ const REFERRED_ORDERS = [
   },
 ];
 
-export default function AmbassadorPortalPage() {
-  const { showToast } = useStore();
-  const [activeTab, setActiveTab] = useState<AmbTab>("home");
-  const [mobileOpen, setMobileOpen] = useState(false);
+function AmbassadorPortalContent() {
+  const searchParams = useSearchParams();
+  const rawTab = (searchParams.get("tab") as AmbTab) || "home";
+  const initialTab: AmbTab = VALID_TABS.includes(rawTab) ? rawTab : "home";
+  const { hydrated, ambassadorProfile } = useStore();
 
-  const [appName, setAppName] = useState("");
-  const [appEmail, setAppEmail] = useState("");
+  return (
+    <AmbassadorPortalInner
+      key={`${initialTab}-${hydrated ? ambassadorProfile.email : "ssr"}`}
+      initialTab={initialTab}
+    />
+  );
+}
+
+function AmbassadorPortalInner({ initialTab }: { initialTab: AmbTab }) {
+  const {
+    hydrated,
+    isLoggedIn,
+    profile,
+    isAmbassadorLoggedIn,
+    ambassadorProfile,
+    loginAmbassador,
+    loginAmbassadorDemo,
+    logoutAmbassador,
+    updateAmbassadorProfile,
+    submitAmbassadorApplication,
+    getCustomerApplicationStatus,
+    showToast,
+  } = useStore();
+
+  const [activeTab, setActiveTab] = useState<AmbTab>(initialTab);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [avatarMenuOpen, setAvatarMenuOpen] = useState(false);
+  const avatarRef = useRef<HTMLDivElement>(null);
+
+  // Ambassador Login state
+  const [loginEmail, setLoginEmail] = useState("ananya.rao@mindfulphoto.in");
+  const [loginPass, setLoginPass] = useState("ambassador2026");
+  const [loginError, setLoginError] = useState("");
+
+  // Ambassador Profile edit state
+  const [profName, setProfName] = useState(ambassadorProfile.name);
+  const [profEmail, setProfEmail] = useState(ambassadorProfile.email);
+  const [profPhone, setProfPhone] = useState(ambassadorProfile.phone);
+  const [profCity, setProfCity] = useState(ambassadorProfile.city);
+  const [profSocial, setProfSocial] = useState(ambassadorProfile.social);
+  const [profBio, setProfBio] = useState(ambassadorProfile.bio);
+  const [profError, setProfError] = useState("");
+  const [profSaved, setProfSaved] = useState(false);
+
+  // Application form state
+  const [appName, setAppName] = useState(profile.name || "");
+  const [appEmail, setAppEmail] = useState(profile.email || "");
+  const [appPhone, setAppPhone] = useState(profile.phone || "");
   const [appSocial, setAppSocial] = useState("");
   const [appBio, setAppBio] = useState("");
+  const [appExperience, setAppExperience] = useState("");
+  const [appError, setAppError] = useState("");
   const [appSubmitted, setAppSubmitted] = useState(false);
 
-  const referralCode = "ANANYA-MP10";
-  const referralLink = "https://mindfulphoto.in/?ref=ANANYA-MP10";
+  const customerAppStatus =
+    hydrated && isLoggedIn
+      ? getCustomerApplicationStatus(profile.email)
+      : { status: "Not Applied" as const, latest: undefined, history: [] };
+
+  useEffect(() => {
+    function handleOutside(e: MouseEvent) {
+      if (avatarRef.current && !avatarRef.current.contains(e.target as Node)) {
+        setAvatarMenuOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, []);
+
+  const referralCode = ambassadorProfile.referralCode || "ANANYA-MP10";
+  const referralLink = `https://mindfulphoto.in/?ref=${referralCode}`;
 
   function copyText(text: string, label: string) {
     if (typeof navigator !== "undefined" && navigator.clipboard) {
       navigator.clipboard.writeText(text).catch(() => {});
     }
     showToast(`${label} copied to clipboard.`);
+  }
+
+  function handleAmbLogin(e: React.FormEvent) {
+    e.preventDefault();
+    setLoginError("");
+    const res = loginAmbassador(loginEmail, loginPass);
+    if (!res.ok) {
+      setLoginError(res.error || "Unable to sign in.");
+      return;
+    }
+    setActiveTab("dashboard");
+  }
+
+  function handleSaveAmbProfile(e: React.FormEvent) {
+    e.preventDefault();
+    setProfError("");
+    setProfSaved(false);
+    if (profName.trim().length < 2) {
+      setProfError("Full name must be at least 2 characters.");
+      return;
+    }
+    if (!profEmail.includes("@")) {
+      setProfError("Please enter a valid email address.");
+      return;
+    }
+    updateAmbassadorProfile({
+      name: profName.trim(),
+      email: profEmail.trim(),
+      phone: profPhone.trim(),
+      city: profCity.trim(),
+      social: profSocial.trim(),
+      bio: profBio.trim(),
+    });
+    setProfSaved(true);
   }
 
   const navItems: { key: AmbTab; label: string }[] = [
@@ -95,7 +219,7 @@ export default function AmbassadorPortalPage() {
               <Camera className="w-5 h-5" aria-hidden="true" />
             </span>
             <div>
-              <span className="font-headline text-lg font-semibold text-primary block leading-none">
+              <span className="font-headline text-base sm:text-lg font-semibold text-primary block leading-none">
                 Mindful Photography
               </span>
               <span className="font-label text-xs font-semibold text-secondary">
@@ -124,19 +248,129 @@ export default function AmbassadorPortalPage() {
             ))}
           </nav>
 
+          {/* Right Actions: Products + Ambassador Login OR Ambassador Avatar */}
           <div className="flex items-center gap-2 shrink-0">
             <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary text-on-primary font-label text-xs font-semibold hover:bg-secondary whitespace-nowrap"
+              href="/products"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-tertiary text-primary font-label text-xs font-semibold hover:bg-primary-container whitespace-nowrap"
             >
               <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Customer Storefront</span>
+              <span>Products</span>
             </Link>
+
+            {hydrated && isAmbassadorLoggedIn ? (
+              <div className="relative" ref={avatarRef}>
+                <button
+                  type="button"
+                  onClick={() => setAvatarMenuOpen((v) => !v)}
+                  aria-label="Ambassador account menu"
+                  aria-expanded={avatarMenuOpen}
+                  className="inline-flex items-center gap-2 p-1 pr-2.5 rounded-full border border-tertiary bg-primary-container/45 hover:bg-primary-container transition-colors cursor-pointer"
+                >
+                  <UserAvatar
+                    avatarUrl={ambassadorProfile.avatarUrl}
+                    name={ambassadorProfile.name}
+                    size="sm"
+                  />
+                  <span className="hidden md:inline font-label text-xs font-semibold text-primary max-w-28 truncate">
+                    {ambassadorProfile.name.split(" ")[0]}
+                  </span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 text-primary transition-transform ${
+                      avatarMenuOpen ? "rotate-180" : ""
+                    }`}
+                    aria-hidden="true"
+                  />
+                </button>
+
+                {avatarMenuOpen && (
+                  <div className="absolute right-0 mt-3 w-64 bg-surface-container-lowest rounded-md border-4 border-tertiary border-gold-frame shadow-lg py-2 z-50">
+                    <div className="px-4 py-2.5 border-b border-outline-variant flex items-center gap-3">
+                      <UserAvatar
+                        avatarUrl={ambassadorProfile.avatarUrl}
+                        name={ambassadorProfile.name}
+                        size="sm"
+                      />
+                      <div className="min-w-0">
+                        <p className="font-label text-sm font-semibold text-primary truncate">
+                          {ambassadorProfile.name}
+                        </p>
+                        <p className="text-xs text-on-surface-variant truncate">
+                          {ambassadorProfile.email}
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAvatarMenuOpen(false);
+                        setActiveTab("profile");
+                      }}
+                      className="w-full text-left px-4 py-2 text-sm text-on-surface hover:bg-primary-container hover:text-primary cursor-pointer"
+                    >
+                      Ambassador Profile &amp; Photo
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAvatarMenuOpen(false);
+                        setActiveTab("dashboard");
+                      }}
+                      className="w-full text-left px-4 py-2 text-sm text-on-surface hover:bg-primary-container hover:text-primary cursor-pointer"
+                    >
+                      Ambassador Dashboard
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAvatarMenuOpen(false);
+                        setActiveTab("referrals");
+                      }}
+                      className="w-full text-left px-4 py-2 text-sm text-on-surface hover:bg-primary-container hover:text-primary cursor-pointer"
+                    >
+                      Referral Link &amp; Code
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAvatarMenuOpen(false);
+                        setActiveTab("orders");
+                      }}
+                      className="w-full text-left px-4 py-2 text-sm text-on-surface hover:bg-primary-container hover:text-primary cursor-pointer"
+                    >
+                      Orders &amp; Commissions
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAvatarMenuOpen(false);
+                        logoutAmbassador();
+                        setActiveTab("home");
+                      }}
+                      className="w-full text-left px-4 py-2 text-sm font-semibold text-error hover:bg-error-container/40 flex items-center gap-2 border-t border-outline-variant mt-1 pt-2 cursor-pointer"
+                    >
+                      <LogOut className="w-4 h-4" aria-hidden="true" />
+                      <span>Sign Out</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setActiveTab("login")}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-primary text-on-primary font-label text-xs font-semibold hover:bg-secondary whitespace-nowrap cursor-pointer shadow-sm"
+              >
+                <User className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Login</span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={() => setMobileOpen((v) => !v)}
               aria-label="Toggle Menu"
-              className="lg:hidden w-10 h-10 rounded-full border border-tertiary text-primary inline-flex items-center justify-center"
+              className="lg:hidden w-10 h-10 rounded-full border border-tertiary text-primary inline-flex items-center justify-center cursor-pointer"
             >
               {mobileOpen ? (
                 <X className="w-4 h-4" aria-hidden="true" />
@@ -167,6 +401,35 @@ export default function AmbassadorPortalPage() {
                   {item.label}
                 </button>
               ))}
+              {hydrated && isAmbassadorLoggedIn ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab("profile");
+                    setMobileOpen(false);
+                  }}
+                  className="text-left px-3 py-2 rounded-md font-label text-xs font-semibold text-primary hover:bg-primary-container"
+                >
+                  Ambassador Profile
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveTab("login");
+                    setMobileOpen(false);
+                  }}
+                  className="text-left px-3 py-2 rounded-md font-label text-xs font-semibold text-primary hover:bg-primary-container"
+                >
+                  Ambassador Login
+                </button>
+              )}
+              <Link
+                href="/products"
+                className="px-3 py-2 rounded-md font-label text-xs font-semibold text-primary hover:bg-primary-container"
+              >
+                Products
+              </Link>
             </div>
           </div>
         )}
@@ -224,22 +487,39 @@ export default function AmbassadorPortalPage() {
                   <span>Apply Now</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("dashboard")}
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-surface-container-lowest/10 text-on-primary border border-tertiary font-label text-sm font-semibold hover:bg-surface-container-lowest/20 cursor-pointer"
+                {!(hydrated && isAmbassadorLoggedIn) && (
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("login")}
+                    className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-surface-container-lowest/10 text-on-primary border border-tertiary font-label text-sm font-semibold hover:bg-surface-container-lowest/20 cursor-pointer"
+                  >
+                    <span>Existing Ambassador Login</span>
+                  </button>
+                )}
+                {hydrated && isAmbassadorLoggedIn && (
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("dashboard")}
+                    className="inline-flex items-center gap-2 px-5 py-3.5 rounded-full text-on-primary font-label text-sm font-semibold underline hover:opacity-90 cursor-pointer"
+                  >
+                    <span>Open Ambassador Dashboard</span>
+                  </button>
+                )}
+                <Link
+                  href="/apply-ambassador"
+                  className="inline-flex items-center gap-2 px-5 py-3.5 rounded-full text-tertiary font-label text-sm font-semibold underline hover:opacity-90"
                 >
-                  <span>Open Demo Dashboard</span>
-                </button>
+                  <span>Customer Application Form</span>
+                </Link>
               </div>
             </div>
 
-            {/* Image 3 -> Ambassador Portal */}
+            {/* Exchanged Image -> Ambassador Portal */}
             <div className="lg:col-span-5 flex justify-center lg:justify-end">
               <div className="w-full max-w-md rounded-t-full rounded-b-xl overflow-hidden border-4 border-tertiary border-gold-frame shadow-lg bg-primary p-2">
                 <img
-                  src="/images/portal_ambassador.jpg"
-                  alt="Mindful Photography Ambassador Portal studio craftsmanship showcase"
+                  src="/images/portal_manufacturer.jpg"
+                  alt="Mindful Photography Ambassador Portal event & community showcase"
                   className="w-full h-80 object-cover rounded-t-full rounded-b-lg"
                 />
               </div>
@@ -350,7 +630,416 @@ export default function AmbassadorPortalPage() {
           </>
         )}
 
-        {activeTab === "dashboard" && (
+        {activeTab === "login" && (
+          <section className="max-w-md mx-auto px-4 py-12">
+            <div className="bg-surface-container-lowest rounded-xl border-4 border-tertiary border-gold-frame p-8 shadow-sm flex flex-col gap-4">
+              <div>
+                <p className="font-label text-xs font-semibold text-secondary uppercase tracking-wider">
+                  Partner Access
+                </p>
+                <h2 className="font-headline text-2xl font-semibold text-primary mt-1">
+                  Ambassador Sign In
+                </h2>
+                <p className="text-xs text-on-surface-variant mt-1">
+                  Sign in to manage your Ambassador profile, referral link, and
+                  commissions.
+                </p>
+              </div>
+
+              {loginError && (
+                <div
+                  role="alert"
+                  className="p-3 rounded-lg bg-error-container text-on-error-container text-xs font-semibold"
+                >
+                  {loginError}
+                </div>
+              )}
+
+              <form onSubmit={handleAmbLogin} className="flex flex-col gap-3">
+                <label className="flex flex-col gap-1">
+                  <span className="font-label text-xs font-semibold text-primary">
+                    Partner Email
+                  </span>
+                  <input
+                    type="email"
+                    required
+                    value={loginEmail}
+                    onChange={(e) => setLoginEmail(e.target.value)}
+                    className="rounded-md border border-outline-variant bg-surface px-3.5 py-2.5 text-sm"
+                  />
+                </label>
+
+                <label className="flex flex-col gap-1">
+                  <span className="font-label text-xs font-semibold text-primary">
+                    Password
+                  </span>
+                  <input
+                    type="password"
+                    required
+                    value={loginPass}
+                    onChange={(e) => setLoginPass(e.target.value)}
+                    className="rounded-md border border-outline-variant bg-surface px-3.5 py-2.5 text-sm"
+                  />
+                </label>
+
+                <button
+                  type="submit"
+                  className="mt-1 py-2.5 px-6 rounded-full bg-primary text-on-primary font-label text-sm font-semibold hover:bg-secondary cursor-pointer"
+                >
+                  Sign In as Ambassador
+                </button>
+              </form>
+
+              <button
+                type="button"
+                onClick={() => {
+                  loginAmbassadorDemo();
+                  setActiveTab("dashboard");
+                }}
+                className="py-2.5 px-6 rounded-full bg-gold-shimmer text-on-tertiary font-label text-sm font-semibold hover:opacity-95 cursor-pointer"
+              >
+                Demo Ambassador Login (Ananya Rao)
+              </button>
+            </div>
+          </section>
+        )}
+
+        {/* Access Gate for Ambassador-only sections */}
+        {(activeTab === "dashboard" ||
+          activeTab === "referrals" ||
+          activeTab === "orders" ||
+          activeTab === "profile") &&
+          (!hydrated || !isAmbassadorLoggedIn) && (
+            <section className="max-w-3xl mx-auto px-4 md:px-8 py-12">
+              <div className="bg-surface-container-lowest rounded-2xl border-4 border-tertiary border-gold-frame p-8 shadow-sm space-y-5 text-center">
+                <span className="w-14 h-14 rounded-full bg-primary-container text-primary inline-flex items-center justify-center mx-auto">
+                  {customerAppStatus.status === "Pending" ? (
+                    <Clock className="w-7 h-7" aria-hidden="true" />
+                  ) : customerAppStatus.status === "Rejected" ? (
+                    <ShieldAlert className="w-7 h-7 text-error" aria-hidden="true" />
+                  ) : (
+                    <Lock className="w-7 h-7" aria-hidden="true" />
+                  )}
+                </span>
+
+                {customerAppStatus.status === "Pending" ? (
+                  <>
+                    <h2 className="font-headline text-2xl font-semibold text-primary">
+                      Application Pending Manufacturer Review
+                    </h2>
+                    <p className="text-sm text-on-surface-variant max-w-lg mx-auto">
+                      Your Ambassador application ({profile.email}) is currently{" "}
+                      <strong>Pending</strong> approval from the Manufacturer Team.
+                      Ambassador-only tools remain locked until your application is approved.
+                    </p>
+                    <div className="flex flex-wrap justify-center gap-3 pt-2">
+                      <Link
+                        href="/profile?tab=ambassador"
+                        className="px-6 py-2.5 rounded-full bg-primary text-on-primary font-label text-sm font-semibold hover:bg-secondary"
+                      >
+                        Track Application in Profile
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab("home")}
+                        className="px-6 py-2.5 rounded-full border border-outline-variant text-primary font-label text-sm font-semibold hover:bg-primary-container cursor-pointer"
+                      >
+                        Back to Overview
+                      </button>
+                    </div>
+                  </>
+                ) : customerAppStatus.status === "Rejected" ? (
+                  <>
+                    <h2 className="font-headline text-2xl font-semibold text-primary">
+                      Ambassador Application Not Approved
+                    </h2>
+                    <p className="text-sm text-on-surface-variant max-w-lg mx-auto">
+                      Your most recent application was marked as Rejected by the Manufacturer Team. Your Customer account and order history remain fully active.
+                    </p>
+                    <div className="flex flex-wrap justify-center gap-3 pt-2">
+                      <Link
+                        href="/profile?tab=ambassador"
+                        className="px-6 py-2.5 rounded-full bg-primary text-on-primary font-label text-sm font-semibold hover:bg-secondary"
+                      >
+                        View Review Details
+                      </Link>
+                      <Link
+                        href="/apply-ambassador"
+                        className="px-6 py-2.5 rounded-full border border-tertiary text-primary font-label text-sm font-semibold hover:bg-primary-container"
+                      >
+                        Submit New Application
+                      </Link>
+                    </div>
+                  </>
+                ) : customerAppStatus.status === "Approved" ? (
+                  <>
+                    <h2 className="font-headline text-2xl font-semibold text-primary">
+                      Your Ambassador Role Is Approved!
+                    </h2>
+                    <p className="text-sm text-on-surface-variant max-w-lg mx-auto">
+                      The Manufacturer Team approved <strong>{profile.email}</strong>. Sign in to unlock your Ambassador Dashboard, referral code, and commission ledger.
+                    </p>
+                    <div className="flex flex-wrap justify-center gap-3 pt-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const res = loginAmbassador(profile.email, "approved");
+                          if (!res.ok) {
+                            setLoginEmail(profile.email);
+                            setActiveTab("login");
+                          }
+                        }}
+                        className="px-6 py-2.5 rounded-full bg-primary text-on-primary font-label text-sm font-semibold hover:bg-secondary cursor-pointer"
+                      >
+                        Enter Ambassador Dashboard
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <h2 className="font-headline text-2xl font-semibold text-primary">
+                      Approved Ambassador Access Required
+                    </h2>
+                    <p className="text-sm text-on-surface-variant max-w-lg mx-auto">
+                      Ambassador Dashboard, Referral Link, and Commission Ledger are reserved for Manufacturer-approved Ambassadors. Sign in with an approved partner account or apply below.
+                    </p>
+                    <div className="flex flex-wrap justify-center gap-3 pt-2">
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab("login")}
+                        className="px-6 py-2.5 rounded-full bg-primary text-on-primary font-label text-sm font-semibold hover:bg-secondary cursor-pointer"
+                      >
+                        Ambassador Sign In
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          loginAmbassadorDemo();
+                          setActiveTab("dashboard");
+                        }}
+                        className="px-6 py-2.5 rounded-full bg-gold-shimmer text-on-tertiary font-label text-sm font-semibold hover:opacity-95 cursor-pointer"
+                      >
+                        Demo Approved Ambassador (Ananya Rao)
+                      </button>
+                      <Link
+                        href="/apply-ambassador"
+                        className="px-6 py-2.5 rounded-full border border-tertiary text-primary font-label text-sm font-semibold hover:bg-primary-container"
+                      >
+                        Apply as Customer
+                      </Link>
+                    </div>
+                  </>
+                )}
+              </div>
+            </section>
+          )}
+
+        {activeTab === "profile" && hydrated && isAmbassadorLoggedIn && (
+          <section className="max-w-3xl mx-auto px-4 md:px-8 py-10">
+            <div className="bg-surface-container-lowest rounded-xl border-4 border-tertiary border-gold-frame p-8 shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+                <div>
+                  <h2 className="font-headline text-2xl font-semibold text-primary">
+                    Ambassador Profile &amp; Photo
+                  </h2>
+                  <p className="text-xs text-on-surface-variant mt-1">
+                    {ambassadorProfile.tier}
+                  </p>
+                </div>
+                {hydrated && isAmbassadorLoggedIn && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      logoutAmbassador();
+                      setActiveTab("home");
+                    }}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-outline-variant text-error font-label text-xs font-semibold hover:bg-error-container/40 cursor-pointer"
+                  >
+                    <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Sign Out</span>
+                  </button>
+                )}
+              </div>
+
+              {/* Ambassador Profile Picture Upload */}
+              <div className="mb-6 p-4 rounded-xl bg-primary-container/35 border border-outline-variant flex flex-wrap items-center gap-4">
+                <UserAvatar
+                  avatarUrl={ambassadorProfile.avatarUrl}
+                  name={ambassadorProfile.name}
+                  size="lg"
+                />
+                <div className="flex-1 min-w-0">
+                  <p className="font-label text-sm font-semibold text-primary">
+                    Ambassador Profile Picture
+                  </p>
+                  <p className="text-xs text-on-surface-variant mt-0.5">
+                    JPG, JPEG, PNG, or WebP up to 5 MB. Displayed in the
+                    Ambassador Portal navigation bar.
+                  </p>
+                  <div className="flex flex-wrap items-center gap-3 mt-3">
+                    <label
+                      htmlFor="ambAvatarUpload"
+                      className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-primary text-on-primary font-label text-xs font-semibold hover:bg-secondary cursor-pointer"
+                    >
+                      <Camera className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>
+                        {ambassadorProfile.avatarUrl
+                          ? "Change Photo"
+                          : "Upload Photo"}
+                      </span>
+                    </label>
+                    <input
+                      id="ambAvatarUpload"
+                      type="file"
+                      accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                      className="sr-only"
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        setProfError("");
+                        const res = await processCustomerPhotoUpload(file);
+                        if (!res.ok) {
+                          setProfError(res.error);
+                          return;
+                        }
+                        updateAmbassadorProfile({
+                          avatarUrl: res.photo.dataUrl,
+                        });
+                        setProfSaved(true);
+                      }}
+                    />
+                    {ambassadorProfile.avatarUrl && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateAmbassadorProfile({ avatarUrl: undefined })
+                        }
+                        className="px-4 py-1.5 rounded-full border border-outline-variant text-error font-label text-xs font-semibold hover:bg-error-container/30 cursor-pointer"
+                      >
+                        Remove Photo
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {profError && (
+                <div
+                  role="alert"
+                  className="mb-4 p-3 rounded-lg bg-error-container text-on-error-container text-xs font-semibold"
+                >
+                  {profError}
+                </div>
+              )}
+
+              <form
+                onSubmit={handleSaveAmbProfile}
+                className="grid grid-cols-1 sm:grid-cols-2 gap-4"
+              >
+                <label className="flex flex-col gap-1">
+                  <span className="font-label text-xs font-semibold text-primary">
+                    Full Name
+                  </span>
+                  <input
+                    type="text"
+                    value={profName}
+                    onChange={(e) => {
+                      setProfName(e.target.value);
+                      setProfSaved(false);
+                    }}
+                    className="rounded-md border border-outline-variant bg-surface px-3.5 py-2.5 text-sm"
+                  />
+                </label>
+                <label className="flex flex-col gap-1">
+                  <span className="font-label text-xs font-semibold text-primary">
+                    Email
+                  </span>
+                  <input
+                    type="email"
+                    value={profEmail}
+                    onChange={(e) => {
+                      setProfEmail(e.target.value);
+                      setProfSaved(false);
+                    }}
+                    className="rounded-md border border-outline-variant bg-surface px-3.5 py-2.5 text-sm"
+                  />
+                </label>
+                <label className="flex flex-col gap-1">
+                  <span className="font-label text-xs font-semibold text-primary">
+                    Phone
+                  </span>
+                  <input
+                    type="tel"
+                    value={profPhone}
+                    onChange={(e) => {
+                      setProfPhone(e.target.value);
+                      setProfSaved(false);
+                    }}
+                    className="rounded-md border border-outline-variant bg-surface px-3.5 py-2.5 text-sm"
+                  />
+                </label>
+                <label className="flex flex-col gap-1">
+                  <span className="font-label text-xs font-semibold text-primary">
+                    City
+                  </span>
+                  <input
+                    type="text"
+                    value={profCity}
+                    onChange={(e) => {
+                      setProfCity(e.target.value);
+                      setProfSaved(false);
+                    }}
+                    className="rounded-md border border-outline-variant bg-surface px-3.5 py-2.5 text-sm"
+                  />
+                </label>
+                <label className="sm:col-span-2 flex flex-col gap-1">
+                  <span className="font-label text-xs font-semibold text-primary">
+                    Social Handle
+                  </span>
+                  <input
+                    type="text"
+                    value={profSocial}
+                    onChange={(e) => {
+                      setProfSocial(e.target.value);
+                      setProfSaved(false);
+                    }}
+                    className="rounded-md border border-outline-variant bg-surface px-3.5 py-2.5 text-sm"
+                  />
+                </label>
+                <label className="sm:col-span-2 flex flex-col gap-1">
+                  <span className="font-label text-xs font-semibold text-primary">
+                    Partner Bio
+                  </span>
+                  <textarea
+                    rows={3}
+                    value={profBio}
+                    onChange={(e) => {
+                      setProfBio(e.target.value);
+                      setProfSaved(false);
+                    }}
+                    className="rounded-md border border-outline-variant bg-surface px-3.5 py-2.5 text-sm"
+                  />
+                </label>
+                <div className="sm:col-span-2 flex items-center gap-4 pt-2">
+                  <button
+                    type="submit"
+                    className="px-6 py-2.5 rounded-full bg-primary text-on-primary font-label text-sm font-semibold hover:bg-secondary cursor-pointer"
+                  >
+                    Save Ambassador Profile
+                  </button>
+                  {profSaved && (
+                    <span className="inline-flex items-center gap-1.5 font-label text-xs font-semibold text-primary">
+                      <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+                      <span>Updated</span>
+                    </span>
+                  )}
+                </div>
+              </form>
+            </div>
+          </section>
+        )}
+
+        {activeTab === "dashboard" && hydrated && isAmbassadorLoggedIn && (
           <section className="max-w-7xl mx-auto px-4 md:px-8 py-10 flex flex-col gap-8">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
               <article className="bg-surface-container-lowest rounded-xl border-4 border-tertiary border-gold-frame p-5 shadow-sm">
@@ -358,15 +1047,15 @@ export default function AmbassadorPortalPage() {
                   Referred Customers
                 </p>
                 <p className="font-headline text-3xl font-semibold text-primary tabular-nums mt-1">
-                  14
+                  {ambassadorProfile.referredCustomersCount ?? 14}
                 </p>
               </article>
               <article className="bg-surface-container-lowest rounded-xl border-4 border-tertiary border-gold-frame p-5 shadow-sm">
                 <p className="text-xs font-label font-semibold text-on-surface-variant">
-                  Total Referred Sales
+                  Total Referred Orders
                 </p>
                 <p className="font-headline text-3xl font-semibold text-primary tabular-nums mt-1">
-                  ₹48,500
+                  {ambassadorProfile.referredOrdersCount ?? 18}
                 </p>
               </article>
               <article className="bg-surface-container-lowest rounded-xl border-4 border-tertiary border-gold-frame p-5 shadow-sm">
@@ -374,7 +1063,7 @@ export default function AmbassadorPortalPage() {
                   Commission Earned (10%)
                 </p>
                 <p className="font-headline text-3xl font-semibold text-primary tabular-nums mt-1">
-                  ₹4,850
+                  {formatINR(ambassadorProfile.totalCommissionEarned ?? 4850)}
                 </p>
               </article>
               <article className="bg-surface-container-lowest rounded-xl border-4 border-tertiary border-gold-frame p-5 shadow-sm">
@@ -382,14 +1071,14 @@ export default function AmbassadorPortalPage() {
                   Partner Tier
                 </p>
                 <p className="font-headline text-2xl font-semibold text-secondary mt-1">
-                  Gold Studio
+                  {ambassadorProfile.tier || "Gold Studio"}
                 </p>
               </article>
             </div>
           </section>
         )}
 
-        {activeTab === "referrals" && (
+        {activeTab === "referrals" && hydrated && isAmbassadorLoggedIn && (
           <section className="max-w-4xl mx-auto px-4 md:px-8 py-10">
             <div className="bg-surface-container-lowest rounded-xl border-4 border-tertiary border-gold-frame p-8 shadow-sm">
               <h2 className="font-headline text-2xl font-semibold text-primary mb-2">
@@ -397,7 +1086,8 @@ export default function AmbassadorPortalPage() {
               </h2>
               <p className="text-sm text-on-surface-variant mb-6">
                 Share this link with clients or couples to attribute studio
-                orders directly to your Ambassador account (Ananya Rao).
+                orders directly to your Ambassador account (
+                {ambassadorProfile.name}).
               </p>
 
               <div className="flex flex-col gap-4">
@@ -443,7 +1133,7 @@ export default function AmbassadorPortalPage() {
           </section>
         )}
 
-        {activeTab === "orders" && (
+        {activeTab === "orders" && hydrated && isAmbassadorLoggedIn && (
           <section className="max-w-7xl mx-auto px-4 md:px-8 py-10">
             <div className="bg-surface-container-lowest rounded-xl border border-outline-variant p-6 shadow-sm overflow-x-auto">
               <h2 className="font-headline text-2xl font-semibold text-primary mb-4">
@@ -492,80 +1182,161 @@ export default function AmbassadorPortalPage() {
             <form
               onSubmit={(e) => {
                 e.preventDefault();
+                setAppError("");
+                const res = submitAmbassadorApplication({
+                  fullName: appName,
+                  email: appEmail,
+                  phone: appPhone || profile.phone || "+91 98450 11223",
+                  avatarUrl: isLoggedIn ? profile.avatarUrl : undefined,
+                  socialLinks: appSocial,
+                  reason: appBio,
+                  experience: appExperience,
+                });
+                if (!res.ok) {
+                  setAppError(res.error || "Unable to submit application.");
+                  return;
+                }
                 setAppSubmitted(true);
-                showToast("Ambassador application submitted for review.");
+                showToast(
+                  "Ambassador application sent directly to Manufacturer Team for review."
+                );
               }}
               className="bg-surface-container-lowest rounded-xl border-4 border-tertiary border-gold-frame p-8 shadow-sm flex flex-col gap-4"
             >
-              <h2 className="font-headline text-2xl font-semibold text-primary">
-                Apply to Join Mindful Photography Partners
-              </h2>
-              {appSubmitted && (
-                <div className="p-3.5 rounded-lg bg-primary-container border border-tertiary text-xs font-semibold text-primary flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>
-                    Application received! Our Bengaluru Partner Desk will verify
-                    your details within 2 business days.
-                  </span>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="font-headline text-2xl font-semibold text-primary">
+                  Apply to Join Mindful Photography Partners
+                </h2>
+                <Link
+                  href="/apply-ambassador"
+                  className="text-xs font-label font-semibold text-secondary underline hover:text-primary"
+                >
+                  Open Full Customer Application Page
+                </Link>
+              </div>
+              <p className="text-xs text-on-surface-variant">
+                Applications are reviewed directly by our Manufacturer Studio Team (Bengaluru).
+              </p>
+
+              {appError && (
+                <div
+                  role="alert"
+                  className="p-3.5 rounded-lg bg-error-container text-on-error-container text-xs font-semibold"
+                >
+                  {appError}
                 </div>
               )}
+
+              {appSubmitted && (
+                <div className="p-3.5 rounded-lg bg-primary-container border border-tertiary text-xs font-semibold text-primary flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-2">
+                    <CheckCircle2
+                      className="w-4 h-4 shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      Application submitted to the Manufacturer Team! Track its status in your Customer Profile.
+                    </span>
+                  </span>
+                  <Link
+                    href="/profile?tab=ambassador"
+                    className="underline font-bold shrink-0"
+                  >
+                    Track Status
+                  </Link>
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <label className="flex flex-col gap-1">
+                  <span className="font-label text-xs font-semibold text-primary">
+                    Full Name
+                  </span>
+                  <input
+                    type="text"
+                    required
+                    value={appName}
+                    onChange={(e) => setAppName(e.target.value)}
+                    placeholder="Meera Nair"
+                    className="rounded-md border border-outline-variant bg-surface px-3.5 py-2.5 text-sm"
+                  />
+                </label>
+                <label className="flex flex-col gap-1">
+                  <span className="font-label text-xs font-semibold text-primary">
+                    Email Address
+                  </span>
+                  <input
+                    type="email"
+                    required
+                    value={appEmail}
+                    onChange={(e) => setAppEmail(e.target.value)}
+                    placeholder="meera.nair@mindfulphoto.in"
+                    className="rounded-md border border-outline-variant bg-surface px-3.5 py-2.5 text-sm"
+                  />
+                </label>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <label className="flex flex-col gap-1">
+                  <span className="font-label text-xs font-semibold text-primary">
+                    Phone Number
+                  </span>
+                  <input
+                    type="tel"
+                    required
+                    value={appPhone}
+                    onChange={(e) => setAppPhone(e.target.value)}
+                    placeholder="+91 98450 11223"
+                    className="rounded-md border border-outline-variant bg-surface px-3.5 py-2.5 text-sm"
+                  />
+                </label>
+                <label className="flex flex-col gap-1">
+                  <span className="font-label text-xs font-semibold text-primary">
+                    Social Media Links
+                  </span>
+                  <input
+                    type="text"
+                    required
+                    value={appSocial}
+                    onChange={(e) => setAppSocial(e.target.value)}
+                    placeholder="@meera.frames"
+                    className="rounded-md border border-outline-variant bg-surface px-3.5 py-2.5 text-sm"
+                  />
+                </label>
+              </div>
+
               <label className="flex flex-col gap-1">
                 <span className="font-label text-xs font-semibold text-primary">
-                  Full Name
-                </span>
-                <input
-                  type="text"
-                  required
-                  value={appName}
-                  onChange={(e) => setAppName(e.target.value)}
-                  placeholder="Ananya Rao"
-                  className="rounded-md border border-outline-variant bg-surface px-3.5 py-2.5 text-sm"
-                />
-              </label>
-              <label className="flex flex-col gap-1">
-                <span className="font-label text-xs font-semibold text-primary">
-                  Email Address
-                </span>
-                <input
-                  type="email"
-                  required
-                  value={appEmail}
-                  onChange={(e) => setAppEmail(e.target.value)}
-                  placeholder="ananya.rao@mindfulphoto.in"
-                  className="rounded-md border border-outline-variant bg-surface px-3.5 py-2.5 text-sm"
-                />
-              </label>
-              <label className="flex flex-col gap-1">
-                <span className="font-label text-xs font-semibold text-primary">
-                  Instagram / Portfolio URL
-                </span>
-                <input
-                  type="text"
-                  required
-                  value={appSocial}
-                  onChange={(e) => setAppSocial(e.target.value)}
-                  placeholder="@ananyarao.frames"
-                  className="rounded-md border border-outline-variant bg-surface px-3.5 py-2.5 text-sm"
-                />
-              </label>
-              <label className="flex flex-col gap-1">
-                <span className="font-label text-xs font-semibold text-primary">
-                  Tell us about your photography community
+                  Reason for Becoming an Ambassador
                 </span>
                 <textarea
                   rows={3}
                   required
                   value={appBio}
                   onChange={(e) => setAppBio(e.target.value)}
-                  placeholder="Wedding & lifestyle storyteller..."
+                  placeholder="Share how you celebrate Mindful Photography in your community..."
                   className="rounded-md border border-outline-variant bg-surface px-3.5 py-2.5 text-sm"
                 />
               </label>
+
+              <label className="flex flex-col gap-1">
+                <span className="font-label text-xs font-semibold text-primary">
+                  Previous Experience (Optional)
+                </span>
+                <input
+                  type="text"
+                  value={appExperience}
+                  onChange={(e) => setAppExperience(e.target.value)}
+                  placeholder="Campus photography club lead, workshop organizer..."
+                  className="rounded-md border border-outline-variant bg-surface px-3.5 py-2.5 text-sm"
+                />
+              </label>
+
               <button
                 type="submit"
                 className="mt-2 py-3 px-6 rounded-full bg-primary text-on-primary font-label text-sm font-semibold hover:bg-secondary cursor-pointer"
               >
-                Submit Ambassador Application
+                Submit to Manufacturer Team
               </button>
             </form>
           </section>
@@ -603,14 +1374,11 @@ export default function AmbassadorPortalPage() {
             >
               Referral Link &amp; Code
             </button>
-            <Link href="/" className="text-sm text-tertiary hover:underline">
-              Customer Storefront
-            </Link>
             <Link
-              href="/manufacturer"
+              href="/products"
               className="text-sm text-tertiary hover:underline"
             >
-              Manufacturer Portal
+              Products
             </Link>
           </div>
           <div className="flex flex-col gap-1.5">
@@ -630,5 +1398,19 @@ export default function AmbassadorPortalPage() {
         </div>
       </footer>
     </div>
+  );
+}
+
+export default function AmbassadorPortalPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="max-w-7xl mx-auto px-4 md:px-8 py-12 text-sm text-on-surface-variant">
+          Loading Ambassador Portal...
+        </div>
+      }
+    >
+      <AmbassadorPortalContent />
+    </Suspense>
   );
 }
