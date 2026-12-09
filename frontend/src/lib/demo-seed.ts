@@ -190,7 +190,14 @@ export function seedDemoDataset() {
     applicationId: "APP-DEMO-1003",
     active: true,
   }];
-  putIfMissing("mp_approved_ambassadors_v1", approvedAmbassadors);
+  const savedAmbassadors = JSON.parse(window.localStorage.getItem("mp_approved_ambassadors_v1") || "[]") as ApprovedAmbassador[];
+  const mergedAmbassadors = [...savedAmbassadors];
+  approvedAmbassadors.forEach((account) => {
+    if (!mergedAmbassadors.some((saved) => saved.id === account.id || saved.email.toLowerCase() === account.email.toLowerCase())) {
+      mergedAmbassadors.push(account);
+    }
+  });
+  window.localStorage.setItem("mp_approved_ambassadors_v1", JSON.stringify(mergedAmbassadors));
 
   const applications: SharedAmbassadorApplication[] = [
     {
@@ -236,7 +243,12 @@ export function seedDemoDataset() {
       status: "Rejected",
     },
   ];
-  putIfMissing("mp_ambassador_applications_v1", applications);
+  const savedApplications = JSON.parse(window.localStorage.getItem("mp_ambassador_applications_v1") || "[]") as SharedAmbassadorApplication[];
+  const mergedApplications = [...savedApplications];
+  applications.forEach((application) => {
+    if (!mergedApplications.some((saved) => saved.id === application.id)) mergedApplications.push(application);
+  });
+  window.localStorage.setItem("mp_ambassador_applications_v1", JSON.stringify(mergedApplications));
 
   const reviews: ProductReview[] = [
     {
