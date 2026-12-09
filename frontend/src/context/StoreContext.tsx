@@ -354,6 +354,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           error: "Password must be at least 6 characters.",
         };
       }
+      if (!isManufacturerCustomerActive(email)) {
+        return { ok: false, error: "This customer account is inactive. Please contact support." };
+      }
 
       const pendingReferral = window.localStorage.getItem("mp_pending_referral_v1") || undefined;
       const nextProfile: CustomerProfile = {
@@ -686,7 +689,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       showToast(`Order #${newOrder.orderNumber} confirmed!`);
       return newOrder;
     },
-    [accountEmail, cart, showToast]
+    [accountEmail, cart, profile.referredBy, showToast]
   );
 
   const advanceOrderStage = useCallback(
