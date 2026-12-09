@@ -58,6 +58,7 @@ export interface CustomerProfile {
   email: string;
   phone: string;
   city: string;
+  referredBy?: string;
 }
 
 export interface SavedAddress {
@@ -107,6 +108,7 @@ export interface CustomerOrder {
   deliveryAddress: string;
   deliveryNotes?: string;
   estimatedDispatch: string;
+  referralCode?: string;
 }
 
 export interface ProductReview {
