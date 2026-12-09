@@ -54,7 +54,7 @@ function EmptyState({
         <Icon className="h-7 w-7" aria-hidden="true" />
       </span>
       <h3 className="mt-4 font-headline text-xl font-semibold text-primary">{title}</h3>
-      <p className="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-on-surface-variant">{description}</p>
+      <p className="mx-auto mt-2 max-w-xl text-base leading-relaxed text-on-surface-variant">{description}</p>
     </div>
   );
 }
@@ -108,7 +108,7 @@ export default function AmbassadorDashboardPage() {
   if (!ready || !session) {
     return (
       <main className="min-h-[60vh] flex items-center justify-center px-4">
-        <p className="text-sm text-on-surface-variant">Opening your Ambassador workspace...</p>
+        <p className="text-base text-on-surface-variant">Opening your Ambassador workspace...</p>
       </main>
     );
   }
@@ -120,15 +120,15 @@ export default function AmbassadorDashboardPage() {
       <header className="sticky top-0 z-30 border-b-4 border-tertiary border-gold-frame bg-surface-container-lowest">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 md:px-8">
           <div>
-            <p className="font-headline text-lg font-semibold text-primary">Mindful Photography</p>
-            <p className="text-xs font-semibold text-secondary">Ambassador Workspace</p>
+            <p className="font-headline text-xl font-semibold text-primary">Mindful Photography</p>
+            <p className="text-base font-semibold text-secondary">Ambassador Workspace</p>
           </div>
           <div className="flex items-center gap-3">
-            <span className="hidden text-sm text-on-surface-variant sm:inline">{session.name}</span>
+            <span className="hidden text-base text-on-surface-variant sm:inline">{session.name}</span>
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-2 rounded-full border border-outline-variant px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary-container"
+              className="inline-flex items-center gap-2 rounded-full border border-outline-variant px-4 py-2 text-base font-semibold text-primary transition-colors hover:bg-primary-container"
             >
               <LogOut className="h-4 w-4" aria-hidden="true" />
               Sign Out
@@ -140,12 +140,12 @@ export default function AmbassadorDashboardPage() {
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 py-6 md:px-8 lg:grid-cols-[250px_minmax(0,1fr)]">
         <aside className="h-fit rounded-2xl border border-outline-variant bg-surface-container-lowest p-3 shadow-sm">
           <div className="px-3 py-3">
-            <p className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Main menu</p>
+            <p className="text-base font-semibold uppercase tracking-wider text-on-surface-variant">Main menu</p>
           </div>
           <button
             type="button"
             onClick={() => setMobileNavOpen((open) => !open)}
-            className="mb-2 flex w-full items-center justify-between rounded-lg border border-outline-variant px-3 py-2 text-sm font-semibold text-primary lg:hidden"
+            className="mb-2 flex w-full items-center justify-between rounded-lg border border-outline-variant px-3 py-2 text-base font-semibold text-primary lg:hidden"
           >
             {activeLabel}
             <ChevronRight className={`h-4 w-4 transition-transform ${mobileNavOpen ? "rotate-90" : ""}`} />
@@ -162,7 +162,7 @@ export default function AmbassadorDashboardPage() {
                     setActiveSection(item.id);
                     setMobileNavOpen(false);
                   }}
-                  className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold transition-colors ${active ? "bg-primary text-on-primary shadow-sm" : "text-on-surface-variant hover:bg-primary-container hover:text-primary"}`}
+                  className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-base font-semibold transition-colors ${active ? "bg-primary text-on-primary shadow-sm" : "text-on-surface-variant hover:bg-primary-container hover:text-primary"}`}
                 >
                   <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                   {item.label}
@@ -171,7 +171,7 @@ export default function AmbassadorDashboardPage() {
             })}
           </nav>
           <div className="mt-4 border-t border-outline-variant px-3 pt-4">
-            <p className="text-xs leading-relaxed text-on-surface-variant">
+            <p className="text-base leading-relaxed text-on-surface-variant">
               Demo workspace. Customer, order and payment records will appear when the application is connected to its backend.
             </p>
           </div>
@@ -179,9 +179,9 @@ export default function AmbassadorDashboardPage() {
 
         <main className="min-w-0">
           <div className="mb-6">
-            <p className="text-xs font-semibold uppercase tracking-wider text-secondary">Ambassador Portal</p>
-            <h1 className="mt-1 font-headline text-3xl font-semibold text-primary">{activeLabel}</h1>
-            <p className="mt-2 text-sm text-on-surface-variant">
+            <p className="text-base font-semibold uppercase tracking-wider text-secondary">Ambassador Portal</p>
+            <h1 className="mt-1 font-headline text-4xl font-semibold text-primary">{activeLabel}</h1>
+            <p className="mt-2 text-base text-on-surface-variant">
               Welcome back, {session.name}. Manage your Ambassador activity from here.
             </p>
           </div>
@@ -189,14 +189,14 @@ export default function AmbassadorDashboardPage() {
           {activeSection === "dashboard" && (
             <div className="space-y-6">
               <section className="rounded-2xl bg-gradient-to-br from-primary via-secondary to-primary p-6 text-on-primary shadow-sm sm:p-8">
-                <p className="text-sm font-semibold text-on-primary/80">Your Ambassador account</p>
+                <p className="text-base font-semibold text-on-primary/80">Your Ambassador account</p>
                 <h2 className="mt-2 font-headline text-2xl font-semibold sm:text-3xl">Welcome to your workspace</h2>
-                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-on-primary/85">
+                <p className="mt-2 max-w-2xl text-base leading-relaxed text-on-primary/85">
                   Track customers introduced by you, follow their orders and review commission payments once those records are connected.
                 </p>
                 <div className="mt-5 flex flex-wrap gap-3">
-                  <button type="button" onClick={() => setActiveSection("customers")} className="rounded-full bg-gold-shimmer px-5 py-2.5 text-sm font-semibold text-on-tertiary hover:opacity-95">View Customers</button>
-                  <button type="button" onClick={() => setActiveSection("commissions")} className="rounded-full border border-tertiary px-5 py-2.5 text-sm font-semibold text-on-primary hover:bg-white/10">Commission & Payments</button>
+                  <button type="button" onClick={() => setActiveSection("customers")} className="rounded-full bg-gold-shimmer px-5 py-2.5 text-base font-semibold text-on-tertiary hover:opacity-95">View Customers</button>
+                  <button type="button" onClick={() => setActiveSection("commissions")} className="rounded-full border border-tertiary px-5 py-2.5 text-base font-semibold text-on-primary hover:bg-white/10">Commission & Payments</button>
                 </div>
               </section>
 
@@ -211,9 +211,9 @@ export default function AmbassadorDashboardPage() {
                   return (
                     <article key={metric.label} className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
                       <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary-container text-primary"><Icon className="h-5 w-5" aria-hidden="true" /></span>
-                      <p className="mt-4 text-sm font-semibold text-on-surface-variant">{metric.label}</p>
+                      <p className="mt-4 text-base font-semibold text-on-surface-variant">{metric.label}</p>
                       <p className="mt-1 font-headline text-3xl font-semibold text-primary">{metric.value}</p>
-                      <p className="mt-1 text-xs text-on-surface-variant">{metric.note}</p>
+                      <p className="mt-1 text-base text-on-surface-variant">{metric.note}</p>
                     </article>
                   );
                 })}
@@ -224,13 +224,13 @@ export default function AmbassadorDashboardPage() {
                   <Link2 className="h-5 w-5 text-primary" aria-hidden="true" />
                   <h2 className="font-headline text-xl font-semibold text-primary">Referral Link & Code</h2>
                 </div>
-                <p className="mt-2 text-sm text-on-surface-variant">
+                <p className="mt-2 text-base text-on-surface-variant">
                   A unique referral link and code will be assigned after the referral system is connected. This demo does not generate a working referral code.
                 </p>
-                <button type="button" disabled onClick={copyReferralLink} className="mt-4 inline-flex cursor-not-allowed items-center gap-2 rounded-full border border-outline-variant px-4 py-2 text-sm font-semibold text-on-surface-variant opacity-60">
+                <button type="button" disabled onClick={copyReferralLink} className="mt-4 inline-flex cursor-not-allowed items-center gap-2 rounded-full border border-outline-variant px-4 py-2 text-base font-semibold text-on-surface-variant opacity-60">
                   <Copy className="h-4 w-4" aria-hidden="true" /> Referral link not assigned
                 </button>
-                {copied && <span className="ml-3 text-xs text-secondary">Copied</span>}
+                {copied && <span className="ml-3 text-base text-secondary">Copied</span>}
               </section>
             </div>
           )}
@@ -255,9 +255,9 @@ export default function AmbassadorDashboardPage() {
                   return (
                     <article key={item.label} className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5">
                       <Icon className="h-5 w-5 text-primary" aria-hidden="true" />
-                      <p className="mt-3 text-sm font-semibold text-on-surface-variant">{item.label}</p>
-                      <p className="mt-1 font-headline text-2xl font-semibold text-primary">—</p>
-                      <p className="mt-1 text-xs text-on-surface-variant">No commission data available</p>
+                      <p className="mt-3 text-base font-semibold text-on-surface-variant">{item.label}</p>
+                      <p className="mt-1 font-headline text-3xl font-semibold text-primary">—</p>
+                      <p className="mt-1 text-base text-on-surface-variant">No commission data available</p>
                     </article>
                   );
                 })}
@@ -272,14 +272,14 @@ export default function AmbassadorDashboardPage() {
                 <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary-container text-primary"><UserRound className="h-6 w-6" aria-hidden="true" /></span>
                 <div>
                   <h2 className="font-headline text-xl font-semibold text-primary">Personal Details</h2>
-                  <p className="text-sm text-on-surface-variant">Your current demo account information.</p>
+                  <p className="text-base text-on-surface-variant">Your current demo account information.</p>
                 </div>
               </div>
               <dl className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="rounded-lg bg-surface p-4"><dt className="text-xs font-semibold text-on-surface-variant">Name</dt><dd className="mt-1 text-sm font-semibold text-primary">{session.name}</dd></div>
-                <div className="rounded-lg bg-surface p-4"><dt className="text-xs font-semibold text-on-surface-variant">Email</dt><dd className="mt-1 break-all text-sm font-semibold text-primary">{session.email}</dd></div>
+                <div className="rounded-lg bg-surface p-4"><dt className="text-base font-semibold text-on-surface-variant">Name</dt><dd className="mt-1 text-base font-semibold text-primary">{session.name}</dd></div>
+                <div className="rounded-lg bg-surface p-4"><dt className="text-base font-semibold text-on-surface-variant">Email</dt><dd className="mt-1 break-all text-base font-semibold text-primary">{session.email}</dd></div>
               </dl>
-              <p className="mt-4 text-xs text-on-surface-variant">Profile editing will be enabled when profile storage is implemented.</p>
+              <p className="mt-4 text-base text-on-surface-variant">Profile editing will be enabled when profile storage is implemented.</p>
             </section>
           )}
 
@@ -287,7 +287,7 @@ export default function AmbassadorDashboardPage() {
             <EmptyState icon={Bell} title="No notifications" description="You will see new referred orders, order status changes, commission eligibility updates and payout notifications here." />
           )}
 
-          <p className="mt-6 text-center text-xs text-on-surface-variant">
+          <p className="mt-6 text-center text-base text-on-surface-variant">
             Frontend demonstration only. The dashboard contains no fabricated customer, order, commission or payment records. Browser-side access is not secure and will be replaced by backend authentication.
           </p>
         </main>
