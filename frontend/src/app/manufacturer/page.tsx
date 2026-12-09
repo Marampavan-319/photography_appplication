@@ -720,6 +720,66 @@ export default function ManufacturerPortalPage() {
             </section>
           )}
 
+          {activeTab === "customers" && (
+            <section className="flex flex-col gap-5">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-secondary">Customer records</p>
+                  <h2 className="mt-1 font-headline text-2xl font-semibold text-primary">Customer Management</h2>
+                  <p className="mt-1 text-sm text-on-surface-variant">View customer profiles, order history totals and account access status.</p>
+                </div>
+                <span className="rounded-full bg-primary-container px-3 py-1.5 text-xs font-semibold text-primary">{customers.length} customer accounts</span>
+              </div>
+              {customers.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-outline-variant bg-surface-container-lowest px-6 py-14 text-center">
+                  <Users className="mx-auto h-8 w-8 text-primary" aria-hidden="true" />
+                  <h3 className="mt-3 font-headline text-xl font-semibold text-primary">No customer accounts found</h3>
+                  <p className="mt-1 text-sm text-on-surface-variant">Customer profiles will appear after a customer registers or signs in on this browser.</p>
+                </div>
+              ) : (
+                <div className="overflow-x-auto rounded-xl border border-outline-variant bg-surface-container-lowest">
+                  <table className="w-full min-w-[760px] text-left text-sm">
+                    <thead className="bg-surface-container-low text-xs text-secondary">
+                      <tr>
+                        <th className="px-4 py-3">Customer</th>
+                        <th className="px-4 py-3">Contact</th>
+                        <th className="px-4 py-3">Orders</th>
+                        <th className="px-4 py-3">Order Value</th>
+                        <th className="px-4 py-3">Account</th>
+                        <th className="px-4 py-3">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-outline-variant">
+                      {customers.map((customer) => (
+                        <tr key={customer.email}>
+                          <td className="px-4 py-4">
+                            <p className="font-semibold text-primary">{customer.name}</p>
+                            <p className="mt-0.5 text-xs text-on-surface-variant">{customer.city || "Location not provided"}</p>
+                          </td>
+                          <td className="px-4 py-4">
+                            <p>{customer.email}</p>
+                            <p className="mt-0.5 text-xs text-on-surface-variant">{customer.phone || "Phone not provided"}</p>
+                          </td>
+                          <td className="px-4 py-4 tabular-nums">{customer.orderCount}</td>
+                          <td className="px-4 py-4 font-semibold tabular-nums text-primary">{formatINR(customer.totalSpend)}</td>
+                          <td className="px-4 py-4">
+                            <span className={`rounded-full px-3 py-1 text-xs font-semibold ${customer.status === "Active" ? "bg-green-100 text-green-800" : "bg-error-container text-error"}`}>{customer.status}</span>
+                          </td>
+                          <td className="px-4 py-4">
+                            <button type="button" onClick={() => toggleCustomerStatus(customer)} className="rounded-full border border-outline-variant px-3 py-2 text-xs font-semibold text-primary hover:bg-primary-container">
+                              {customer.status === "Active" ? "Deactivate" : "Reactivate"}
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+              <p className="text-xs text-on-surface-variant">Account status is stored in this browser demo. A server-backed account suspension mechanism is still required before production use.</p>
+            </section>
+          )}
+
           {activeTab === "ambassadors" && (
             <section className="flex flex-col gap-6">
               <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
@@ -772,6 +832,13 @@ export default function ManufacturerPortalPage() {
                         <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-on-surface-variant">{application.about}</p>
                       </div>
                       <p className="text-xs text-on-surface-variant">Submitted {new Date(application.submittedAt).toLocaleString("en-IN")}</p>
+                      {application.status === "Approved" && application.referralCode && (
+                        <div className="rounded-lg border border-outline-variant bg-primary-container/40 p-3 text-xs">
+                          <p className="font-semibold text-primary">Ambassador access created</p>
+                          <p className="mt-1 text-on-surface-variant">ID: {application.ambassadorAccountId} · Referral code: {application.referralCode}</p>
+                          {application.temporaryPassword && <p className="mt-1 break-all text-on-surface-variant">Temporary demo password: <strong>{application.temporaryPassword}</strong></p>}
+                        </div>
+                      )}
                       {application.status === "Pending" && (
                         <div className="flex flex-wrap gap-2 border-t border-outline-variant pt-4">
                           <button type="button" onClick={() => updateAmbassadorApplication(application.id, "Approved")} className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2.5 text-xs font-semibold text-on-primary hover:bg-secondary">
@@ -786,6 +853,34 @@ export default function ManufacturerPortalPage() {
                   ))}
                 </div>
               )}
+              <div className="flex flex-col gap-4 border-t border-outline-variant pt-6">
+                <div>
+                  <h3 className="font-headline text-xl font-semibold text-primary">Approved Ambassador Accounts</h3>
+                  <p className="mt-1 text-sm text-on-surface-variant">Manage access for approved Ambassadors and review their referral identifiers.</p>
+                </div>
+                {approvedAmbassadors.length === 0 ? (
+                  <p className="rounded-lg bg-surface p-4 text-sm text-on-surface-variant">No approved Ambassador accounts yet.</p>
+                ) : (
+                  <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                    {approvedAmbassadors.map((account) => (
+                      <article key={account.id} className="rounded-xl border border-outline-variant bg-surface-container-lowest p-4">
+                        <div className="flex items-start justify-between gap-3">
+                          <div>
+                            <p className="font-mono text-xs text-on-surface-variant">{account.id}</p>
+                            <h4 className="mt-1 font-semibold text-primary">{account.name}</h4>
+                            <p className="text-xs text-on-surface-variant">{account.email}</p>
+                          </div>
+                          <span className={`rounded-full px-3 py-1 text-xs font-semibold ${account.active === false ? "bg-error-container text-error" : "bg-green-100 text-green-800"}`}>{account.active === false ? "Access Paused" : "Active"}</span>
+                        </div>
+                        <p className="mt-3 text-xs text-on-surface-variant">Referral code: <strong className="text-primary">{account.referralCode}</strong></p>
+                        <button type="button" onClick={() => toggleAmbassadorStatus(account)} className="mt-3 rounded-full border border-outline-variant px-3 py-2 text-xs font-semibold text-primary hover:bg-primary-container">
+                          {account.active === false ? "Restore Access" : "Pause Access"}
+                        </button>
+                      </article>
+                    ))}
+                  </div>
+                )}
+              </div>
               <p className="text-xs text-on-surface-variant">Demo limitation: applications are stored in this browser's LocalStorage. They will appear here when both portals are opened in the same browser and origin; they are not yet shared across devices or users.</p>
             </section>
           )}
@@ -821,19 +916,26 @@ export default function ManufacturerPortalPage() {
               </div>
 
               <div className="bg-surface-container-lowest rounded-xl border border-outline-variant p-6 shadow-sm">
-                <h2 className="font-headline text-2xl font-semibold text-primary mb-2">
-                  Recent Studio Settlements
-                </h2>
-                <div className="flex flex-col gap-2.5 mt-3 text-xs">
-                  <div className="p-3 rounded-lg bg-surface border border-outline-variant flex justify-between">
-                    <span>Batch #ST-1208 · 08 Dec 2026</span>
-                    <strong className="text-primary tabular-nums">₹42,850</strong>
-                  </div>
-                  <div className="p-3 rounded-lg bg-surface border border-outline-variant flex justify-between">
-                    <span>Batch #ST-1201 · 01 Dec 2026</span>
-                    <strong className="text-primary tabular-nums">₹38,490</strong>
-                  </div>
+                <div className="flex items-center gap-2">
+                  <Wallet className="h-5 w-5 text-primary" aria-hidden="true" />
+                  <h2 className="font-headline text-2xl font-semibold text-primary">Order Payment Overview</h2>
                 </div>
+                <p className="mt-2 text-sm text-on-surface-variant">Order totals and payment methods recorded by customers. This demo does not confirm settlement or transfer completion.</p>
+                <div className="mt-4 rounded-lg bg-primary-container/40 p-4">
+                  <p className="text-xs font-semibold text-secondary">Recorded order value</p>
+                  <p className="mt-1 font-headline text-2xl font-semibold text-primary tabular-nums">{formatINR(mfgOrders.reduce((sum, order) => sum + order.total, 0))}</p>
+                  <p className="mt-1 text-xs text-on-surface-variant">{mfgOrders.length} customer orders</p>
+                </div>
+                <div className="mt-4 flex flex-col gap-2">
+                  {Array.from(new Set(mfgOrders.map((order) => order.paymentMethod))).filter(Boolean).map((method) => (
+                    <div key={method} className="flex items-center justify-between rounded-lg border border-outline-variant p-3 text-xs">
+                      <span className="font-semibold text-primary">{method}</span>
+                      <span className="text-on-surface-variant">{mfgOrders.filter((order) => order.paymentMethod === method).length} orders</span>
+                    </div>
+                  ))}
+                  {mfgOrders.length === 0 && <p className="text-xs text-on-surface-variant">Payment details will appear when customer orders exist.</p>}
+                </div>
+                <p className="mt-4 text-xs text-on-surface-variant">Ambassador commissions and payouts are not calculated because the commission policy has not been defined.</p>
               </div>
             </section>
           )}
