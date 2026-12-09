@@ -137,13 +137,6 @@ export default function ManufacturerPortalPage() {
     setStatusNote(`Order #${order.orderNumber} updated to ${updated.status}.`);
   }
 
-  function toggleCustomerStatus(customer: ManufacturerCustomer) {
-    const next = customer.status === "Active" ? "Inactive" : "Active";
-    setManufacturerCustomerStatus(customer.email, next);
-    refreshPortalData();
-    setStatusNote(`${customer.name}'s account marked ${next.toLowerCase()}.`);
-  }
-
   function toggleAmbassadorStatus(account: ApprovedAmbassador) {
     const nextActive = account.active === false;
     setAmbassadorAccountStatus(account.id, nextActive);
@@ -717,7 +710,7 @@ export default function ManufacturerPortalPage() {
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wide text-secondary">Customer records</p>
                   <h2 className="mt-1 font-headline text-2xl font-semibold text-primary">Customer Management</h2>
-                  <p className="mt-1 text-sm text-on-surface-variant">View customer profiles, order history totals and account access status.</p>
+                  <p className="mt-1 text-sm text-on-surface-variant">View customer profiles and order history totals. Customer accounts cannot be deactivated from this portal.</p>
                 </div>
                 <span className="rounded-full bg-primary-container px-3 py-1.5 text-xs font-semibold text-primary">{customers.length} customer accounts</span>
               </div>
@@ -737,7 +730,6 @@ export default function ManufacturerPortalPage() {
                         <th className="px-4 py-3">Orders</th>
                         <th className="px-4 py-3">Order Value</th>
                         <th className="px-4 py-3">Account</th>
-                        <th className="px-4 py-3">Action</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-outline-variant">
@@ -754,12 +746,7 @@ export default function ManufacturerPortalPage() {
                           <td className="px-4 py-4 tabular-nums">{customer.orderCount}</td>
                           <td className="px-4 py-4 font-semibold tabular-nums text-primary">{formatINR(customer.totalSpend)}</td>
                           <td className="px-4 py-4">
-                            <span className={`rounded-full px-3 py-1 text-xs font-semibold ${customer.status === "Active" ? "bg-green-100 text-green-800" : "bg-error-container text-error"}`}>{customer.status}</span>
-                          </td>
-                          <td className="px-4 py-4">
-                            <button type="button" onClick={() => toggleCustomerStatus(customer)} className="rounded-full border border-outline-variant px-3 py-2 text-xs font-semibold text-primary hover:bg-primary-container">
-                              {customer.status === "Active" ? "Deactivate" : "Reactivate"}
-                            </button>
+                            <span className="rounded-full bg-surface-container-high px-3 py-1 text-xs font-semibold text-on-surface-variant">Customer-managed</span>
                           </td>
                         </tr>
                       ))}
@@ -767,7 +754,7 @@ export default function ManufacturerPortalPage() {
                   </table>
                 </div>
               )}
-              <p className="text-xs text-on-surface-variant">Account status is stored in this browser demo. A server-backed account suspension mechanism is still required before production use.</p>
+              <p className="text-xs text-on-surface-variant">Customer account access is not controlled by the Manufacturer.</p>
             </section>
           )}
 
