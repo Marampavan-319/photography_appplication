@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, KeyRound, ShieldCheck } from "lucide-react";
+import { AMBASSADOR_ACCOUNTS, AMBASSADOR_SESSION_KEY, authenticateAmbassador, createAmbassadorSession } from "@/lib/ambassador-demo";
 
 export default function AmbassadorAuthPage() {
   const router = useRouter();
@@ -18,26 +19,17 @@ export default function AmbassadorAuthPage() {
     event.preventDefault();
     setNotice("");
 
-    // Frontend-only demo credentials. Replace this check with server-side
-    // authentication when the backend is connected.
-    const validEmail = "pavandivyesh143@gmail.com";
-    const validPassword = "Pavan@1092";
-
-    if (
-      email.trim().toLowerCase() !== validEmail ||
-      password !== validPassword
-    ) {
+    // Frontend-only demo authentication. Each approved demo account has
+    // its own identity and isolated workspace until backend auth is added.
+    const account = authenticateAmbassador(email, password);
+    if (!account) {
       setNotice("Invalid email address or password.");
       return;
     }
 
     window.localStorage.setItem(
-      "mp_ambassador_session_v1",
-      JSON.stringify({
-        email: validEmail,
-        name: "Pavan Divyesh",
-        signedInAt: new Date().toISOString(),
-      })
+      AMBASSADOR_SESSION_KEY,
+      JSON.stringify(createAmbassadorSession(account))
     );
     router.push("/ambassador/dashboard");
   }
@@ -141,6 +133,28 @@ export default function AmbassadorAuthPage() {
                 Sign In
               </button>
             </form>
+            <div className="rounded-xl border border-outline-variant bg-surface p-4">
+              <p className="text-xs font-semibold uppercase tracking-wide text-secondary">Frontend demo accounts</p>
+              <p className="mt-1 text-xs text-on-surface-variant">Choose an account to fill its sign-in details. Each account opens a separate workspace.</p>
+              <div className="mt-3 grid gap-2 sm:grid-cols-3">
+                {AMBASSADOR_ACCOUNTS.map((account) => (
+                  <button
+                    key={account.id}
+                    type="button"
+                    onClick={() => {
+                      setEmail(account.email);
+                      setPassword(account.password);
+                      setNotice("");
+                    }}
+                    className="rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-3 text-left transition-colors hover:border-primary hover:bg-primary-container"
+                  >
+                    <span className="block text-xs font-semibold text-primary">{account.id}</span>
+                    <span className="mt-1 block text-xs text-on-surface-variant">{account.name}</span>
+                    <span className="mt-1 block break-all text-[11px] text-on-surface-variant">{account.email}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
           ) : (
             <form
               onSubmit={handleForgotSubmit}
