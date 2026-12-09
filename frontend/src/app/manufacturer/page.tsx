@@ -280,7 +280,7 @@ export default function ManufacturerPortalPage() {
           <div className="max-w-7xl mx-auto px-4 md:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-6 flex flex-col gap-4">
               <span className="self-start px-3 py-1 rounded-full bg-primary/80 border border-tertiary font-label text-xs font-semibold text-on-primary">
-                Bengaluru Print &amp; Bindery Lab
+                Manufacturer Operations
               </span>
               <h1 className="font-headline text-3xl md:text-4xl font-semibold text-on-primary leading-tight">
                 Manufacturer Operations Overview
@@ -908,6 +908,7 @@ export default function ManufacturerPortalPage() {
                 </dl>
               </div>
 
+              {activeTab === "payments" && (
               <div className="bg-surface-container-lowest rounded-xl border border-outline-variant p-6 shadow-sm">
                 <div className="flex items-center gap-2">
                   <Wallet className="h-5 w-5 text-primary" aria-hidden="true" />
@@ -930,6 +931,7 @@ export default function ManufacturerPortalPage() {
                 </div>
                 <p className="mt-4 text-xs text-on-surface-variant">Ambassador commissions and payouts are not calculated because the commission policy has not been defined.</p>
               </div>
+              )}
             </section>
           )}
         </div>
