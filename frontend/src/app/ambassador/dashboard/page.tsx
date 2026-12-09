@@ -2,7 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AMBASSADOR_SESSION_KEY, AmbassadorSession, AmbassadorWorkspace, getAmbassadorSession, getAmbassadorWorkspace } from "@/lib/ambassador-demo";
+import { AMBASSADOR_SESSION_KEY, getAmbassadorSession, getAmbassadorWorkspace } from "@/lib/ambassador-demo";
+import type { AmbassadorSession, AmbassadorWorkspace } from "@/lib/ambassador-demo";
 import {
   Bell,
   CircleDollarSign,
@@ -261,7 +262,6 @@ export default function AmbassadorDashboardPage() {
                   </button>
                   {copied && <span className="text-sm font-semibold text-secondary">Copied</span>}
                 </div>
-                {copied && <span className="ml-3 text-base text-secondary">Copied</span>}
               </section>
             </div>
           )}
