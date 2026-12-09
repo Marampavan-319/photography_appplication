@@ -1,9 +1,8 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
-  LogIn,
   Bell,
   CheckCircle2,
   ClipboardCheck,
@@ -11,10 +10,17 @@ import {
   Menu,
   PackageCheck,
   Truck,
-  X,
   UserRoundCheck,
   UserX,
   Clock3,
+  LayoutDashboard,
+  Package,
+  ClipboardList,
+  CircleDollarSign,
+  Users,
+  UserRound,
+  LogOut,
+  ArrowLeft,
 } from "lucide-react";
 import { PRODUCTS, formatINR } from "@/data/catalogue";
 
@@ -84,6 +90,7 @@ const MFG_STATUS_FLOW = [
 ];
 
 export default function ManufacturerPortalPage() {
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState<MfgTab>("dashboard");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mfgOrders, setMfgOrders] = useState(INITIAL_MFG_ORDERS);
@@ -132,107 +139,110 @@ export default function ManufacturerPortalPage() {
     );
   }
 
-  const navItems: { key: MfgTab; label: string }[] = [
-    { key: "dashboard", label: "Dashboard" },
-    { key: "products", label: "Products" },
-    { key: "orders", label: "Orders & Production" },
-    { key: "quality", label: "Quality & Dispatch" },
-    { key: "payments", label: "Payments & Alerts" },
-    { key: "ambassadors", label: "Ambassador Applications" },
-    { key: "profile", label: "Lab Profile" },
+  const navItems: { key: MfgTab; label: string; icon: React.ElementType }[] = [
+    { key: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+    { key: "products", label: "Products", icon: Package },
+    { key: "orders", label: "Orders & Production", icon: ClipboardList },
+    { key: "quality", label: "Quality & Dispatch", icon: ClipboardCheck },
+    { key: "payments", label: "Payments & Alerts", icon: CircleDollarSign },
+    { key: "ambassadors", label: "Ambassador Applications", icon: Users },
+    { key: "profile", label: "Lab Profile", icon: UserRound },
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-surface text-on-surface font-body">
-      {/* Horizontal Manufacturer Header */}
-      <header className="sticky top-0 z-40 bg-surface-container-lowest border-b-4 border-tertiary border-gold-frame">
-        <div className="max-w-7xl mx-auto px-4 md:px-8 py-3 flex items-center justify-between gap-3">
+    <div className="min-h-screen bg-surface text-on-surface font-body">
+      {mobileOpen && (
+        <button
+          type="button"
+          aria-label="Close manufacturer menu overlay"
+          onClick={() => setMobileOpen(false)}
+          className="fixed inset-0 z-40 bg-black/40 lg:hidden"
+        />
+      )}
+
+      <aside
+        id="manufacturer-main-menu"
+        className={`fixed inset-y-0 left-0 z-50 flex w-[min(20rem,85vw)] flex-col overflow-y-auto border-r border-outline-variant bg-surface-container-lowest p-3 shadow-xl transition-transform duration-300 ease-in-out lg:z-40 lg:w-[300px] lg:translate-x-0 lg:rounded-none lg:shadow-none ${mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}
+      >
+        <button
+          type="button"
+          onClick={() => {
+            setActiveTab("dashboard");
+            setMobileOpen(false);
+          }}
+          className="flex items-center gap-3 rounded-xl px-3 py-4 text-left"
+          aria-label="Mindful Photography Manufacturer Dashboard"
+        >
+          <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary to-secondary text-on-primary shadow-sm">
+            <Factory className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <span className="min-w-0">
+            <span className="block font-headline text-base font-semibold leading-tight text-primary">Mindful Photography</span>
+            <span className="mt-1 block text-xs font-semibold text-secondary">Manufacturer Portal</span>
+          </span>
+        </button>
+
+        <div className="mt-3 flex items-center justify-between border-t border-outline-variant px-3 py-4">
+          <p className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Main menu</p>
           <button
             type="button"
-            onClick={() => setActiveTab("dashboard")}
-            className="flex items-center gap-2.5 shrink-0 text-left cursor-pointer"
+            onClick={() => setMobileOpen(false)}
+            aria-label="Close main menu"
+            className="rounded-lg p-2 text-primary hover:bg-primary-container lg:hidden"
           >
-            <span className="w-9 h-9 rounded-full bg-gradient-to-br from-primary to-secondary text-on-primary inline-flex items-center justify-center shadow-sm">
-              <Factory className="w-4 h-4" aria-hidden="true" />
-            </span>
-            <div>
-              <span className="font-headline text-base font-semibold text-primary block leading-none">
-                Mindful Photography
-              </span>
-              <span className="font-label text-xs font-semibold text-secondary">
-                Manufacturer Portal
-              </span>
-            </div>
+            <ArrowLeft className="h-5 w-5" aria-hidden="true" />
           </button>
+        </div>
 
-          <nav
-            aria-label="Manufacturer navigation"
-            className="hidden xl:flex items-center gap-1"
-          >
-            {navItems.map((item) => (
+        <nav className="grid gap-2" aria-label="Manufacturer menu">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const active = activeTab === item.key;
+            return (
               <button
                 key={item.key}
                 type="button"
-                onClick={() => setActiveTab(item.key)}
-                className={`px-3 py-1.5 rounded-full font-label text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
-                  activeTab === item.key
-                    ? "bg-primary text-on-primary"
-                    : "text-on-surface-variant hover:text-primary"
-                }`}
+                onClick={() => {
+                  setActiveTab(item.key);
+                  setMobileOpen(false);
+                }}
+                className={`flex w-full items-center gap-3 rounded-xl px-3 py-3.5 text-left text-sm font-semibold transition-colors ${active ? "bg-primary text-on-primary shadow-sm" : "text-on-surface-variant hover:bg-primary-container hover:text-primary"}`}
               >
+                <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                 {item.label}
               </button>
-            ))}
-          </nav>
+            );
+          })}
+        </nav>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <Link
-              href="/manufacturer/auth"
-              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-tertiary text-primary font-label text-xs font-semibold hover:bg-primary-container whitespace-nowrap"
-            >
-              <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Login</span>
-            </Link>
-            <button
-              type="button"
-              onClick={() => setMobileOpen((v) => !v)}
-              aria-label="Toggle Menu"
-              className="xl:hidden w-9 h-9 rounded-md border border-tertiary text-primary inline-flex items-center justify-center"
-            >
-              {mobileOpen ? (
-                <X className="w-4 h-4" aria-hidden="true" />
-              ) : (
-                <Menu className="w-4 h-4" aria-hidden="true" />
-              )}
-            </button>
-          </div>
+        <div className="mt-auto border-t border-outline-variant pt-4">
+          <button
+            type="button"
+            onClick={() => {
+              setMobileOpen(false);
+              router.push("/manufacturer/auth");
+            }}
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-3.5 text-left text-sm font-semibold text-on-surface-variant transition-colors hover:bg-primary-container hover:text-primary"
+          >
+            <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
+            Log Out
+          </button>
         </div>
+      </aside>
 
-        {mobileOpen && (
-          <div className="xl:hidden border-t border-tertiary bg-surface-container-lowest px-4 py-3">
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              {navItems.map((item) => (
-                <button
-                  key={item.key}
-                  type="button"
-                  onClick={() => {
-                    setActiveTab(item.key);
-                    setMobileOpen(false);
-                  }}
-                  className={`text-left px-3 py-2 rounded-md font-label text-xs font-semibold ${
-                    activeTab === item.key
-                      ? "bg-primary text-on-primary"
-                      : "text-on-surface hover:bg-primary-container"
-                  }`}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-      </header>
-
+      <main className="min-w-0 flex-1 lg:ml-[300px]">
+        <div className="px-4 pt-4 lg:hidden">
+          <button
+            type="button"
+            onClick={() => setMobileOpen(true)}
+            aria-expanded={mobileOpen}
+            aria-controls="manufacturer-main-menu"
+            className="inline-flex items-center gap-2 rounded-xl border border-outline-variant bg-surface-container-lowest px-4 py-3 text-sm font-semibold text-primary shadow-sm"
+          >
+            <Menu className="h-5 w-5" aria-hidden="true" />
+            Open Main Menu
+          </button>
+        </div>
       <main className="flex-1">
         {/* Deep Burgundy & Plum Studio Banner with Image 2 (portal_manufacturer.jpg) */}
         <section className="bg-gradient-to-br from-primary via-secondary to-primary text-on-primary border-b-4 border-tertiary border-gold-frame py-10 md:py-12">
@@ -787,22 +797,6 @@ export default function ManufacturerPortalPage() {
         </div>
       </main>
 
-      <footer className="bg-primary text-on-primary border-t-4 border-tertiary border-gold-frame py-8 mt-auto">
-        <div className="max-w-7xl mx-auto px-4 md:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-          <p className="text-on-primary/85">
-            Mindful Photography · Manufacturer Operations &amp; Archival Print
-            Lab
-          </p>
-          <div className="flex items-center gap-4">
-            <Link href="/manufacturer/auth" className="text-tertiary hover:underline">
-              Login
-            </Link>
-            <Link href="/ambassador" className="text-tertiary hover:underline">
-              Ambassador Portal
-            </Link>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }
