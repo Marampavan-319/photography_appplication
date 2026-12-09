@@ -36,7 +36,6 @@ const navigation: { id: Section; label: string; icon: React.ElementType }[] = [
   { id: "customers", label: "Customer Details", icon: Users },
   { id: "orders", label: "Customer Orders", icon: ClipboardList },
   { id: "commissions", label: "Commission & Payments", icon: Wallet },
-  { id: "profile", label: "My Profile", icon: UserRound },
   { id: "notifications", label: "Notifications", icon: Bell },
 ];
 
@@ -114,7 +113,7 @@ export default function AmbassadorDashboardPage() {
     );
   }
 
-  const activeLabel = navigation.find((item) => item.id === activeSection)?.label ?? "Dashboard";
+  const activeLabel = activeSection === "profile" ? "My Profile" : navigation.find((item) => item.id === activeSection)?.label ?? "Dashboard";
 
   return (
     <div className="min-h-screen bg-surface text-on-surface">
@@ -124,17 +123,20 @@ export default function AmbassadorDashboardPage() {
             <p className="font-headline text-xl font-semibold text-primary">Mindful Photography</p>
             <p className="text-base font-semibold text-secondary">Ambassador Workspace</p>
           </div>
-          <div className="flex shrink-0 items-center gap-3">
-            <span className="hidden text-base text-on-surface-variant sm:inline">{session.name}</span>
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="inline-flex items-center gap-2 rounded-full border border-outline-variant px-4 py-2 text-base font-semibold text-primary transition-colors hover:bg-primary-container"
-            >
-              <LogOut className="h-4 w-4" aria-hidden="true" />
-              Sign Out
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setActiveSection("profile");
+              setMobileNavOpen(false);
+            }}
+            aria-label="Open my profile"
+            className="flex shrink-0 items-center gap-2 rounded-full border border-outline-variant bg-surface-container-lowest px-3 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary-container sm:px-4 sm:text-base"
+          >
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary-container text-primary">
+              <UserRound className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <span className="max-w-[120px] truncate sm:max-w-none">{session.name}</span>
+          </button>
         </div>
       </header>
 
@@ -176,7 +178,7 @@ export default function AmbassadorDashboardPage() {
               <ArrowLeft className="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
-          <nav className="grid gap-1" aria-label="Ambassador menu">
+          <nav className="grid gap-3" aria-label="Ambassador menu">
             {navigation.map((item) => {
               const Icon = item.icon;
               const active = activeSection === item.id;
@@ -188,7 +190,7 @@ export default function AmbassadorDashboardPage() {
                     setActiveSection(item.id);
                     setMobileNavOpen(false);
                   }}
-                  className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-base font-semibold transition-colors ${active ? "bg-primary text-on-primary shadow-sm" : "text-on-surface-variant hover:bg-primary-container hover:text-primary"}`}
+                  className={`flex w-full items-center gap-3 rounded-xl px-3 py-4 text-left text-base font-semibold transition-colors ${active ? "bg-primary text-on-primary shadow-sm" : "text-on-surface-variant hover:bg-primary-container hover:text-primary"}`}
                 >
                   <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                   {item.label}
@@ -196,6 +198,16 @@ export default function AmbassadorDashboardPage() {
               );
             })}
           </nav>
+          <div className="mt-6 border-t border-outline-variant pt-4">
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-4 text-left text-base font-semibold text-on-surface-variant transition-colors hover:bg-primary-container hover:text-primary"
+            >
+              <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
+              Sign Out
+            </button>
+          </div>
         </aside>
 
         <main className="w-full min-w-0">
