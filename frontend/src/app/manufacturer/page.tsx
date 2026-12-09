@@ -880,33 +880,17 @@ export default function ManufacturerPortalPage() {
 
           {(activeTab === "payments" || activeTab === "profile") && (
             <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="bg-surface-container-lowest rounded-xl border border-outline-variant p-6 shadow-sm">
-                <h2 className="font-headline text-2xl font-semibold text-primary mb-2">
-                  Bengaluru Print &amp; Bindery Lab
-                </h2>
-                <p className="text-sm text-on-surface-variant leading-relaxed">
-                  Archival pigment printing, raw mulberry silk bookbinding, and
-                  hand-finished Indian walnut frame joinery facility.
-                </p>
-                <dl className="mt-4 flex flex-col gap-2 text-xs">
-                  <div className="flex justify-between py-1.5 border-b border-outline-variant">
-                    <dt className="text-on-surface-variant">Lab Lead</dt>
-                    <dd className="font-semibold text-primary">
-                      Vikramaditya Rao
-                    </dd>
-                  </div>
-                  <div className="flex justify-between py-1.5 border-b border-outline-variant">
-                    <dt className="text-on-surface-variant">Location</dt>
-                    <dd className="font-semibold text-primary">
-                      Peenya Industrial Craft Zone, Bengaluru
-                    </dd>
-                  </div>
-                  <div className="flex justify-between py-1.5">
-                    <dt className="text-on-surface-variant">SLA Compliance</dt>
-                    <dd className="font-semibold text-primary">99.2% On-Time</dd>
-                  </div>
-                </dl>
-              </div>
+              {activeTab === "profile" && (
+                <div className="bg-surface-container-lowest rounded-xl border border-outline-variant p-6 shadow-sm">
+                  <h2 className="font-headline text-2xl font-semibold text-primary mb-2">Manufacturer Profile</h2>
+                  <p className="text-sm leading-relaxed text-on-surface-variant">Official organization and staff details have not been configured yet. Add verified organization information when the Manufacturer profile workflow is finalized.</p>
+                  <dl className="mt-5 flex flex-col gap-3 text-sm">
+                    <div className="flex justify-between gap-4 border-b border-outline-variant pb-2"><dt className="text-on-surface-variant">Organization</dt><dd className="font-semibold text-primary">Not configured</dd></div>
+                    <div className="flex justify-between gap-4 border-b border-outline-variant pb-2"><dt className="text-on-surface-variant">Authorized contact</dt><dd className="font-semibold text-primary">Not configured</dd></div>
+                    <div className="flex justify-between gap-4"><dt className="text-on-surface-variant">Facility location</dt><dd className="font-semibold text-primary">Not configured</dd></div>
+                  </dl>
+                </div>
+              )}
 
               {activeTab === "payments" && (
               <div className="bg-surface-container-lowest rounded-xl border border-outline-variant p-6 shadow-sm">
