@@ -161,75 +161,78 @@ export function Navbar() {
             )}
           </Link>
 
-          {/* My Profile Dropdown */}
-          <div className="relative" ref={profRef}>
-            <button
-              type="button"
-              onClick={() => {
-                setProfOpen((v) => !v);
-                setCatOpen(false);
-              }}
-              aria-expanded={profOpen}
-              className={`inline-flex items-center gap-1 font-label text-sm font-semibold transition-colors px-3 py-1.5 rounded-full cursor-pointer ${
-                isProfile || isSupport
-                  ? "bg-primary text-on-primary"
-                  : "text-on-surface-variant hover:text-primary"
-              }`}
-            >
-              <span>My Profile</span>
-              <ChevronDown
-                className={`w-4 h-4 transition-transform ${
-                  profOpen ? "rotate-180" : ""
+          {/* My Profile Dropdown - visible only to signed-in customers */}
+          {hydrated && isLoggedIn && (
+            {/* My Profile Dropdown */}
+            <div className="relative" ref={profRef}>
+              <button
+                type="button"
+                onClick={() => {
+                  setProfOpen((v) => !v);
+                  setCatOpen(false);
+                }}
+                aria-expanded={profOpen}
+                className={`inline-flex items-center gap-1 font-label text-sm font-semibold transition-colors px-3 py-1.5 rounded-full cursor-pointer ${
+                  isProfile || isSupport
+                    ? "bg-primary text-on-primary"
+                    : "text-on-surface-variant hover:text-primary"
                 }`}
-                aria-hidden="true"
-              />
-            </button>
-            {profOpen && (
-              <div className="absolute right-0 mt-3 w-60 bg-surface-container-lowest rounded-md border-4 border-tertiary border-gold-frame shadow-lg py-2 z-50">
-                <Link
-                  href="/profile?tab=details"
-                  onClick={() => setProfOpen(false)}
-                  className="block px-4 py-2 text-sm text-on-surface hover:bg-primary-container hover:text-primary"
-                >
-                  Personal Details &amp; Addresses
-                </Link>
-                <Link
-                  href="/profile?tab=orders"
-                  onClick={() => setProfOpen(false)}
-                  className="block px-4 py-2 text-sm text-on-surface hover:bg-primary-container hover:text-primary"
-                >
-                  Order History &amp; Tracking
-                </Link>
-                <Link
-                  href="/support#reviews"
-                  onClick={() => setProfOpen(false)}
-                  className="block px-4 py-2 text-sm text-on-surface hover:bg-primary-container hover:text-primary"
-                >
-                  Reviews &amp; Ratings
-                </Link>
-                <Link
-                  href="/support#support"
-                  onClick={() => setProfOpen(false)}
-                  className="block px-4 py-2 text-sm text-on-surface hover:bg-primary-container hover:text-primary"
-                >
-                  Customer Support
-                </Link>
-                {hydrated && isLoggedIn && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setProfOpen(false);
-                      logout();
-                    }}
-                    className="w-full text-left px-4 py-2 text-sm font-semibold text-error hover:bg-error-container/40 flex items-center gap-2 border-t border-outline-variant mt-1 pt-2 cursor-pointer"
+              >
+                <span>My Profile</span>
+                <ChevronDown
+                  className={`w-4 h-4 transition-transform ${
+                    profOpen ? "rotate-180" : ""
+                  }`}
+                  aria-hidden="true"
+                />
+              </button>
+              {profOpen && (
+                <div className="absolute right-0 mt-3 w-60 bg-surface-container-lowest rounded-md border-4 border-tertiary border-gold-frame shadow-lg py-2 z-50">
+                  <Link
+                    href="/profile?tab=details"
+                    onClick={() => setProfOpen(false)}
+                    className="block px-4 py-2 text-sm text-on-surface hover:bg-primary-container hover:text-primary"
                   >
-                    <LogOut className="w-4 h-4" aria-hidden="true" />
-                    <span>Sign Out</span>
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
+                    Personal Details &amp; Addresses
+                  </Link>
+                  <Link
+                    href="/profile?tab=orders"
+                    onClick={() => setProfOpen(false)}
+                    className="block px-4 py-2 text-sm text-on-surface hover:bg-primary-container hover:text-primary"
+                  >
+                    Order History &amp; Tracking
+                  </Link>
+                  <Link
+                    href="/support#reviews"
+                    onClick={() => setProfOpen(false)}
+                    className="block px-4 py-2 text-sm text-on-surface hover:bg-primary-container hover:text-primary"
+                  >
+                    Reviews &amp; Ratings
+                  </Link>
+                  <Link
+                    href="/support#support"
+                    onClick={() => setProfOpen(false)}
+                    className="block px-4 py-2 text-sm text-on-surface hover:bg-primary-container hover:text-primary"
+                  >
+                    Customer Support
+                  </Link>
+                  {hydrated && isLoggedIn && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProfOpen(false);
+                        logout();
+                      }}
+                      className="w-full text-left px-4 py-2 text-sm font-semibold text-error hover:bg-error-container/40 flex items-center gap-2 border-t border-outline-variant mt-1 pt-2 cursor-pointer"
+                    >
+                      <LogOut className="w-4 h-4" aria-hidden="true" />
+                      <span>Sign Out</span>
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
         </nav>
 
         {/* Right Actions: Login/Profile CTA + Mobile Menu Button */}
@@ -395,16 +398,18 @@ export function Navbar() {
               <span>Cart</span>
               {hydrated && <span>({cartCount})</span>}
             </Link>
-            <Link
-              href="/profile"
-              className={`px-3 py-2 rounded-md font-label text-xs font-semibold ${
-                isProfile
-                  ? "bg-primary text-on-primary"
-                  : "text-on-surface hover:bg-primary-container"
-              }`}
-            >
-              My Profile &amp; Tracking
-            </Link>
+            {hydrated && isLoggedIn && (
+              <Link
+                href="/profile"
+                className={`px-3 py-2 rounded-md font-label text-xs font-semibold ${
+                  isProfile
+                    ? "bg-primary text-on-primary"
+                    : "text-on-surface hover:bg-primary-container"
+                }`}
+              >
+                My Profile &amp; Tracking
+              </Link>
+            )}
             <Link
               href="/support"
               className={`px-3 py-2 rounded-md font-label text-xs font-semibold ${
