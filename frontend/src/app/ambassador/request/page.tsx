@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Camera, CheckCircle2, Instagram, Send, ShieldCheck, Users } from "lucide-react";
+import { ArrowLeft, ArrowRight, Camera, CheckCircle2, Send, ShieldCheck, Users } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
 
 const APPLICATIONS_KEY = "mp_ambassador_applications_v1";
@@ -146,7 +146,7 @@ export default function AmbassadorRequestPage() {
                   <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className="w-full rounded-md border border-outline-variant bg-surface px-4 py-3 text-sm text-on-surface placeholder:text-on-surface-variant/70 outline-none focus:border-primary focus:ring-1 focus:ring-primary" />
                 </label>
                 <label className="flex flex-col gap-2">
-                  <span className="font-label text-sm font-semibold text-primary flex items-center gap-2"><Instagram className="w-4 h-4" aria-hidden="true" /> Instagram / Portfolio URL *</span>
+                  <span className="font-label text-sm font-semibold text-primary flex items-center gap-2"><Camera className="w-4 h-4" aria-hidden="true" /> Instagram / Portfolio URL *</span>
                   <input required value={social} onChange={(e) => setSocial(e.target.value)} placeholder="@yourprofile or https://..." className="w-full rounded-md border border-outline-variant bg-surface px-4 py-3 text-sm text-on-surface placeholder:text-on-surface-variant/70 outline-none focus:border-primary focus:ring-1 focus:ring-primary" />
                 </label>
                 <label className="flex flex-col gap-2">
