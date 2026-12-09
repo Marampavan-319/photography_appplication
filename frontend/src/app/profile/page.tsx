@@ -180,12 +180,12 @@ function ProfileInner({ initialTab }: { initialTab: ProfileTab }) {
             Customer Account
           </p>
           <h1 className="font-headline text-3xl md:text-4xl font-semibold text-primary mt-1">
-            Welcome back, {hydrated ? profile.name : "Valued Customer"}
+            {hydrated && isLoggedIn ? `Welcome back, ${profile.name}` : "Welcome, Guest"}
           </h1>
           <p className="text-sm text-on-surface-variant mt-1">
             {hydrated && isLoggedIn
               ? `Signed in as ${profile.email}`
-              : "Demo customer view · Sign in on the Login page to switch accounts."}
+              : "Guest mode · Sign in to access your personal details, saved addresses and order history."}
           </p>
         </div>
 
