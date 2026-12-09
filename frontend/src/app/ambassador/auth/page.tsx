@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, KeyRound, ShieldCheck } from "lucide-react";
-import { AMBASSADOR_ACCOUNTS, AMBASSADOR_SESSION_KEY, authenticateAmbassador, createAmbassadorSession } from "@/lib/ambassador-demo";
+import { AMBASSADOR_ACCOUNTS, AMBASSADOR_SESSION_KEY, authenticateAmbassador, createAmbassadorSession, getAmbassadorAccounts } from "@/lib/ambassador-demo";
 
 export default function AmbassadorAuthPage() {
   const router = useRouter();
+  const [accounts, setAccounts] = useState(AMBASSADOR_ACCOUNTS);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [notice, setNotice] = useState("");
@@ -14,6 +15,10 @@ export default function AmbassadorAuthPage() {
   const [forgotEmail, setForgotEmail] = useState("");
   const [forgotSent, setForgotSent] = useState(false);
   const [forgotError, setForgotError] = useState("");
+
+  useEffect(() => {
+    setAccounts(getAmbassadorAccounts());
+  }, []);
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -138,7 +143,7 @@ export default function AmbassadorAuthPage() {
               <p className="text-xs font-semibold uppercase tracking-wide text-secondary">Frontend demo accounts</p>
               <p className="mt-1 text-xs text-on-surface-variant">Choose an account to fill its sign-in details. Each account opens a separate workspace.</p>
               <div className="mt-3 grid gap-2 sm:grid-cols-3">
-                {AMBASSADOR_ACCOUNTS.map((account) => (
+                {accounts.map((account) => (
                   <button
                     key={account.id}
                     type="button"
