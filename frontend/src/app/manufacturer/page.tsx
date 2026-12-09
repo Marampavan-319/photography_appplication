@@ -37,7 +37,6 @@ import {
   readApprovedAmbassadors,
   rejectAmbassadorApplication,
   setAmbassadorAccountStatus,
-  setManufacturerCustomerStatus,
   type ManufacturerCustomer,
   type ManufacturerOrder,
   type SharedAmbassadorApplication,
