@@ -87,7 +87,7 @@ export function getAmbassadorSession(): AmbassadorSession | null {
 }
 
 export function getAmbassadorWorkspace(ambassadorId: string): AmbassadorWorkspace {
-  const account = AMBASSADOR_ACCOUNTS.find((item) => item.id === ambassadorId);
+  const account = getAmbassadorAccounts().find((item) => item.id === ambassadorId);
   if (!account) throw new Error("Unknown Ambassador account");
 
   const key = `mp_ambassador_workspace_v1:${ambassadorId}`;
