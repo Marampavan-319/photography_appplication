@@ -101,18 +101,16 @@ export default function ManufacturerPortalPage() {
   }, []);
 
   function updateAmbassadorApplication(id: string, status: "Approved" | "Rejected") {
-    setAmbassadorApplications((previous) => {
-      const updated = previous.map((application) =>
-        application.id === id ? { ...application, status } : application
-      );
-      try {
-        window.localStorage.setItem(AMBASSADOR_APPLICATIONS_KEY, JSON.stringify(updated));
-      } catch {
-        setStatusNote("Unable to save the application status in this browser.");
-      }
-      return updated;
-    });
-    setStatusNote(`Ambassador application ${id} marked as ${status.toLowerCase()}.`);
+    const updated = ambassadorApplications.map((application) =>
+      application.id === id ? { ...application, status } : application
+    );
+    setAmbassadorApplications(updated);
+    try {
+      window.localStorage.setItem(AMBASSADOR_APPLICATIONS_KEY, JSON.stringify(updated));
+      setStatusNote(`Ambassador application ${id} marked as ${status.toLowerCase()}.`);
+    } catch {
+      setStatusNote("Unable to save the application status in this browser.");
+    }
   }
 
   function advanceMfgOrder(orderId: string) {
