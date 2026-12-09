@@ -25,96 +25,73 @@ import {
   ArrowLeft,
   PauseCircle,
   PlayCircle,
+  UserCheck,
+  Wallet,
 } from "lucide-react";
 import { CATEGORIES, PRODUCTS, formatINR } from "@/data/catalogue";
+import {
+  advanceManufacturerOrder,
+  approveAmbassadorApplication,
+  listManufacturerCustomers,
+  listManufacturerOrders,
+  readApplications,
+  readApprovedAmbassadors,
+  rejectAmbassadorApplication,
+  setAmbassadorAccountStatus,
+  setManufacturerCustomerStatus,
+  type ManufacturerCustomer,
+  type ManufacturerOrder,
+  type SharedAmbassadorApplication,
+  type ApprovedAmbassador,
+} from "@/lib/portal-data";
 
 type MfgTab =
   | "dashboard"
   | "products"
   | "orders"
+  | "customers"
   | "quality"
   | "payments"
   | "profile"
   | "ambassadors";
 
-type AmbassadorApplication = {
-  id: string;
-  name: string;
-  email: string;
-  phone: string;
-  social: string;
-  about: string;
-  submittedAt: string;
-  status: "Pending" | "Approved" | "Rejected";
-};
-
-const AMBASSADOR_APPLICATIONS_KEY = "mp_ambassador_applications_v1";
 const PAUSED_PRODUCTS_KEY = "mp_paused_products_v1";
-
-const INITIAL_MFG_ORDERS = [
-  {
-    id: "MP-2026-8412",
-    customer: "Ananya Sharma",
-    product: "Royal Ivory Silk Wedding Album",
-    qty: 1,
-    amount: 4899,
-    status: "New Order",
-  },
-  {
-    id: "MP-2026-8410",
-    customer: "Meera Nair",
-    product: "Heritage Brass & Walnut Frame (×2)",
-    qty: 2,
-    amount: 2998,
-    status: "Quality Check",
-  },
-  {
-    id: "MP-2026-8405",
-    customer: "Rohan Deshmukh",
-    product: "Heirloom Linen Layflat Album",
-    qty: 1,
-    amount: 2899,
-    status: "Production",
-  },
-  {
-    id: "MP-2026-8398",
-    customer: "Priya Kulkarni",
-    product: "Archival Cotton Matte Print Set",
-    qty: 2,
-    amount: 1598,
-    status: "Ready Dispatch",
-  },
-];
-
-const MFG_STATUS_FLOW = [
-  "New Order",
-  "Production",
-  "Quality Check",
-  "Ready Dispatch",
-  "Dispatched",
-];
 
 export default function ManufacturerPortalPage() {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<MfgTab>("dashboard");
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [mfgOrders, setMfgOrders] = useState(INITIAL_MFG_ORDERS);
+  const [mfgOrders, setMfgOrders] = useState<ManufacturerOrder[]>([]);
+  const [customers, setCustomers] = useState<ManufacturerCustomer[]>([]);
+  const [approvedAmbassadors, setApprovedAmbassadors] = useState<ApprovedAmbassador[]>([]);
   const [productCategory, setProductCategory] = useState("All");
   const [productQuery, setProductQuery] = useState("");
   const [productSort, setProductSort] = useState("featured");
   const [pausedProductIds, setPausedProductIds] = useState<string[]>([]);
   const [statusNote, setStatusNote] = useState<string | null>(null);
-  const [ambassadorApplications, setAmbassadorApplications] = useState<AmbassadorApplication[]>([]);
+  const [ambassadorApplications, setAmbassadorApplications] = useState<SharedAmbassadorApplication[]>([]);
+
+  function refreshPortalData() {
+    setMfgOrders(listManufacturerOrders());
+    setCustomers(listManufacturerCustomers());
+    setAmbassadorApplications(readApplications());
+    setApprovedAmbassadors(readApprovedAmbassadors());
+    try {
+      const paused = window.localStorage.getItem(PAUSED_PRODUCTS_KEY);
+      setPausedProductIds(paused ? JSON.parse(paused) as string[] : []);
+    } catch {
+      setPausedProductIds([]);
+    }
+  }
 
   useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(AMBASSADOR_APPLICATIONS_KEY);
-      if (saved) setAmbassadorApplications(JSON.parse(saved) as AmbassadorApplication[]);
-      const paused = window.localStorage.getItem(PAUSED_PRODUCTS_KEY);
-      if (paused) setPausedProductIds(JSON.parse(paused) as string[]);
-    } catch {
-      setAmbassadorApplications([]);
-    }
+    refreshPortalData();
+    window.addEventListener("mp-portal-data-updated", refreshPortalData);
+    window.addEventListener("storage", refreshPortalData);
+    return () => {
+      window.removeEventListener("mp-portal-data-updated", refreshPortalData);
+      window.removeEventListener("storage", refreshPortalData);
+    };
   }, []);
 
   function toggleProductPause(productId: string) {
@@ -132,29 +109,47 @@ export default function ManufacturerPortalPage() {
   }
 
   function updateAmbassadorApplication(id: string, status: "Approved" | "Rejected") {
-    const updated = ambassadorApplications.map((application) =>
-      application.id === id ? { ...application, status } : application
-    );
-    setAmbassadorApplications(updated);
-    try {
-      window.localStorage.setItem(AMBASSADOR_APPLICATIONS_KEY, JSON.stringify(updated));
-      setStatusNote(`Ambassador application ${id} marked as ${status.toLowerCase()}.`);
-    } catch {
-      setStatusNote("Unable to save the application status in this browser.");
+    if (status === "Approved") {
+      const result = approveAmbassadorApplication(id);
+      if (!result.application) {
+        setStatusNote("This application is no longer pending.");
+        return;
+      }
+      refreshPortalData();
+      setStatusNote(
+        result.account
+          ? `Approved ${result.account.name}. Ambassador ID: ${result.account.id}; referral code: ${result.account.referralCode}. Temporary password: ${result.account.password}`
+          : "Application approved."
+      );
+      return;
     }
+    rejectAmbassadorApplication(id);
+    refreshPortalData();
+    setStatusNote(`Ambassador application ${id} rejected.`);
   }
 
-  function advanceMfgOrder(orderId: string) {
-    setMfgOrders((prev) =>
-      prev.map((o) => {
-        if (o.id !== orderId) return o;
-        const idx = MFG_STATUS_FLOW.indexOf(o.status);
-        const nextStatus =
-          MFG_STATUS_FLOW[Math.min(MFG_STATUS_FLOW.length - 1, idx + 1)];
-        setStatusNote(`Order #${orderId} updated to ${nextStatus}.`);
-        return { ...o, status: nextStatus };
-      })
-    );
+  function advanceMfgOrder(order: ManufacturerOrder) {
+    const updated = advanceManufacturerOrder(order);
+    if (!updated) {
+      setStatusNote("Unable to update this order. Refresh the page and try again.");
+      return;
+    }
+    refreshPortalData();
+    setStatusNote(`Order #${order.orderNumber} updated to ${updated.status}.`);
+  }
+
+  function toggleCustomerStatus(customer: ManufacturerCustomer) {
+    const next = customer.status === "Active" ? "Inactive" : "Active";
+    setManufacturerCustomerStatus(customer.email, next);
+    refreshPortalData();
+    setStatusNote(`${customer.name}'s account marked ${next.toLowerCase()}.`);
+  }
+
+  function toggleAmbassadorStatus(account: ApprovedAmbassador) {
+    const nextActive = account.active === false;
+    setAmbassadorAccountStatus(account.id, nextActive);
+    refreshPortalData();
+    setStatusNote(`${account.name}'s Ambassador access ${nextActive ? "enabled" : "paused"}.`);
   }
 
   const filteredProducts = useMemo(() => {
@@ -180,6 +175,7 @@ export default function ManufacturerPortalPage() {
     { key: "dashboard", label: "Dashboard", icon: LayoutDashboard },
     { key: "products", label: "Products", icon: Package },
     { key: "orders", label: "Orders & Production", icon: ClipboardList },
+    { key: "customers", label: "Customer Management", icon: Users },
     { key: "quality", label: "Quality & Dispatch", icon: ClipboardCheck },
     { key: "payments", label: "Payments & Alerts", icon: CircleDollarSign },
     { key: "ambassadors", label: "Ambassador Applications", icon: Users },
