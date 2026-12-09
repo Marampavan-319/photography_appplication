@@ -69,7 +69,6 @@ export function Navbar() {
   const isWishlist = pathname.startsWith("/wishlist");
   const isCart =
     pathname.startsWith("/cart") || pathname.startsWith("/checkout");
-  const isProfile = pathname.startsWith("/profile");
   const isSupport = pathname.startsWith("/support");
 
   return (
