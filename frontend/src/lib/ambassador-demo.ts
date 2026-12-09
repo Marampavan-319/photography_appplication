@@ -51,7 +51,7 @@ export const AMBASSADOR_ACCOUNTS: AmbassadorAccount[] = [
 
 export function getAmbassadorAccounts(): AmbassadorAccount[] {
   const approved = typeof window === "undefined" ? [] : readApprovedAmbassadors();
-  return [...AMBASSADOR_ACCOUNTS, ...approved.map(({ id, name, email, password, referralCode }) => ({ id, name, email, password, referralCode }))];
+  return [...AMBASSADOR_ACCOUNTS, ...approved.filter((account) => account.active !== false).map(({ id, name, email, password, referralCode }) => ({ id, name, email, password, referralCode }))];
 }
 
 export function authenticateAmbassador(email: string, password: string): AmbassadorAccount | null {
