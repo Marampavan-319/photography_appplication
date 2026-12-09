@@ -215,10 +215,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const referralFromUrl = new URLSearchParams(window.location.search).get("ref");
       if (referralFromUrl) window.localStorage.setItem("mp_pending_referral_v1", referralFromUrl.trim());
       const savedEmail = readLS<string | null>(STORAGE_KEYS.SESSION, null);
-      const sessionEmail =
+      const storedSessionEmail =
         typeof savedEmail === "string" && savedEmail.includes("@")
           ? savedEmail.trim().toLowerCase()
           : null;
+      const sessionEmail = storedSessionEmail && isManufacturerCustomerActive(storedSessionEmail)
+        ? storedSessionEmail
+        : null;
+      if (storedSessionEmail && !sessionEmail) window.localStorage.removeItem(STORAGE_KEYS.SESSION);
 
       setAccountEmail(sessionEmail);
       setIsLoggedIn(Boolean(sessionEmail));
@@ -313,6 +317,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const loginDemo = useCallback(() => {
     const email = DEMO_CUSTOMER_PROFILE.email.toLowerCase();
+    if (!isManufacturerCustomerActive(email)) {
+      showToast("This customer account is inactive. Please contact support.", "error");
+      return;
+    }
     setAccountEmail(email);
     setIsLoggedIn(true);
     writeLS(STORAGE_KEYS.SESSION, email);
