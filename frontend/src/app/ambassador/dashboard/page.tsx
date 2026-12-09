@@ -14,6 +14,8 @@ import {
   Wallet,
   Link2,
   Copy,
+  Menu,
+  X,
 } from "lucide-react";
 
 type AmbassadorSession = {
@@ -137,20 +139,45 @@ export default function AmbassadorDashboardPage() {
         </div>
       </header>
 
+      <div className="mx-auto max-w-7xl px-4 pt-5 md:px-8 lg:hidden">
+        <button
+          type="button"
+          onClick={() => setMobileNavOpen(true)}
+          aria-expanded={mobileNavOpen}
+          aria-controls="ambassador-main-menu"
+          className="inline-flex items-center gap-2 rounded-xl border border-outline-variant bg-surface-container-lowest px-4 py-3 text-base font-semibold text-primary shadow-sm"
+        >
+          <Menu className="h-5 w-5" aria-hidden="true" />
+          Open Main Menu
+        </button>
+      </div>
+
+      {mobileNavOpen && (
+        <button
+          type="button"
+          aria-label="Close main menu overlay"
+          onClick={() => setMobileNavOpen(false)}
+          className="fixed inset-0 z-40 bg-black/40 lg:hidden"
+        />
+      )}
+
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-4 py-6 md:px-8 lg:grid-cols-[250px_minmax(0,1fr)]">
-        <aside className="h-fit rounded-2xl border border-outline-variant bg-surface-container-lowest p-3 shadow-sm">
-          <div className="px-3 py-3">
+        <aside
+          id="ambassador-main-menu"
+          className={`fixed inset-y-0 left-0 z-50 w-[min(20rem,85vw)] overflow-y-auto rounded-r-2xl border-r border-outline-variant bg-surface-container-lowest p-3 shadow-xl transition-transform duration-300 ease-in-out lg:sticky lg:top-24 lg:z-20 lg:h-[calc(100vh-7rem)] lg:w-auto lg:translate-x-0 lg:rounded-2xl lg:border lg:shadow-sm ${mobileNavOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}
+        >
+          <div className="flex items-center justify-between px-3 py-3">
             <p className="text-base font-semibold uppercase tracking-wider text-on-surface-variant">Main menu</p>
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen(false)}
+              aria-label="Close main menu"
+              className="rounded-lg p-2 text-primary hover:bg-primary-container lg:hidden"
+            >
+              <X className="h-5 w-5" aria-hidden="true" />
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => setMobileNavOpen((open) => !open)}
-            className="mb-2 flex w-full items-center justify-between rounded-lg border border-outline-variant px-3 py-2 text-base font-semibold text-primary lg:hidden"
-          >
-            {activeLabel}
-            <ChevronRight className={`h-4 w-4 transition-transform ${mobileNavOpen ? "rotate-90" : ""}`} />
-          </button>
-          <nav className={`${mobileNavOpen ? "grid" : "hidden"} gap-1 lg:grid`} aria-label="Ambassador menu">
+          <nav className="grid gap-1" aria-label="Ambassador menu">
             {navigation.map((item) => {
               const Icon = item.icon;
               const active = activeSection === item.id;
