@@ -1,4 +1,10 @@
-import { listManufacturerCustomers, listManufacturerOrders, readApprovedAmbassadors } from "@/lib/portal-data";
+import {
+  listManufacturerCustomers,
+  listManufacturerOrders,
+  readApprovedAmbassadors,
+  type ManufacturerCustomer,
+  type ManufacturerOrder,
+} from "@/lib/portal-data";
 
 export type AmbassadorAccount = {
   id: string;
@@ -18,8 +24,8 @@ export type AmbassadorSession = {
 
 export type AmbassadorWorkspace = {
   ambassadorId: string;
-  customers: unknown[];
-  orders: unknown[];
+  customers: ManufacturerCustomer[];
+  orders: ManufacturerOrder[];
   commissions: unknown[];
   notifications: unknown[];
 };
