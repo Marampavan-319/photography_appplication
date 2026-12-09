@@ -348,10 +348,10 @@ export default function ManufacturerPortalPage() {
                       Total Orders
                     </p>
                     <p className="font-headline text-2xl font-semibold text-primary tabular-nums mt-1">
-                      1,284
+                      {mfgOrders.length}
                     </p>
                     <p className="font-label text-xs font-semibold text-secondary mt-1">
-                      +14% this month
+                      Across customer accounts
                     </p>
                   </article>
                   <article className="bg-surface-container-lowest rounded-xl border-2 border-tertiary p-4 shadow-sm">
@@ -359,7 +359,7 @@ export default function ManufacturerPortalPage() {
                       New Orders
                     </p>
                     <p className="font-headline text-2xl font-semibold text-primary tabular-nums mt-1">
-                      18
+                      {mfgOrders.filter((order) => order.stageIndex <= 1).length}
                     </p>
                     <p className="font-label text-xs font-semibold text-primary mt-1">
                       Awaiting acceptance
@@ -370,7 +370,7 @@ export default function ManufacturerPortalPage() {
                       Processing
                     </p>
                     <p className="font-headline text-2xl font-semibold text-primary tabular-nums mt-1">
-                      34
+                      {mfgOrders.filter((order) => order.stageIndex >= 2 && order.stageIndex <= 3).length}
                     </p>
                     <p className="font-label text-xs font-semibold text-on-surface-variant mt-1">
                       In bindery &amp; print
@@ -381,7 +381,7 @@ export default function ManufacturerPortalPage() {
                       Pending QC
                     </p>
                     <p className="font-headline text-2xl font-semibold text-primary tabular-nums mt-1">
-                      11
+                      {mfgOrders.filter((order) => order.stageIndex === 4).length}
                     </p>
                     <p className="font-label text-xs font-semibold text-secondary mt-1">
                       3-point check
@@ -392,7 +392,7 @@ export default function ManufacturerPortalPage() {
                       Ready Dispatch
                     </p>
                     <p className="font-headline text-2xl font-semibold text-primary tabular-nums mt-1">
-                      9
+                      {mfgOrders.filter((order) => order.stageIndex >= 5 && order.stageIndex < 7).length}
                     </p>
                     <p className="font-label text-xs font-semibold text-on-surface-variant mt-1">
                       Packed &amp; sealed
@@ -403,100 +403,27 @@ export default function ManufacturerPortalPage() {
                       Completed
                     </p>
                     <p className="font-headline text-2xl font-semibold text-primary tabular-nums mt-1">
-                      1,212
+                      {mfgOrders.filter((order) => order.stageIndex >= 7).length}
                     </p>
                     <p className="font-label text-xs font-semibold text-primary mt-1">
-                      99.2% on-time
+                      Delivered orders
                     </p>
                   </article>
                 </div>
               </section>
 
-              {/* Monthly Statistics + Production Floor Capacity */}
-              <section className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-                <div className="lg:col-span-7 bg-surface-container-lowest rounded-xl border border-outline-variant p-6 shadow-sm">
-                  <div className="flex items-center justify-between mb-4">
-                    <div>
-                      <h2 className="font-headline text-xl font-semibold text-secondary">
-                        Monthly Order Statistics
-                      </h2>
-                      <p className="text-xs text-on-surface-variant">
-                        Completed vs. in-production studio volume (Jul – Dec
-                        2026)
-                      </p>
-                    </div>
-                    <span className="px-3 py-1 rounded-full bg-primary-container text-primary font-label text-xs font-semibold">
-                      Peak: Dec
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-6 gap-3 items-end h-52 pt-6 pb-2 border-b border-outline-variant">
-                    {[
-                      { m: "Jul", val: 142, h: "55%", cls: "bg-secondary/80" },
-                      { m: "Aug", val: 168, h: "64%", cls: "bg-secondary/85" },
-                      { m: "Sep", val: 195, h: "74%", cls: "bg-secondary" },
-                      { m: "Oct", val: 224, h: "82%", cls: "bg-primary/90" },
-                      { m: "Nov", val: 258, h: "90%", cls: "bg-primary" },
-                      { m: "Dec", val: 297, h: "100%", cls: "bg-tertiary" },
-                    ].map((bar) => (
-                      <div
-                        key={bar.m}
-                        className="flex flex-col items-center gap-2 h-full justify-end"
-                      >
-                        <span className="font-label text-xs font-semibold text-primary tabular-nums">
-                          {bar.val}
-                        </span>
-                        <div
-                          className={`w-full max-w-12 rounded-t-md ${bar.cls}`}
-                          style={{ height: bar.h }}
-                        />
-                        <span className="font-label text-xs text-on-surface-variant">
-                          {bar.m}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="lg:col-span-5 bg-surface-container-lowest rounded-xl border border-outline-variant p-6 shadow-sm flex flex-col justify-between gap-4">
-                  <div>
-                    <h2 className="font-headline text-xl font-semibold text-secondary mb-1">
-                      Production &amp; Status Overview
-                    </h2>
-                    <p className="text-xs text-on-surface-variant mb-4">
-                      Active studio floor capacity by stage
-                    </p>
-                    <div className="flex flex-col gap-3">
-                      {[
-                        { label: "Archival Pigment Printing", pct: 84, bar: "bg-primary" },
-                        { label: "Silk & Linen Album Bindery", pct: 72, bar: "bg-secondary" },
-                        { label: "Walnut Frame Joinery", pct: 65, bar: "bg-primary" },
-                        { label: "Quality Check & Packaging", pct: 91, bar: "bg-tertiary" },
-                      ].map((row) => (
-                        <div key={row.label}>
-                          <div className="flex justify-between font-label text-xs font-semibold mb-1">
-                            <span className="text-primary">{row.label}</span>
-                            <span className="tabular-nums text-secondary">
-                              {row.pct}%
-                            </span>
-                          </div>
-                          <div className="w-full h-2.5 rounded-full bg-primary-container overflow-hidden">
-                            <div
-                              className={`h-full rounded-full ${row.bar}`}
-                              style={{ width: `${row.pct}%` }}
-                            />
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab("orders")}
-                    className="text-center py-2.5 rounded-full bg-primary text-on-primary font-label text-xs font-semibold hover:bg-secondary cursor-pointer"
-                  >
-                    Open Production Floor
-                  </button>
-                </div>
+              <section className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                {[
+                  { label: "Customer Accounts", value: customers.length, detail: "Registered customer profiles" },
+                  { label: "Approved Ambassadors", value: approvedAmbassadors.length, detail: "Eligible Ambassador accounts" },
+                  { label: "Pending Applications", value: ambassadorApplications.filter((item) => item.status === "Pending").length, detail: "Awaiting Manufacturer review" },
+                ].map((metric) => (
+                  <article key={metric.label} className="rounded-xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-secondary">{metric.label}</p>
+                    <p className="mt-2 font-headline text-3xl font-semibold text-primary tabular-nums">{metric.value}</p>
+                    <p className="mt-1 text-xs text-on-surface-variant">{metric.detail}</p>
+                  </article>
+                ))}
               </section>
 
               {/* Recent Studio Orders + Alerts */}
@@ -526,14 +453,14 @@ export default function ManufacturerPortalPage() {
                     </thead>
                     <tbody className="divide-y divide-outline-variant">
                       {mfgOrders.map((ord) => (
-                        <tr key={ord.id}>
+                        <tr key={ord.orderNumber}>
                           <td className="py-3 pr-3 font-mono text-xs text-primary">
-                            {ord.id}
+                            {ord.orderNumber}
                           </td>
-                          <td className="py-3 pr-3">{ord.customer}</td>
-                          <td className="py-3 pr-3">{ord.product}</td>
+                          <td className="py-3 pr-3">{ord.customerName}</td>
+                          <td className="py-3 pr-3">{ord.items.map((item) => item.name).join(", ")}</td>
                           <td className="py-3 pr-3 tabular-nums">
-                            {formatINR(ord.amount)}
+                            {formatINR(ord.total)}
                           </td>
                           <td className="py-3">
                             <span className="px-2.5 py-0.5 rounded-full bg-primary-container text-primary font-label text-xs font-semibold">
@@ -757,29 +684,29 @@ export default function ManufacturerPortalPage() {
               <div className="flex flex-col gap-3">
                 {mfgOrders.map((ord) => (
                   <div
-                    key={ord.id}
+                    key={ord.orderNumber}
                     className="p-4 rounded-xl border border-outline-variant bg-surface flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                   >
                     <div>
                       <span className="font-mono text-xs font-semibold text-primary bg-primary-container px-2.5 py-0.5 rounded-full">
-                        #{ord.id}
+                        #{ord.orderNumber}
                       </span>
                       <h3 className="font-headline text-lg font-semibold text-primary mt-1.5">
-                        {ord.product}
+                        {ord.items.map((item) => item.name).join(", ")}
                       </h3>
                       <p className="text-xs text-on-surface-variant">
-                        Customer: {ord.customer} · Qty: {ord.qty} ·{" "}
-                        {formatINR(ord.amount)}
+                        Customer: {ord.customerName} · {ord.customerEmail} · Qty: {ord.items.reduce((sum, item) => sum + item.qty, 0)} · {formatINR(ord.total)}
                       </p>
+                      {ord.referralCode && <p className="mt-1 text-xs font-semibold text-secondary">Ambassador referral: {ord.referralCode}</p>}
                     </div>
                     <div className="flex items-center gap-3">
                       <span className="px-3 py-1 rounded-full bg-primary text-on-primary font-label text-xs font-semibold">
                         {ord.status}
                       </span>
-                      {ord.status !== "Dispatched" && (
+                      {ord.stageIndex < 7 && (
                         <button
                           type="button"
-                          onClick={() => advanceMfgOrder(ord.id)}
+                          onClick={() => advanceMfgOrder(ord)}
                           className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-gold-shimmer text-on-tertiary font-label text-xs font-semibold hover:opacity-95 cursor-pointer"
                         >
                           <Truck className="w-3.5 h-3.5" aria-hidden="true" />
