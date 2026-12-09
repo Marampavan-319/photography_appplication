@@ -288,33 +288,6 @@ export default function StorefrontHomePage() {
         onCategoryChange={setSelectedCategory}
       />
 
-      {/* Ambassador Application Call to Action */}
-      <section className="bg-surface border-y border-outline-variant py-14">
-        <div className="max-w-7xl mx-auto px-4 md:px-8">
-          <div className="relative overflow-hidden rounded-2xl border-4 border-tertiary border-gold-frame bg-gradient-to-br from-primary via-secondary to-primary px-6 py-10 text-center shadow-lg sm:px-10 md:py-14">
-            <div className="relative z-10 mx-auto max-w-3xl">
-              <span className="inline-flex rounded-full border border-tertiary bg-white/10 px-3 py-1 text-xs font-semibold text-on-primary">
-                Mindful Photography Partner Program
-              </span>
-              <h2 className="mt-4 font-headline text-3xl font-semibold leading-tight text-on-primary md:text-4xl">
-                Share your passion. Become an Ambassador.
-              </h2>
-              <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-on-primary/85 md:text-base">
-                Love photography and meaningful keepsakes? Apply to partner with
-                Mindful Photography and introduce our collections to your community.
-              </p>
-              <Link
-                href="/ambassador/request"
-                className="mt-7 inline-flex items-center gap-2 rounded-full bg-gold-shimmer px-7 py-3.5 font-label text-sm font-semibold text-on-tertiary shadow-md transition-opacity hover:opacity-95"
-              >
-                Apply to Become an Ambassador
-                <ArrowDown className="h-4 w-4 -rotate-90" aria-hidden="true" />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* Customer Testimonials */}
       <section className="bg-primary-container border-y border-outline-variant py-12">
         <div className="max-w-7xl mx-auto px-4 md:px-8">
@@ -367,6 +340,33 @@ export default function StorefrontHomePage() {
           </div>
         </div>
       </section>
+      {/* Ambassador Application Call to Action */}
+      <section className="bg-surface border-y border-outline-variant py-14">
+        <div className="max-w-7xl mx-auto px-4 md:px-8">
+          <div className="relative overflow-hidden rounded-2xl border-4 border-tertiary border-gold-frame bg-gradient-to-br from-primary via-secondary to-primary px-6 py-10 text-center shadow-lg sm:px-10 md:py-14">
+            <div className="relative z-10 mx-auto max-w-3xl">
+              <span className="inline-flex rounded-full border border-tertiary bg-white/10 px-3 py-1 text-xs font-semibold text-on-primary">
+                Mindful Photography Partner Program
+              </span>
+              <h2 className="mt-4 font-headline text-3xl font-semibold leading-tight text-on-primary md:text-4xl">
+                Share your passion. Become an Ambassador.
+              </h2>
+              <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-on-primary/85 md:text-base">
+                Love photography and meaningful keepsakes? Apply to partner with
+                Mindful Photography and introduce our collections to your community.
+              </p>
+              <Link
+                href="/ambassador/request"
+                className="mt-7 inline-flex items-center gap-2 rounded-full bg-gold-shimmer px-7 py-3.5 font-label text-sm font-semibold text-on-tertiary shadow-md transition-opacity hover:opacity-95"
+              >
+                Apply to Become an Ambassador
+                <ArrowDown className="h-4 w-4 -rotate-90" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <PhotoUploadOrderModal
         product={uploadModalProduct}
         onClose={() => setUploadModalProduct(null)}
