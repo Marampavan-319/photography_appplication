@@ -92,10 +92,11 @@ export function getAmbassadorWorkspace(ambassadorId: string): AmbassadorWorkspac
 
   const key = `mp_ambassador_workspace_v1:${ambassadorId}`;
   const raw = window.localStorage.getItem(key);
+  let saved: AmbassadorWorkspace | null = null;
   if (raw) {
     try {
-      const workspace = JSON.parse(raw) as AmbassadorWorkspace;
-      if (workspace.ambassadorId === ambassadorId) return workspace;
+      const parsed = JSON.parse(raw) as AmbassadorWorkspace;
+      if (parsed.ambassadorId === ambassadorId) saved = parsed;
     } catch {
       // Recreate an invalid demo workspace below.
     }
@@ -108,8 +109,8 @@ export function getAmbassadorWorkspace(ambassadorId: string): AmbassadorWorkspac
     ambassadorId,
     customers,
     orders,
-    commissions: [],
-    notifications: [],
+    commissions: saved?.commissions ?? [],
+    notifications: saved?.notifications ?? [],
   };
   window.localStorage.setItem(key, JSON.stringify(workspace));
   return workspace;
