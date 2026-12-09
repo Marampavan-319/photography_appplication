@@ -243,7 +243,6 @@ export default function ManufacturerPortalPage() {
             Open Main Menu
           </button>
         </div>
-      <main className="flex-1">
         {/* Deep Burgundy & Plum Studio Banner with Image 2 (portal_manufacturer.jpg) */}
         <section className="bg-gradient-to-br from-primary via-secondary to-primary text-on-primary border-b-4 border-tertiary border-gold-frame py-10 md:py-12">
           <div className="max-w-7xl mx-auto px-4 md:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
