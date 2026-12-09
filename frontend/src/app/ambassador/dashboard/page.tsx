@@ -160,7 +160,7 @@ export default function AmbassadorDashboardPage() {
         />
       )}
 
-      <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-6 px-4 py-6 md:px-8 lg:ml-[300px] lg:mr-auto lg:max-w-[1100px] lg:grid-cols-1 lg:px-10 xl:px-14">
+      <div className="grid w-full min-w-0 max-w-none grid-cols-1 gap-6 overflow-x-hidden px-4 py-6 md:px-8 lg:ml-[300px] lg:w-[calc(100%-300px)] lg:px-8 xl:px-10 2xl:px-14">
         <aside
           id="ambassador-main-menu"
           className={`fixed inset-y-0 left-0 z-50 w-[min(20rem,85vw)] overflow-y-auto rounded-r-2xl border-r border-outline-variant bg-surface-container-lowest p-3 shadow-xl transition-transform duration-300 ease-in-out lg:fixed lg:top-[76px] lg:bottom-0 lg:left-0 lg:z-40 lg:h-[calc(100vh-76px)] lg:w-[300px] lg:translate-x-0 lg:rounded-none lg:border-y-0 lg:border-l-0 lg:shadow-none ${mobileNavOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}
@@ -198,7 +198,7 @@ export default function AmbassadorDashboardPage() {
           </nav>
         </aside>
 
-        <main className="min-w-0">
+        <main className="w-full min-w-0">
           <div className="mb-6">
             <p className="text-base font-semibold uppercase tracking-wider text-secondary">Ambassador Portal</p>
             <h1 className="mt-1 font-headline text-4xl font-semibold text-primary">{activeLabel}</h1>
@@ -221,7 +221,7 @@ export default function AmbassadorDashboardPage() {
                 </div>
               </section>
 
-              <section className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 sm:gap-4 xl:grid-cols-4" aria-label="Ambassador overview">
+              <section className="grid w-full min-w-0 grid-cols-1 gap-3 min-[480px]:grid-cols-2 sm:gap-4 2xl:grid-cols-4" aria-label="Ambassador overview">
                 {[
                   { label: "Referred Customers", value: "—", note: "No connected records", icon: Users },
                   { label: "Customer Orders", value: "—", note: "No connected records", icon: ClipboardList },
