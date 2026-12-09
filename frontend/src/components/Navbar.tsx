@@ -257,7 +257,7 @@ export function Navbar() {
             </div>
           ) : (
             <Link
-              href="/auth"
+              href="/customer/auth"
               className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 rounded-full bg-primary text-on-primary font-label text-xs sm:text-sm font-semibold hover:bg-secondary transition-colors shadow-sm"
             >
               <User className="w-4 h-4" aria-hidden="true" />
@@ -439,7 +439,7 @@ export function Navbar() {
               Reviews &amp; Support
             </Link>
             <Link
-              href="/auth"
+              href="/customer/auth"
               className="px-3 py-2 rounded-md font-label text-xs font-semibold text-primary hover:bg-primary-container"
             >
               {hydrated && isLoggedIn ? "Account Session" : "Login / Register"}
