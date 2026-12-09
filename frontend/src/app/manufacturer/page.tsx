@@ -23,6 +23,8 @@ import {
   UserRound,
   LogOut,
   ArrowLeft,
+  PauseCircle,
+  PlayCircle,
 } from "lucide-react";
 import { CATEGORIES, PRODUCTS, formatINR } from "@/data/catalogue";
 
@@ -47,6 +49,7 @@ type AmbassadorApplication = {
 };
 
 const AMBASSADOR_APPLICATIONS_KEY = "mp_ambassador_applications_v1";
+const PAUSED_PRODUCTS_KEY = "mp_paused_products_v1";
 
 const INITIAL_MFG_ORDERS = [
   {
@@ -99,6 +102,7 @@ export default function ManufacturerPortalPage() {
   const [productCategory, setProductCategory] = useState("All");
   const [productQuery, setProductQuery] = useState("");
   const [productSort, setProductSort] = useState("featured");
+  const [pausedProductIds, setPausedProductIds] = useState<string[]>([]);
   const [statusNote, setStatusNote] = useState<string | null>(null);
   const [ambassadorApplications, setAmbassadorApplications] = useState<AmbassadorApplication[]>([]);
 
@@ -106,10 +110,26 @@ export default function ManufacturerPortalPage() {
     try {
       const saved = window.localStorage.getItem(AMBASSADOR_APPLICATIONS_KEY);
       if (saved) setAmbassadorApplications(JSON.parse(saved) as AmbassadorApplication[]);
+      const paused = window.localStorage.getItem(PAUSED_PRODUCTS_KEY);
+      if (paused) setPausedProductIds(JSON.parse(paused) as string[]);
     } catch {
       setAmbassadorApplications([]);
     }
   }, []);
+
+  function toggleProductPause(productId: string) {
+    const isPaused = pausedProductIds.includes(productId);
+    const updated = isPaused
+      ? pausedProductIds.filter((id) => id !== productId)
+      : [...pausedProductIds, productId];
+    setPausedProductIds(updated);
+    try {
+      window.localStorage.setItem(PAUSED_PRODUCTS_KEY, JSON.stringify(updated));
+      setStatusNote(`Product ${productId} is now ${isPaused ? "available" : "unavailable"} in the catalogue.`);
+    } catch {
+      setStatusNote("Unable to save this product availability change in this browser.");
+    }
+  }
 
   function updateAmbassadorApplication(id: string, status: "Approved" | "Rejected") {
     const updated = ambassadorApplications.map((application) =>
@@ -662,8 +682,8 @@ export default function ManufacturerPortalPage() {
                           <span className="rounded-full bg-primary-container px-3 py-1 text-xs font-semibold text-primary">
                             {product.category}
                           </span>
-                          <span className="text-xs font-semibold text-on-surface-variant">
-                            {product.availability}
+                          <span className={`rounded-full px-3 py-1 text-xs font-semibold ${pausedProductIds.includes(product.id) ? "bg-error-container text-error" : "bg-surface-container text-on-surface-variant"}`}>
+                            {pausedProductIds.includes(product.id) ? "Unavailable · Paused" : product.availability}
                           </span>
                         </div>
                         <h3 className="mt-3 font-headline text-lg font-semibold text-primary">
@@ -672,13 +692,22 @@ export default function ManufacturerPortalPage() {
                         <p className="mt-2 flex-1 text-sm leading-relaxed text-on-surface-variant">
                           {product.description}
                         </p>
-                        <div className="mt-5 flex items-center justify-between gap-3 border-t border-outline-variant pt-4">
+                        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant pt-4">
                           <span className="font-headline text-xl font-semibold text-primary tabular-nums">
                             {formatINR(product.price)}
                           </span>
-                          <span className="rounded-full border border-outline-variant px-3 py-1.5 text-xs font-semibold text-on-surface-variant">
-                            Catalogue item
-                          </span>
+                          <button
+                            type="button"
+                            onClick={() => toggleProductPause(product.id)}
+                            aria-label={pausedProductIds.includes(product.id) ? `Resume ${product.name}` : `Pause ${product.name}`}
+                            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition-colors ${pausedProductIds.includes(product.id) ? "bg-primary text-on-primary hover:bg-secondary" : "border border-error/40 text-error hover:bg-error-container/40"}`}
+                          >
+                            {pausedProductIds.includes(product.id) ? (
+                              <><PlayCircle className="h-4 w-4" aria-hidden="true" /> Resume Product</>
+                            ) : (
+                              <><PauseCircle className="h-4 w-4" aria-hidden="true" /> Pause Product</>
+                            )}
+                          </button>
                         </div>
                       </div>
                     </article>
