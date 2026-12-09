@@ -118,8 +118,8 @@ export default function AmbassadorDashboardPage() {
 
   return (
     <div className="min-h-screen bg-surface text-on-surface">
-      <header className="sticky top-0 z-30 border-b-4 border-tertiary border-gold-frame bg-surface-container-lowest">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 md:px-8 lg:pl-[280px] lg:pr-10">
+      <header className="sticky top-0 z-30 h-[76px] border-b-4 border-tertiary border-gold-frame bg-surface-container-lowest">
+        <div className="flex h-full w-full items-center justify-between gap-4 px-4 md:px-8 lg:px-8">
           <div>
             <p className="font-headline text-xl font-semibold text-primary">Mindful Photography</p>
             <p className="text-base font-semibold text-secondary">Ambassador Workspace</p>
@@ -163,7 +163,7 @@ export default function AmbassadorDashboardPage() {
       <div className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-6 px-4 py-6 md:px-8 lg:ml-[280px] lg:mr-auto lg:max-w-[1100px] lg:grid-cols-1 lg:px-10 xl:px-14">
         <aside
           id="ambassador-main-menu"
-          className={`fixed inset-y-0 left-0 z-50 w-[min(20rem,85vw)] overflow-y-auto rounded-r-2xl border-r border-outline-variant bg-surface-container-lowest p-3 shadow-xl transition-transform duration-300 ease-in-out lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:h-screen lg:w-[280px] lg:translate-x-0 lg:rounded-none lg:border-y-0 lg:border-l-0 lg:shadow-none ${mobileNavOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}
+          className={`fixed inset-y-0 left-0 z-50 w-[min(20rem,85vw)] overflow-y-auto rounded-r-2xl border-r border-outline-variant bg-surface-container-lowest p-3 shadow-xl transition-transform duration-300 ease-in-out lg:fixed lg:top-[76px] lg:bottom-0 lg:left-0 lg:z-40 lg:h-[calc(100vh-76px)] lg:w-[280px] lg:translate-x-0 lg:rounded-none lg:border-y-0 lg:border-l-0 lg:shadow-none ${mobileNavOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}
         >
           <div className="flex items-center justify-between px-3 py-3">
             <p className="text-base font-semibold uppercase tracking-wider text-on-surface-variant">Main menu</p>
