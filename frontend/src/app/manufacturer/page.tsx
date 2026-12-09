@@ -25,7 +25,6 @@ import {
   ArrowLeft,
   PauseCircle,
   PlayCircle,
-  UserCheck,
   Wallet,
 } from "lucide-react";
 import { CATEGORIES, PRODUCTS, formatINR } from "@/data/catalogue";
@@ -178,7 +177,7 @@ export default function ManufacturerPortalPage() {
     { key: "customers", label: "Customer Management", icon: Users },
     { key: "quality", label: "Quality & Dispatch", icon: ClipboardCheck },
     { key: "payments", label: "Payments & Alerts", icon: CircleDollarSign },
-    { key: "ambassadors", label: "Ambassador Applications", icon: Users },
+    { key: "ambassadors", label: "Ambassador Management", icon: Users },
     { key: "profile", label: "Lab Profile", icon: UserRound },
   ];
 
