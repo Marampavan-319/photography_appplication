@@ -119,12 +119,12 @@ export default function AmbassadorDashboardPage() {
   return (
     <div className="min-h-screen bg-surface text-on-surface">
       <header className="sticky top-0 z-30 h-[76px] border-b-4 border-tertiary border-gold-frame bg-surface-container-lowest">
-        <div className="flex h-full w-full items-center justify-between gap-4 px-4 md:px-8 lg:px-8">
+        <div className="box-border flex h-full w-full min-w-0 items-center justify-between gap-4 pl-4 pr-8 md:pl-8 md:pr-12 lg:pl-8 lg:pr-16">
           <div>
             <p className="font-headline text-xl font-semibold text-primary">Mindful Photography</p>
             <p className="text-base font-semibold text-secondary">Ambassador Workspace</p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-3">
             <span className="hidden text-base text-on-surface-variant sm:inline">{session.name}</span>
             <button
               type="button"
