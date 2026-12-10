@@ -16,7 +16,7 @@ export function Footer() {
 
   return (
     <footer className="bg-primary text-on-primary border-t-4 border-tertiary border-gold-frame py-12 mt-auto">
-      <div className="max-w-7xl mx-auto px-4 md:px-8 grid grid-cols-1 md:grid-cols-4 gap-8">
+      <div className="max-w-7xl mx-auto px-4 md:px-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8">
         <div className="md:col-span-1">
           <p className="font-headline text-2xl font-semibold text-on-primary">
             Mindful Photography
@@ -25,6 +25,22 @@ export function Footer() {
             Heirloom photo frames, archival prints, and hand-bound albums crafted
             in Bengaluru.
           </p>
+        </div>
+
+        <div className="flex flex-col gap-2.5">
+          <p className="font-label text-sm font-semibold text-tertiary">
+            Partner Program
+          </p>
+          <p className="text-xs text-on-primary/80 leading-relaxed">
+            Photographers and storytellers can partner with our Bengaluru studio
+            to share heirloom keepsakes.
+          </p>
+          <Link
+            href="/apply-ambassador"
+            className="inline-flex items-center justify-center self-start px-5 py-2.5 rounded-full bg-gold-shimmer text-on-tertiary font-label text-xs font-semibold hover:opacity-95 transition-opacity shadow-sm"
+          >
+            Apply Ambassador
+          </Link>
         </div>
 
         <div className="flex flex-col gap-2">
@@ -57,6 +73,22 @@ export function Footer() {
           </Link>
         </div>
 
+        <div className="flex flex-col gap-2.5">
+          <p className="font-label text-sm font-semibold text-tertiary">
+            Partner Program
+          </p>
+          <p className="text-xs text-on-primary/80 leading-relaxed">
+            Photographers and storytellers can partner with our Bengaluru studio
+            to share heirloom keepsakes.
+          </p>
+          <Link
+            href="/apply-ambassador"
+            className="inline-flex items-center justify-center self-start px-5 py-2.5 rounded-full bg-gold-shimmer text-on-tertiary font-label text-xs font-semibold hover:opacity-95 transition-opacity shadow-sm"
+          >
+            Apply Ambassador
+          </Link>
+        </div>
+
         <div className="flex flex-col gap-2">
           <p className="font-label text-sm font-semibold text-tertiary mb-1">
             Studio Care
@@ -76,6 +108,22 @@ export function Footer() {
             className="text-sm text-tertiary underline hover:opacity-90"
           >
             Contact Support &amp; FAQ
+          </Link>
+        </div>
+
+        <div className="flex flex-col gap-2.5">
+          <p className="font-label text-sm font-semibold text-tertiary">
+            Partner Program
+          </p>
+          <p className="text-xs text-on-primary/80 leading-relaxed">
+            Photographers and storytellers can partner with our Bengaluru studio
+            to share heirloom keepsakes.
+          </p>
+          <Link
+            href="/apply-ambassador"
+            className="inline-flex items-center justify-center self-start px-5 py-2.5 rounded-full bg-gold-shimmer text-on-tertiary font-label text-xs font-semibold hover:opacity-95 transition-opacity shadow-sm"
+          >
+            Apply Ambassador
           </Link>
         </div>
 

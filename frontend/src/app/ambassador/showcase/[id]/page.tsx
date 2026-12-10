@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, CheckCircle2, Image as ImageIcon } from "lucide-react";
+import { ArrowLeft, CheckCircle2 } from "lucide-react";
 import { getProductById, formatINR } from "@/data/catalogue";
 import { AMBASSADOR_SESSION_KEY, getAmbassadorSession } from "@/lib/ambassador-demo";
 import { isProductPaused, isProductOutOfStock } from "@/lib/portal-data";
@@ -23,24 +23,30 @@ export default function AmbassadorShowcaseProductPage() {
       setPaused(isProductPaused(params.id));
       setOutOfStock(isProductOutOfStock(params.id));
     };
-    refreshAvailability();
-    setAvailabilityReady(true);
+    const timer = window.setTimeout(() => {
+      refreshAvailability();
+      setAvailabilityReady(true);
+    }, 0);
     window.addEventListener("mp-portal-data-updated", refreshAvailability);
     window.addEventListener("storage", refreshAvailability);
     return () => {
+      window.clearTimeout(timer);
       window.removeEventListener("mp-portal-data-updated", refreshAvailability);
       window.removeEventListener("storage", refreshAvailability);
     };
   }, [params.id]);
 
   useEffect(() => {
-    const session = getAmbassadorSession();
-    if (!session) {
-      window.localStorage.removeItem(AMBASSADOR_SESSION_KEY);
-      router.replace("/ambassador/auth");
-      return;
-    }
-    setReady(true);
+    const timer = window.setTimeout(() => {
+      const session = getAmbassadorSession();
+      if (!session) {
+        window.localStorage.removeItem(AMBASSADOR_SESSION_KEY);
+        router.replace("/ambassador/auth");
+        return;
+      }
+      setReady(true);
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [router]);
 
   if (!ready || !availabilityReady) return <main className="min-h-screen grid place-items-center text-on-surface-variant">Opening product details...</main>;

@@ -52,13 +52,68 @@ export interface CartItem {
   uploadedPhoto?: UploadedCustomerPhoto;
 }
 
+export type AccountStatus = "Active" | "Inactive";
+
 export interface CustomerProfile {
   id: string;
   name: string;
   email: string;
   phone: string;
   city: string;
+  avatarUrl?: string;
+  status?: AccountStatus;
+  registeredAt?: string;
   referredBy?: string;
+}
+
+export interface AmbassadorProfile {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  city: string;
+  social: string;
+  bio: string;
+  referralCode: string;
+  tier: string;
+  avatarUrl?: string;
+  status: AccountStatus;
+  registeredAt: string;
+  referredCustomersCount: number;
+  referredOrdersCount: number;
+  totalCommissionEarned: number;
+}
+
+export type ApplicationStatus =
+  | "Not Applied"
+  | "Pending"
+  | "Approved"
+  | "Rejected";
+
+export interface AmbassadorApplication {
+  id: string;
+  customerId: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  avatarUrl?: string;
+  socialLinks: string;
+  reason: string;
+  experience?: string;
+  status: Exclude<ApplicationStatus, "Not Applied">;
+  submittedAt: string;
+  reviewedAt?: string;
+  reviewNotes?: string;
+}
+
+export interface CustomerNotification {
+  id: string;
+  recipientEmail: string;
+  title: string;
+  message: string;
+  type: "approved" | "rejected" | "info";
+  createdAt: string;
+  read: boolean;
 }
 
 export interface SavedAddress {
@@ -97,6 +152,9 @@ export interface OrderItemSummary {
 export interface CustomerOrder {
   id: string;
   orderNumber: string;
+  customerId?: string;
+  customerEmail?: string;
+  customerName?: string;
   date: string;
   status: OrderStage;
   stageIndex: number; // 0 to 7

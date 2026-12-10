@@ -103,16 +103,22 @@ export default function ManufacturerPortalPage() {
 
   useEffect(() => {
     // Restore the last selected Manufacturer section after a browser refresh.
-    const savedTab = window.localStorage.getItem(MANUFACTURER_ACTIVE_TAB_KEY) as MfgTab | null;
-    const validTabs: MfgTab[] = ["dashboard", "products", "orders", "customers", "quality", "payments", "profile", "ambassadors"];
-    if (savedTab === "stock-history") setActiveTab("products");
-    else if (savedTab && validTabs.includes(savedTab)) setActiveTab(savedTab);
-    refreshPortalData();
-    window.addEventListener("mp-portal-data-updated", refreshPortalData);
-    window.addEventListener("storage", refreshPortalData);
+    const onRefresh = () => refreshPortalData();
+    const timer = window.setTimeout(() => {
+      const savedTab = window.localStorage.getItem(MANUFACTURER_ACTIVE_TAB_KEY);
+      const validTabs: MfgTab[] = ["dashboard", "products", "orders", "customers", "quality", "payments", "profile", "ambassadors"];
+      if (savedTab === "stock-history") setActiveTab("products");
+      else if (savedTab && validTabs.includes(savedTab as MfgTab)) {
+        setActiveTab(savedTab as MfgTab);
+      }
+      refreshPortalData();
+    }, 0);
+    window.addEventListener("mp-portal-data-updated", onRefresh);
+    window.addEventListener("storage", onRefresh);
     return () => {
-      window.removeEventListener("mp-portal-data-updated", refreshPortalData);
-      window.removeEventListener("storage", refreshPortalData);
+      window.clearTimeout(timer);
+      window.removeEventListener("mp-portal-data-updated", onRefresh);
+      window.removeEventListener("storage", onRefresh);
     };
   }, []);
 
@@ -878,7 +884,7 @@ export default function ManufacturerPortalPage() {
                 <div className="rounded-2xl border border-dashed border-outline-variant bg-surface-container-lowest px-6 py-14 text-center">
                   <History className="mx-auto h-9 w-9 text-primary" aria-hidden="true" />
                   <h3 className="mt-3 font-headline text-xl font-semibold text-primary">No stock history yet</h3>
-                  <p className="mt-1 text-sm text-on-surface-variant">Stock changes will appear here after you add or reduce a product's quantity.</p>
+                  <p className="mt-1 text-sm text-on-surface-variant">Stock changes will appear here after you add or reduce a product&apos;s quantity.</p>
                   <button
                     type="button"
                     onClick={() => setProductSectionView("catalogue")}
@@ -1146,7 +1152,7 @@ export default function ManufacturerPortalPage() {
                   </div>
                 )}
               </div>
-              <p className="text-xs text-on-surface-variant">Demo limitation: applications are stored in this browser's LocalStorage. They will appear here when both portals are opened in the same browser and origin; they are not yet shared across devices or users.</p>
+              <p className="text-xs text-on-surface-variant">Demo limitation: applications are stored in this browser&apos;s LocalStorage. They will appear here when both portals are opened in the same browser and origin; they are not yet shared across devices or users.</p>
             </section>
           )}
 

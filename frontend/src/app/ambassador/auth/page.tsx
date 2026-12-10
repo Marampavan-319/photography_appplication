@@ -17,7 +17,10 @@ export default function AmbassadorAuthPage() {
   const [forgotError, setForgotError] = useState("");
 
   useEffect(() => {
-    setAccounts(getAmbassadorAccounts());
+    const id = window.setTimeout(() => {
+      setAccounts(getAmbassadorAccounts());
+    }, 0);
+    return () => window.clearTimeout(id);
   }, []);
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {

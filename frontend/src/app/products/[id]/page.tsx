@@ -38,11 +38,14 @@ export default function ProductDetailsPage({
       setAvailableStock(stock);
       setOutOfStock(stock <= 0);
     };
-    refreshAvailability();
-    setAvailabilityReady(true);
+    const timer = window.setTimeout(() => {
+      refreshAvailability();
+      setAvailabilityReady(true);
+    }, 0);
     window.addEventListener("mp-portal-data-updated", refreshAvailability);
     window.addEventListener("storage", refreshAvailability);
     return () => {
+      window.clearTimeout(timer);
       window.removeEventListener("mp-portal-data-updated", refreshAvailability);
       window.removeEventListener("storage", refreshAvailability);
     };

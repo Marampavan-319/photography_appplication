@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { CATEGORIES } from "@/data/catalogue";
 import { useStore } from "@/context/StoreContext";
+import { UserAvatar } from "@/components/UserAvatar";
 
 export function Navbar() {
   const pathname = usePathname();
@@ -171,9 +172,13 @@ export function Navbar() {
                 }}
                 aria-expanded={profOpen}
                 aria-haspopup="true"
-                className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full bg-gold-shimmer text-on-tertiary font-label text-xs sm:text-sm font-semibold hover:opacity-95 transition-opacity shadow-sm cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-full pl-1 pr-3 py-1 bg-surface border border-tertiary/70 text-primary font-label text-xs sm:text-sm font-semibold hover:bg-primary-container transition-colors shadow-sm cursor-pointer"
               >
-                <User className="w-4 h-4" aria-hidden="true" />
+                <UserAvatar
+                  avatarUrl={profile.avatarUrl}
+                  name={profile.name}
+                  size="sm"
+                />
                 <span className="max-w-24 truncate">
                   {profile.name.split(" ")[0]}
                 </span>
@@ -219,6 +224,14 @@ export function Navbar() {
                 >
                   <ShoppingBag className="h-4 w-4 text-gray-500" aria-hidden="true" />
                   <span>Order History &amp; Tracking</span>
+                </Link>
+                <Link
+                  href="/profile?tab=ambassador"
+                  onClick={() => setProfOpen(false)}
+                  className="flex items-center gap-3 px-4 py-2.5 text-sm transition-colors hover:bg-gray-100"
+                >
+                  <User className="h-4 w-4 text-gray-500" aria-hidden="true" />
+                  <span>Apply / Track Ambassador</span>
                 </Link>
                 <Link
                   href="/support#reviews"

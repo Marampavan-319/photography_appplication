@@ -68,16 +68,19 @@ export default function AmbassadorDashboardPage() {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    const parsed = getAmbassadorSession();
-    if (!parsed) {
-      window.localStorage.removeItem(AMBASSADOR_SESSION_KEY);
-      router.replace("/ambassador/auth");
-      return;
-    }
+    const id = window.setTimeout(() => {
+      const parsed = getAmbassadorSession();
+      if (!parsed) {
+        window.localStorage.removeItem(AMBASSADOR_SESSION_KEY);
+        router.replace("/ambassador/auth");
+        return;
+      }
 
-    setSession(parsed);
-    setWorkspace(getAmbassadorWorkspace(parsed.ambassadorId));
-    setReady(true);
+      setSession(parsed);
+      setWorkspace(getAmbassadorWorkspace(parsed.ambassadorId));
+      setReady(true);
+    }, 0);
+    return () => window.clearTimeout(id);
   }, [router]);
 
   useEffect(() => {

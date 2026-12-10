@@ -29,23 +29,27 @@ export default function AmbassadorShowcasePage() {
         setProductStock(readProductStock());
       }
     };
-    refreshPausedProducts();
+    const timer = window.setTimeout(refreshPausedProducts, 0);
     window.addEventListener("mp-portal-data-updated", refreshPausedProducts);
     window.addEventListener("storage", refreshPausedProducts);
     return () => {
+      window.clearTimeout(timer);
       window.removeEventListener("mp-portal-data-updated", refreshPausedProducts);
       window.removeEventListener("storage", refreshPausedProducts);
     };
   }, []);
 
   useEffect(() => {
-    const session = getAmbassadorSession();
-    if (!session) {
-      window.localStorage.removeItem(AMBASSADOR_SESSION_KEY);
-      router.replace("/ambassador/auth");
-      return;
-    }
-    setReady(true);
+    const timer = window.setTimeout(() => {
+      const session = getAmbassadorSession();
+      if (!session) {
+        window.localStorage.removeItem(AMBASSADOR_SESSION_KEY);
+        router.replace("/ambassador/auth");
+        return;
+      }
+      setReady(true);
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [router]);
 
   const products = useMemo(() => {
