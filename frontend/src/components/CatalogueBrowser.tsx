@@ -21,7 +21,7 @@ export function CatalogueBrowser({
   activeCategory,
   onCategoryChange,
   title = "Product Catalogue",
-  subtitle = "Explore all 10 existing studio products by keyword, category, and price.",
+  subtitle = "Explore all products in the current studio catalogue by keyword, category, and price.",
 }: CatalogueBrowserProps) {
   const [internalCat, setInternalCat] = useState(initialCategory);
   const [searchQuery, setSearchQuery] = useState(initialQuery);
