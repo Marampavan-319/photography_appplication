@@ -286,7 +286,7 @@ export default function StorefrontHomePage() {
               </div>
               <div className="px-6 pb-6 flex items-center justify-between gap-3">
                 <span className="font-title text-xl font-semibold text-primary tabular-nums">
-                  {formatINR(product.price)}
+                  {product.priceOnRequest ? "Price on Request" : formatINR(product.price)}
                 </span>
                 <div className="flex items-center gap-2">
                   <button
