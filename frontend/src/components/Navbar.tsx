@@ -311,7 +311,7 @@ export function Navbar() {
                 placeholder="Search albums, frames, cotton prints..."
                 className="w-full min-w-0 rounded-full border border-outline-variant bg-surface-container-lowest px-4 sm:px-5 py-2.5 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
               />
-              {searchOpen && searchText.trim() && (
+              {searchText.trim() && (
                 <div className="absolute left-0 right-0 top-full mt-2 overflow-hidden rounded-2xl border border-outline-variant bg-white text-gray-800 shadow-[0_16px_40px_rgba(0,0,0,0.16)] z-50">
                   {searchResults.length > 0 ? (
                     <>
