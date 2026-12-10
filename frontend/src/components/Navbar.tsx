@@ -70,15 +70,15 @@ export function Navbar() {
   const isSupport = pathname.startsWith("/support");
 
   return (
-    <header className="sticky top-0 z-40 bg-surface-container-lowest border-b-4 border-tertiary border-gold-frame">
+    <header className="sticky top-0 z-40 w-full min-w-0 bg-surface-container-lowest border-b-4 border-tertiary border-gold-frame">
       {/* Row 1: Top Navigation Bar (Logo | Home | Products | Wishlist | Cart | My Profile | Login) */}
-      <div className="max-w-7xl mx-auto px-4 md:px-8 py-3.5 flex items-center justify-between gap-4">
+      <div className="w-full max-w-7xl mx-auto px-3 sm:px-4 md:px-8 py-3 sm:py-3.5 flex items-center justify-between gap-2 sm:gap-4 min-w-0">
         {/* Logo */}
-        <Link href="/" className="flex items-center gap-2.5 shrink-0">
-          <span className="w-9 h-9 rounded-md bg-gradient-to-br from-primary to-secondary text-on-primary inline-flex items-center justify-center shadow-sm">
+        <Link href="/" className="flex items-center gap-2 sm:gap-2.5 min-w-0 shrink">
+          <span className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-md bg-gradient-to-br from-primary to-secondary text-on-primary inline-flex items-center justify-center shadow-sm">
             <Camera className="w-5 h-5" aria-hidden="true" />
           </span>
-          <span className="font-headline text-lg sm:text-xl font-semibold text-primary tracking-tight">
+          <span className="font-headline text-[15px] min-[390px]:text-base sm:text-xl font-semibold text-primary tracking-tight leading-tight whitespace-nowrap">
             Mindful Photography
           </span>
         </Link>
@@ -161,7 +161,7 @@ export function Navbar() {
         </nav>
 
         {/* Right Actions: Login/Profile CTA + Mobile Menu Button */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {hydrated && isLoggedIn ? (
             <div className="relative" ref={profRef}>
               <button
@@ -172,14 +172,14 @@ export function Navbar() {
                 }}
                 aria-expanded={profOpen}
                 aria-haspopup="true"
-                className="inline-flex items-center gap-2 rounded-full pl-1 pr-3 py-1 bg-surface border border-tertiary/70 text-primary font-label text-xs sm:text-sm font-semibold hover:bg-primary-container transition-colors shadow-sm cursor-pointer"
+                className="inline-flex items-center gap-1 sm:gap-2 rounded-full pl-1 pr-2 sm:pr-3 py-1 bg-surface border border-tertiary/70 text-primary font-label text-xs sm:text-sm font-semibold hover:bg-primary-container transition-colors shadow-sm cursor-pointer max-w-[132px] sm:max-w-none"
               >
                 <UserAvatar
                   avatarUrl={profile.avatarUrl}
                   name={profile.name}
                   size="sm"
                 />
-                <span className="max-w-24 truncate">
+                <span className="max-w-14 sm:max-w-24 truncate">
                   {profile.name.split(" ")[0]}
                 </span>
                 <ChevronDown
@@ -280,7 +280,7 @@ export function Navbar() {
             onClick={() => setMobileOpen((v) => !v)}
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
-            className="lg:hidden w-10 h-10 rounded-md border border-tertiary text-primary inline-flex items-center justify-center hover:bg-primary-container cursor-pointer"
+            className="lg:hidden w-10 h-10 shrink-0 rounded-md border border-tertiary text-primary inline-flex items-center justify-center hover:bg-primary-container cursor-pointer"
           >
             {mobileOpen ? (
               <X className="w-5 h-5" aria-hidden="true" />
@@ -292,11 +292,11 @@ export function Navbar() {
       </div>
 
       {/* Row 2: Persistent Second-Row Search Bar + Categories Dropdown Immediately to the Right of Search Button */}
-      <div className="border-t border-outline-variant bg-surface px-4 md:px-8 py-2.5">
-        <div className="max-w-4xl mx-auto flex items-center gap-2 sm:gap-3">
+      <div className="w-full min-w-0 border-t border-outline-variant bg-surface px-3 sm:px-4 md:px-8 py-2.5">
+        <div className="w-full max-w-4xl mx-auto flex items-center gap-1.5 sm:gap-3 min-w-0">
           <form
             onSubmit={handleSearchSubmit}
-            className="flex-1 flex items-center gap-2 min-w-0"
+            className="flex-1 flex items-center gap-1.5 sm:gap-2 min-w-0"
           >
             <div className="relative flex-1 min-w-0">
               <Search
@@ -309,14 +309,14 @@ export function Navbar() {
                 value={searchText}
                 onChange={(e) => setSearchText(e.target.value)}
                 placeholder="Albums, frames, cotton prints, calendars..."
-                className="w-full rounded-full border border-outline-variant bg-surface-container-lowest pl-10 pr-4 py-2 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                className="w-full min-w-0 rounded-full border border-outline-variant bg-surface-container-lowest pl-9 sm:pl-10 pr-2 sm:pr-4 py-2.5 text-[13px] sm:text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
               />
             </div>
             <button
               type="submit"
               aria-label="Search"
               title="Search"
-              className="w-10 h-10 rounded-full bg-primary text-on-primary inline-flex items-center justify-center hover:bg-secondary transition-colors cursor-pointer shrink-0 shadow-sm"
+              className="w-10 h-10 shrink-0 rounded-full bg-primary text-on-primary inline-flex items-center justify-center hover:bg-secondary transition-colors cursor-pointer shadow-sm"
             >
               <Search className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -331,7 +331,7 @@ export function Navbar() {
                 setProfOpen(false);
               }}
               aria-expanded={catOpen}
-              className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full border border-tertiary bg-surface-container-lowest font-label text-xs sm:text-sm font-semibold text-primary hover:bg-primary-container transition-colors cursor-pointer shadow-sm"
+              className="inline-flex shrink-0 items-center gap-1 px-2.5 sm:px-4 py-2.5 rounded-full border border-tertiary bg-surface-container-lowest font-label text-[11px] sm:text-sm font-semibold text-primary hover:bg-primary-container transition-colors cursor-pointer shadow-sm"
             >
               <span>Categories</span>
               <ChevronDown
