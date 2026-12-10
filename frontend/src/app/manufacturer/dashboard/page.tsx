@@ -598,6 +598,23 @@ export default function ManufacturerPortalPage() {
                   </label>
                 </div>
 
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-4">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-on-surface-variant">Products tracked</p>
+                    <p className="mt-1 font-headline text-2xl font-semibold text-primary tabular-nums">{PRODUCTS.length}</p>
+                  </div>
+                  <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-4">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-on-surface-variant">Total units available</p>
+                    <p className="mt-1 font-headline text-2xl font-semibold text-primary tabular-nums">{Object.values(productStock).reduce((sum, quantity) => sum + quantity, 0)}</p>
+                  </div>
+                  <div className="rounded-xl border border-outline-variant bg-surface-container-lowest p-4">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-on-surface-variant">Low / out of stock</p>
+                    <p className="mt-1 font-headline text-2xl font-semibold text-primary tabular-nums">{PRODUCTS.filter((item) => (productStock[item.id] ?? 0) <= 5).length}</p>
+                    <p className="text-xs text-on-surface-variant">5 units or fewer</p>
+                  </div>
+                </div>
+
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-sm text-on-surface-variant" aria-live="polite">
                     {filteredProducts.length} {filteredProducts.length === 1 ? "product" : "products"} found
@@ -645,6 +662,45 @@ export default function ManufacturerPortalPage() {
                         <p className="mt-2 flex-1 text-sm leading-relaxed text-on-surface-variant">
                           {product.description}
                         </p>
+
+                        <div className="mt-4 rounded-xl border border-outline-variant bg-surface p-4">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="inline-flex items-center gap-2 text-sm font-semibold text-primary"><Boxes className="h-4 w-4" aria-hidden="true" /> Available stock</span>
+                            <span className={`rounded-full px-3 py-1 text-xs font-semibold ${(productStock[product.id] ?? 0) === 0 ? "bg-error-container text-error" : (productStock[product.id] ?? 0) <= 5 ? "bg-tertiary-container text-on-tertiary-container" : "bg-primary-container text-primary"}`}>
+                              {(productStock[product.id] ?? 0) === 0 ? "Out of stock" : (productStock[product.id] ?? 0) <= 5 ? "Low stock" : "In stock"}
+                            </span>
+                          </div>
+                          <p className="mt-2 font-headline text-3xl font-semibold text-primary tabular-nums">{productStock[product.id] ?? 0} <span className="text-sm font-normal text-on-surface-variant">units</span></p>
+                          <label className="mt-3 block text-xs font-semibold text-on-surface-variant">Quantity to adjust</label>
+                          <input
+                            type="number"
+                            min="1"
+                            step="1"
+                            inputMode="numeric"
+                            value={stockAdjustments[product.id] ?? ""}
+                            onChange={(event) => setStockAdjustments((current) => ({ ...current, [product.id]: event.target.value }))}
+                            placeholder="Enter quantity"
+                            aria-label={`Quantity to adjust for ${product.name}`}
+                            className="mt-1 w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2 text-sm text-on-surface outline-none focus:border-primary"
+                          />
+                          <label className="mt-3 block text-xs font-semibold text-on-surface-variant">Reason (optional)</label>
+                          <input
+                            type="text"
+                            value={stockReasons[product.id] ?? ""}
+                            onChange={(event) => setStockReasons((current) => ({ ...current, [product.id]: event.target.value }))}
+                            placeholder="e.g. New delivery received"
+                            aria-label={`Reason for stock adjustment for ${product.name}`}
+                            className="mt-1 w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2 text-sm text-on-surface outline-none focus:border-primary"
+                          />
+                          <div className="mt-3 grid grid-cols-2 gap-2">
+                            <button type="button" onClick={() => updateProductStock(product.id, "add")} className="inline-flex items-center justify-center gap-1.5 rounded-full bg-primary px-3 py-2.5 text-xs font-semibold text-on-primary hover:bg-secondary">
+                              <Plus className="h-4 w-4" aria-hidden="true" /> Add stock
+                            </button>
+                            <button type="button" onClick={() => updateProductStock(product.id, "reduce")} disabled={(productStock[product.id] ?? 0) === 0} className="inline-flex items-center justify-center gap-1.5 rounded-full border border-error/40 px-3 py-2.5 text-xs font-semibold text-error hover:bg-error-container/40 disabled:cursor-not-allowed disabled:opacity-40">
+                              <Minus className="h-4 w-4" aria-hidden="true" /> Reduce
+                            </button>
+                          </div>
+                        </div>
                         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant pt-4">
                           <span className="font-headline text-xl font-semibold text-primary tabular-nums">
                             {formatINR(product.price)}
@@ -687,6 +743,34 @@ export default function ManufacturerPortalPage() {
                   </button>
                 </div>
               )}
+
+              <section className="rounded-2xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
+                <div className="flex items-center gap-2">
+                  <History className="h-5 w-5 text-primary" aria-hidden="true" />
+                  <h3 className="font-headline text-xl font-semibold text-primary">Recent stock activity</h3>
+                </div>
+                {stockMovements.length === 0 ? (
+                  <p className="mt-3 text-sm text-on-surface-variant">No stock changes recorded yet. Add or reduce stock to create the first activity entry.</p>
+                ) : (
+                  <div className="mt-4 divide-y divide-outline-variant">
+                    {stockMovements.slice(0, 8).map((movement) => {
+                      const item = PRODUCTS.find((product) => product.id === movement.productId);
+                      return (
+                        <div key={movement.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                          <div className="min-w-0">
+                            <p className="text-sm font-semibold text-primary">{item?.name || movement.productId}</p>
+                            <p className="text-xs text-on-surface-variant">{movement.reason} · {new Date(movement.createdAt).toLocaleString()}</p>
+                          </div>
+                          <div className="text-right">
+                            <p className={`text-sm font-semibold tabular-nums ${movement.change > 0 ? "text-primary" : "text-error"}`}>{movement.change > 0 ? "+" : ""}{movement.change} units</p>
+                            <p className="text-xs text-on-surface-variant">{movement.previousQuantity} → {movement.newQuantity} available</p>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
             </section>
           )}
 
