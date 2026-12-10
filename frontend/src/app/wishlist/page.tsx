@@ -85,7 +85,7 @@ export default function WishlistPage() {
                     {product.description}
                   </p>
                   <p className="font-title text-lg font-semibold text-primary tabular-nums mt-3">
-                    {formatINR(product.price)}
+                    {product.priceOnRequest ? "Price on Request" : formatINR(product.price)}
                   </p>
                 </div>
               </div>
