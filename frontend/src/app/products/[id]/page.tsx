@@ -123,6 +123,10 @@ function ProductDetailsInner({ product, availableStock }: { product: Product; av
     .slice(0, 3);
 
   function handleAddToCart() {
+    if (product.priceOnRequest) {
+      setPhotoError("This item requires a quotation and cannot be added to the cart yet.");
+      return;
+    }
     if (qty > availableStock) {
       setPhotoError(`Only ${availableStock} unit(s) are currently available.`);
       return;
@@ -221,7 +225,7 @@ function ProductDetailsInner({ product, availableStock }: { product: Product; av
 
           <div className="flex items-center justify-between">
             <p className="font-headline text-3xl font-semibold text-primary tabular-nums">
-              {formatINR(product.price)}
+              {product.priceOnRequest ? "Price on Request" : formatINR(product.price)}
             </p>
             <a
               href="#product-reviews"
@@ -333,6 +337,7 @@ function ProductDetailsInner({ product, availableStock }: { product: Product; av
             <button
               type="button"
               onClick={handleAddToCart}
+                disabled={product.priceOnRequest}
               className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-6 rounded-full bg-gold-shimmer text-on-tertiary font-label text-sm font-semibold shadow-sm hover:opacity-95 transition-opacity cursor-pointer"
             >
               {addedJustNow ? (
