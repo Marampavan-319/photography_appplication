@@ -104,7 +104,7 @@ export default function AmbassadorShowcaseProductPage() {
               <span className="text-sm font-semibold text-on-surface-variant">{product.availability}</span>
             </div>
             <h1 className="mt-4 font-headline text-3xl font-semibold leading-tight text-primary sm:text-4xl">{product.name}</h1>
-            <p className="mt-4 font-headline text-3xl font-semibold text-primary">{formatINR(product.price)}</p>
+            <p className="mt-4 font-headline text-3xl font-semibold text-primary">{product.priceOnRequest ? "Price on Request" : formatINR(product.price)}</p>
             <p className="mt-4 text-base leading-relaxed text-on-surface-variant">{product.description}</p>
 
             <div className="mt-6 space-y-4 border-t border-outline-variant pt-5">
