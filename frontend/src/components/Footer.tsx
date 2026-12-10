@@ -73,21 +73,7 @@ export function Footer() {
           </Link>
         </div>
 
-        <div className="flex flex-col gap-2.5">
-          <p className="font-label text-sm font-semibold text-tertiary">
-            Partner Program
-          </p>
-          <p className="text-xs text-on-primary/80 leading-relaxed">
-            Photographers and storytellers can partner with our Bengaluru studio
-            to share heirloom keepsakes.
-          </p>
-          <Link
-            href="/apply-ambassador"
-            className="inline-flex items-center justify-center self-start px-5 py-2.5 rounded-full bg-gold-shimmer text-on-tertiary font-label text-xs font-semibold hover:opacity-95 transition-opacity shadow-sm"
-          >
-            Apply Ambassador
-          </Link>
-        </div>
+
 
         <div className="flex flex-col gap-2">
           <p className="font-label text-sm font-semibold text-tertiary mb-1">
@@ -111,21 +97,7 @@ export function Footer() {
           </Link>
         </div>
 
-        <div className="flex flex-col gap-2.5">
-          <p className="font-label text-sm font-semibold text-tertiary">
-            Partner Program
-          </p>
-          <p className="text-xs text-on-primary/80 leading-relaxed">
-            Photographers and storytellers can partner with our Bengaluru studio
-            to share heirloom keepsakes.
-          </p>
-          <Link
-            href="/apply-ambassador"
-            className="inline-flex items-center justify-center self-start px-5 py-2.5 rounded-full bg-gold-shimmer text-on-tertiary font-label text-xs font-semibold hover:opacity-95 transition-opacity shadow-sm"
-          >
-            Apply Ambassador
-          </Link>
-        </div>
+
 
         <div className="flex flex-col gap-2">
           <p className="font-label text-sm font-semibold text-tertiary mb-1">
