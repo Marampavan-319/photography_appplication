@@ -226,3 +226,109 @@ export function isProductPaused(productId: string): boolean {
   if (typeof window === "undefined") return false;
   return parseArray<string>(window.localStorage.getItem(PAUSED_PRODUCTS_KEY)).includes(productId);
 }
+
+
+// Demo inventory is initialized once per browser. Replace browser storage with a
+// shared inventory service when the application moves to a central backend.
+export const PRODUCT_STOCK_KEY = "mp_product_stock_v1";
+export const STOCK_MOVEMENTS_KEY = "mp_stock_movements_v1";
+
+export type ProductStock = Record<string, number>;
+
+export type StockMovement = {
+  id: string;
+  productId: string;
+  change: number;
+  previousQuantity: number;
+  newQuantity: number;
+  reason: string;
+  createdAt: string;
+};
+
+const DEMO_PRODUCT_STOCK: ProductStock = {
+  "mp-wa-01": 14,
+  "mp-pf-01": 32,
+  "mp-pp-01": 60,
+  "mp-pa-01": 24,
+  "mp-pc-01": 18,
+  "mp-pf-02": 12,
+  "mp-wa-02": 8,
+  "mp-pa-02": 20,
+  "mp-pp-02": 40,
+  "mp-pc-02": 15,
+};
+
+export function readProductStock(): ProductStock {
+  if (typeof window === "undefined") return { ...DEMO_PRODUCT_STOCK };
+
+  const stored = window.localStorage.getItem(PRODUCT_STOCK_KEY);
+  if (!stored) {
+    window.localStorage.setItem(PRODUCT_STOCK_KEY, JSON.stringify(DEMO_PRODUCT_STOCK));
+    return { ...DEMO_PRODUCT_STOCK };
+  }
+
+  try {
+    const parsed = JSON.parse(stored) as Record<string, unknown>;
+    const stock: ProductStock = { ...DEMO_PRODUCT_STOCK };
+    Object.entries(parsed).forEach(([productId, quantity]) => {
+      if (Number.isInteger(quantity) && Number(quantity) >= 0) {
+        stock[productId] = Number(quantity);
+      }
+    });
+    return stock;
+  } catch {
+    window.localStorage.setItem(PRODUCT_STOCK_KEY, JSON.stringify(DEMO_PRODUCT_STOCK));
+    return { ...DEMO_PRODUCT_STOCK };
+  }
+}
+
+export function listStockMovements(): StockMovement[] {
+  if (typeof window === "undefined") return [];
+  return parseArray<StockMovement>(
+    window.localStorage.getItem(STOCK_MOVEMENTS_KEY)
+  );
+}
+
+export function adjustProductStock(
+  productId: string,
+  change: number,
+  reason = "Manual stock adjustment"
+): { ok: true; stock: ProductStock; movement: StockMovement } | { ok: false; error: string } {
+  if (typeof window === "undefined") {
+    return { ok: false, error: "Inventory is not available in this environment." };
+  }
+  if (!Number.isInteger(change) || change === 0) {
+    return { ok: false, error: "Enter a whole number greater than zero." };
+  }
+
+  const stock = readProductStock();
+  const previousQuantity = stock[productId] ?? 0;
+  const newQuantity = previousQuantity + change;
+  if (newQuantity < 0) {
+    return { ok: false, error: "Stock cannot be reduced below zero." };
+  }
+
+  const movement: StockMovement = {
+    id: `stock-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    productId,
+    change,
+    previousQuantity,
+    newQuantity,
+    reason: reason.trim() || "Manual stock adjustment",
+    createdAt: new Date().toISOString(),
+  };
+
+  stock[productId] = newQuantity;
+  const movements = listStockMovements();
+  window.localStorage.setItem(PRODUCT_STOCK_KEY, JSON.stringify(stock));
+  window.localStorage.setItem(
+    STOCK_MOVEMENTS_KEY,
+    JSON.stringify([movement, ...movements].slice(0, 100))
+  );
+  window.dispatchEvent(new Event("mp-portal-data-updated"));
+  return { ok: true, stock, movement };
+}
+
+export function isProductOutOfStock(productId: string): boolean {
+  return readProductStock()[productId] <= 0;
+}
