@@ -575,6 +575,7 @@ export default function ManufacturerPortalPage() {
               </div>
 
               {productSectionView === "catalogue" ? (
+                <>
               <div className="flex flex-col gap-4">
                 <div className="flex flex-wrap gap-2">
                   <button
@@ -832,6 +833,7 @@ export default function ManufacturerPortalPage() {
               )}
 
               </div>
+                </>
               ) : (
 
             <div className="flex flex-col gap-5">
