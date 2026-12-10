@@ -138,7 +138,7 @@ export default function ManufacturerPortalPage() {
           <div className="lg:col-span-5 lg:justify-self-end">
             <div className="w-full max-w-md overflow-hidden rounded-t-full rounded-b-2xl border-4 border-tertiary border-gold-frame bg-primary p-2 shadow-xl">
               <img
-                src="/images/portal_manufacturer.jpg"
+                src="/images/portal_ambassador.jpg"
                 alt="Mindful Photography manufacturer operations"
                 className="h-80 w-full rounded-t-full rounded-b-xl object-cover"
               />
