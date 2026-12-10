@@ -17,7 +17,7 @@ import { useStore } from "@/context/StoreContext";
 import { ProductCard } from "@/components/ProductCard";
 import { CustomerPhotoUpload } from "@/components/CustomerPhotoUpload";
 import type { Product, UploadedCustomerPhoto } from "@/types/store";
-import { isProductPaused, isProductOutOfStock } from "@/lib/portal-data";
+import { isProductPaused, isProductOutOfStock, readProductStock } from "@/lib/portal-data";
 
 export default function ProductDetailsPage({
   params,
@@ -28,12 +28,15 @@ export default function ProductDetailsPage({
   const product = getProductById(id);
   const [paused, setPaused] = useState(false);
   const [outOfStock, setOutOfStock] = useState(false);
+  const [availableStock, setAvailableStock] = useState(0);
   const [availabilityReady, setAvailabilityReady] = useState(false);
 
   useEffect(() => {
     const refreshAvailability = () => {
       setPaused(isProductPaused(id));
-      setOutOfStock(isProductOutOfStock(id));
+      const stock = readProductStock()[id] ?? 0;
+      setAvailableStock(stock);
+      setOutOfStock(stock <= 0);
     };
     refreshAvailability();
     setAvailabilityReady(true);
@@ -78,10 +81,10 @@ export default function ProductDetailsPage({
     );
   }
 
-  return <ProductDetailsInner key={product.id} product={product} />;
+  return <ProductDetailsInner key={product.id} product={product} availableStock={availableStock} />;
 }
 
-function ProductDetailsInner({ product }: { product: Product }) {
+function ProductDetailsInner({ product, availableStock }: { product: Product; availableStock: number }) {
   const { addToCart, toggleWishlist, isWishlisted, reviews, hydrated } =
     useStore();
 
@@ -120,6 +123,10 @@ function ProductDetailsInner({ product }: { product: Product }) {
     .slice(0, 3);
 
   function handleAddToCart() {
+    if (qty > availableStock) {
+      setPhotoError(`Only ${availableStock} unit(s) are currently available.`);
+      return;
+    }
     if (!uploadedPhoto) {
       setPhotoError(
         "Please upload your photo before adding this product to cart."
@@ -305,20 +312,23 @@ function ProductDetailsInner({ product }: { product: Product }) {
               <input
                 type="number"
                 min={1}
+                max={availableStock}
                 value={qty}
-                onChange={(e) => setQty(Math.max(1, Number(e.target.value) || 1))}
+                onChange={(e) => setQty(Math.min(availableStock, Math.max(1, Number(e.target.value) || 1)))}
                 aria-label="Quantity"
                 className="w-12 text-center border-0 bg-transparent font-label text-sm font-semibold tabular-nums focus:outline-none"
               />
               <button
                 type="button"
                 aria-label="Increase quantity"
-                onClick={() => setQty((q) => q + 1)}
+                onClick={() => setQty((q) => Math.min(availableStock, q + 1))}
+                disabled={qty >= availableStock}
                 className="w-8 h-8 rounded-full text-primary hover:bg-primary-container inline-flex items-center justify-center cursor-pointer"
               >
                 <Plus className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
+            <p className="text-xs text-on-surface-variant">{availableStock} unit(s) currently available</p>
 
             <button
               type="button"
