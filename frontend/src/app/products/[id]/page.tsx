@@ -17,7 +17,7 @@ import { useStore } from "@/context/StoreContext";
 import { ProductCard } from "@/components/ProductCard";
 import { CustomerPhotoUpload } from "@/components/CustomerPhotoUpload";
 import type { Product, UploadedCustomerPhoto } from "@/types/store";
-import { isProductPaused } from "@/lib/portal-data";
+import { isProductPaused, isProductOutOfStock, readProductStock } from "@/lib/portal-data";
 
 export default function ProductDetailsPage({
   params,
@@ -27,10 +27,17 @@ export default function ProductDetailsPage({
   const { id } = use(params);
   const product = getProductById(id);
   const [paused, setPaused] = useState(false);
+  const [outOfStock, setOutOfStock] = useState(false);
+  const [availableStock, setAvailableStock] = useState(0);
   const [availabilityReady, setAvailabilityReady] = useState(false);
 
   useEffect(() => {
-    const refreshAvailability = () => setPaused(isProductPaused(id));
+    const refreshAvailability = () => {
+      setPaused(isProductPaused(id));
+      const stock = readProductStock()[id] ?? 0;
+      setAvailableStock(stock);
+      setOutOfStock(stock <= 0);
+    };
     refreshAvailability();
     setAvailabilityReady(true);
     window.addEventListener("mp-portal-data-updated", refreshAvailability);
@@ -64,20 +71,20 @@ export default function ProductDetailsPage({
 
   if (!availabilityReady) return <main className="flex-1 grid place-items-center py-16 text-sm text-on-surface-variant">Checking product availability...</main>;
 
-  if (paused) {
+  if (paused || outOfStock) {
     return (
       <main className="flex-1 max-w-4xl mx-auto px-4 py-16 text-center">
-        <h1 className="font-headline text-3xl font-semibold text-primary">Currently Unavailable</h1>
-        <p className="mt-3 text-sm text-on-surface-variant">This product is temporarily unavailable and cannot be ordered right now.</p>
+        <h1 className="font-headline text-3xl font-semibold text-primary">{outOfStock ? "Out of Stock" : "Currently Unavailable"}</h1>
+        <p className="mt-3 text-sm text-on-surface-variant">{outOfStock ? "This product is currently out of stock. Please check back after the Manufacturer updates inventory." : "This product is temporarily unavailable and cannot be ordered right now."}</p>
         <Link href="/products" className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-on-primary">Return to Catalogue</Link>
       </main>
     );
   }
 
-  return <ProductDetailsInner key={product.id} product={product} />;
+  return <ProductDetailsInner key={product.id} product={product} availableStock={availableStock} />;
 }
 
-function ProductDetailsInner({ product }: { product: Product }) {
+function ProductDetailsInner({ product, availableStock }: { product: Product; availableStock: number }) {
   const { addToCart, toggleWishlist, isWishlisted, reviews, hydrated } =
     useStore();
 
@@ -116,6 +123,10 @@ function ProductDetailsInner({ product }: { product: Product }) {
     .slice(0, 3);
 
   function handleAddToCart() {
+    if (qty > availableStock) {
+      setPhotoError(`Only ${availableStock} unit(s) are currently available.`);
+      return;
+    }
     if (!uploadedPhoto) {
       setPhotoError(
         "Please upload your photo before adding this product to cart."
@@ -301,20 +312,23 @@ function ProductDetailsInner({ product }: { product: Product }) {
               <input
                 type="number"
                 min={1}
+                max={availableStock}
                 value={qty}
-                onChange={(e) => setQty(Math.max(1, Number(e.target.value) || 1))}
+                onChange={(e) => setQty(Math.min(availableStock, Math.max(1, Number(e.target.value) || 1)))}
                 aria-label="Quantity"
                 className="w-12 text-center border-0 bg-transparent font-label text-sm font-semibold tabular-nums focus:outline-none"
               />
               <button
                 type="button"
                 aria-label="Increase quantity"
-                onClick={() => setQty((q) => q + 1)}
+                onClick={() => setQty((q) => Math.min(availableStock, q + 1))}
+                disabled={qty >= availableStock}
                 className="w-8 h-8 rounded-full text-primary hover:bg-primary-container inline-flex items-center justify-center cursor-pointer"
               >
                 <Plus className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
+            <p className="text-xs text-on-surface-variant">{availableStock} unit(s) currently available</p>
 
             <button
               type="button"

@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Heart, Star, ShoppingBag } from "lucide-react";
 import type { Product } from "@/types/store";
 import { formatINR } from "@/data/catalogue";
 import { useStore } from "@/context/StoreContext";
 import { PhotoUploadOrderModal } from "@/components/PhotoUploadOrderModal";
+import { isProductOutOfStock } from "@/lib/portal-data";
 
 interface ProductCardProps {
   product: Product;
@@ -15,6 +16,18 @@ interface ProductCardProps {
 export function ProductCard({ product }: ProductCardProps) {
   const { isWishlisted, toggleWishlist, hydrated } = useStore();
   const [uploadModalOpen, setUploadModalOpen] = useState(false);
+  const [outOfStock, setOutOfStock] = useState(false);
+
+  useEffect(() => {
+    const refreshStock = () => setOutOfStock(isProductOutOfStock(product.id));
+    refreshStock();
+    window.addEventListener("mp-portal-data-updated", refreshStock);
+    window.addEventListener("storage", refreshStock);
+    return () => {
+      window.removeEventListener("mp-portal-data-updated", refreshStock);
+      window.removeEventListener("storage", refreshStock);
+    };
+  }, [product.id]);
   const saved = hydrated ? isWishlisted(product.id) : false;
 
   return (
@@ -38,14 +51,16 @@ export function ProductCard({ product }: ProductCardProps) {
               </span>
               <span
                 className={`px-2.5 py-0.5 rounded-full font-label text-xs font-semibold ${
-                  product.availability === "In Stock"
+                  outOfStock
+                    ? "bg-error-container text-error"
+                    : product.availability === "In Stock"
                     ? "bg-primary/10 text-primary"
                     : product.availability === "Limited Stock"
                     ? "bg-tertiary-container text-on-tertiary-container"
                     : "bg-primary-container text-secondary"
                 }`}
               >
-                {product.availability}
+                {outOfStock ? "Out of Stock" : product.availability}
               </span>
             </div>
 
@@ -79,10 +94,11 @@ export function ProductCard({ product }: ProductCardProps) {
           <button
             type="button"
             onClick={() => setUploadModalOpen(true)}
-            className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full bg-primary text-on-primary font-label text-xs font-semibold hover:bg-secondary transition-colors cursor-pointer"
+            disabled={outOfStock}
+            className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full bg-primary text-on-primary font-label text-xs font-semibold hover:bg-secondary transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
           >
             <ShoppingBag className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Add to Cart</span>
+            <span>{outOfStock ? "Out of Stock" : "Add to Cart"}</span>
           </button>
 
           <button
@@ -116,7 +132,7 @@ export function ProductCard({ product }: ProductCardProps) {
       </article>
 
       <PhotoUploadOrderModal
-        product={uploadModalOpen ? product : null}
+        product={uploadModalOpen && !outOfStock ? product : null}
         onClose={() => setUploadModalOpen(false)}
       />
     </>

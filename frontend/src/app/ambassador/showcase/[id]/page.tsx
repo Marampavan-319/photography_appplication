@@ -6,7 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, CheckCircle2, Image as ImageIcon } from "lucide-react";
 import { getProductById, formatINR } from "@/data/catalogue";
 import { AMBASSADOR_SESSION_KEY, getAmbassadorSession } from "@/lib/ambassador-demo";
-import { isProductPaused } from "@/lib/portal-data";
+import { isProductPaused, isProductOutOfStock } from "@/lib/portal-data";
 
 export default function AmbassadorShowcaseProductPage() {
   const router = useRouter();
@@ -14,11 +14,15 @@ export default function AmbassadorShowcaseProductPage() {
   const [ready, setReady] = useState(false);
   const [selectedImage, setSelectedImage] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [outOfStock, setOutOfStock] = useState(false);
   const [availabilityReady, setAvailabilityReady] = useState(false);
   const product = getProductById(params.id);
 
   useEffect(() => {
-    const refreshAvailability = () => setPaused(isProductPaused(params.id));
+    const refreshAvailability = () => {
+      setPaused(isProductPaused(params.id));
+      setOutOfStock(isProductOutOfStock(params.id));
+    };
     refreshAvailability();
     setAvailabilityReady(true);
     window.addEventListener("mp-portal-data-updated", refreshAvailability);
@@ -50,11 +54,11 @@ export default function AmbassadorShowcaseProductPage() {
     );
   }
 
-  if (paused) {
+  if (paused || outOfStock) {
     return (
       <main className="min-h-screen bg-surface px-4 py-16 text-center">
-        <h1 className="font-headline text-3xl font-semibold text-primary">Product Temporarily Unavailable</h1>
-        <p className="mt-3 text-sm text-on-surface-variant">This product has been paused by the Manufacturer and is not available for promotion.</p>
+        <h1 className="font-headline text-3xl font-semibold text-primary">{outOfStock ? "Product Out of Stock" : "Product Temporarily Unavailable"}</h1>
+        <p className="mt-3 text-sm text-on-surface-variant">{outOfStock ? "This product is currently out of stock and is hidden from the showcase until stock is replenished." : "This product has been paused by the Manufacturer and is not available for promotion."}</p>
         <Link href="/ambassador/showcase" className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-on-primary"><ArrowLeft className="h-4 w-4" /> Return to Showcase</Link>
       </main>
     );

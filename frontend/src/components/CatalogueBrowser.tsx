@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { ArrowUpDown, Search, SlidersHorizontal, X } from "lucide-react";
 import { CATEGORIES, PRODUCTS } from "@/data/catalogue";
 import { ProductCard } from "@/components/ProductCard";
-import { PAUSED_PRODUCTS_KEY } from "@/lib/portal-data";
+import { PAUSED_PRODUCTS_KEY, readProductStock } from "@/lib/portal-data";
 
 interface CatalogueBrowserProps {
   initialCategory?: string;
@@ -29,6 +29,7 @@ export function CatalogueBrowser({
     "featured" | "price-asc" | "price-desc"
   >("featured");
   const [pausedProductIds, setPausedProductIds] = useState<string[]>([]);
+  const [productStock, setProductStock] = useState<Record<string, number>>({});
 
   // Keep the customer catalogue synchronized with Manufacturer availability changes.
   useEffect(() => {
@@ -37,8 +38,10 @@ export function CatalogueBrowser({
         const stored = window.localStorage.getItem(PAUSED_PRODUCTS_KEY);
         const parsed: unknown = stored ? JSON.parse(stored) : [];
         setPausedProductIds(Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === "string") : []);
+        setProductStock(readProductStock());
       } catch {
         setPausedProductIds([]);
+        setProductStock(readProductStock());
       }
     };
     refreshPausedProducts();
@@ -64,7 +67,7 @@ export function CatalogueBrowser({
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const list = PRODUCTS.filter((p) => {
-      if (pausedProductIds.includes(p.id)) return false;
+      if (pausedProductIds.includes(p.id) || (productStock[p.id] ?? 0) <= 0) return false;
       const matchCat =
         selectedCategory === "All" || p.category === selectedCategory;
       const matchSearch =
@@ -82,7 +85,7 @@ export function CatalogueBrowser({
       return [...list].sort((a, b) => b.price - a.price);
     }
     return list;
-  }, [selectedCategory, searchQuery, sortBy, pausedProductIds]);
+  }, [selectedCategory, searchQuery, sortBy, pausedProductIds, productStock]);
 
   return (
     <section

@@ -7,7 +7,7 @@ import { CATEGORIES, PRODUCTS, formatINR } from "@/data/catalogue";
 import { CatalogueBrowser } from "@/components/CatalogueBrowser";
 import { PhotoUploadOrderModal } from "@/components/PhotoUploadOrderModal";
 import type { Product } from "@/types/store";
-import { PAUSED_PRODUCTS_KEY } from "@/lib/portal-data";
+import { PAUSED_PRODUCTS_KEY, readProductStock } from "@/lib/portal-data";
 
 export default function StorefrontHomePage() {
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
@@ -15,6 +15,7 @@ export default function StorefrontHomePage() {
     null
   );
   const [pausedProductIds, setPausedProductIds] = useState<string[]>([]);
+  const [productStock, setProductStock] = useState<Record<string, number>>({});
 
   // Featured products must obey the same availability state as the full catalogue.
   useEffect(() => {
@@ -23,8 +24,10 @@ export default function StorefrontHomePage() {
         const stored = window.localStorage.getItem(PAUSED_PRODUCTS_KEY);
         const parsed: unknown = stored ? JSON.parse(stored) : [];
         setPausedProductIds(Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === "string") : []);
+        setProductStock(readProductStock());
       } catch {
         setPausedProductIds([]);
+        setProductStock(readProductStock());
       }
     };
     refreshPausedProducts();
@@ -36,7 +39,7 @@ export default function StorefrontHomePage() {
     };
   }, []);
 
-  const featuredProducts = PRODUCTS.filter((p) => p.featured && !pausedProductIds.includes(p.id));
+  const featuredProducts = PRODUCTS.filter((p) => p.featured && !pausedProductIds.includes(p.id) && (productStock[p.id] ?? 0) > 0);
 
   function handleSelectCategory(cat: string) {
     setSelectedCategory(cat);
@@ -97,7 +100,7 @@ export default function StorefrontHomePage() {
                 <span>Explore Products</span>
                 <ArrowDown className="w-4 h-4" aria-hidden="true" />
               </a>
-              {!pausedProductIds.includes("mp-wa-01") && (
+              {!pausedProductIds.includes("mp-wa-01") && (productStock["mp-wa-01"] ?? 0) > 0 && (
                 <Link
                   href="/products/mp-wa-01"
                   className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-secondary text-on-secondary border border-tertiary font-label text-sm font-semibold hover:opacity-95 transition-opacity"

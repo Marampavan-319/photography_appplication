@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, Search, Package, ArrowUpDown } from "lucide-react";
 import { CATEGORIES, PRODUCTS, formatINR } from "@/data/catalogue";
 import { AMBASSADOR_SESSION_KEY, getAmbassadorSession } from "@/lib/ambassador-demo";
-import { PAUSED_PRODUCTS_KEY } from "@/lib/portal-data";
+import { PAUSED_PRODUCTS_KEY, readProductStock } from "@/lib/portal-data";
 
 export default function AmbassadorShowcasePage() {
   const router = useRouter();
@@ -15,6 +15,7 @@ export default function AmbassadorShowcasePage() {
   const [query, setQuery] = useState("");
   const [sortBy, setSortBy] = useState("featured");
   const [pausedProductIds, setPausedProductIds] = useState<string[]>([]);
+  const [productStock, setProductStock] = useState<Record<string, number>>({});
 
   useEffect(() => {
     const refreshPausedProducts = () => {
@@ -22,8 +23,10 @@ export default function AmbassadorShowcasePage() {
         const stored = window.localStorage.getItem(PAUSED_PRODUCTS_KEY);
         const parsed: unknown = stored ? JSON.parse(stored) : [];
         setPausedProductIds(Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === "string") : []);
+        setProductStock(readProductStock());
       } catch {
         setPausedProductIds([]);
+        setProductStock(readProductStock());
       }
     };
     refreshPausedProducts();
@@ -48,7 +51,7 @@ export default function AmbassadorShowcasePage() {
   const products = useMemo(() => {
     const term = query.trim().toLowerCase();
     const filtered = PRODUCTS.filter((product) =>
-      !pausedProductIds.includes(product.id) &&
+      !pausedProductIds.includes(product.id) && (productStock[product.id] ?? 0) > 0 &&
       (category === "All" || product.category === category) &&
       (!term || product.name.toLowerCase().includes(term) ||
         product.description.toLowerCase().includes(term) ||
@@ -57,7 +60,7 @@ export default function AmbassadorShowcasePage() {
     if (sortBy === "price-low") return [...filtered].sort((a, b) => a.price - b.price);
     if (sortBy === "price-high") return [...filtered].sort((a, b) => b.price - a.price);
     return filtered;
-  }, [category, query, sortBy, pausedProductIds]);
+  }, [category, query, sortBy, pausedProductIds, productStock]);
 
   if (!ready) return <main className="min-h-screen grid place-items-center text-on-surface-variant">Opening product showcase...</main>;
 
