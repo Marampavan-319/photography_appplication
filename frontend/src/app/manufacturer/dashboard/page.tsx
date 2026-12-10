@@ -369,6 +369,96 @@ export default function ManufacturerPortalPage() {
         </section>
 
         <div className="max-w-7xl mx-auto px-4 md:px-8 py-10 flex flex-col gap-10">
+          {stockEditorProductId && (() => {
+            const editingProduct = PRODUCTS.find((item) => item.id === stockEditorProductId);
+            if (!editingProduct) return null;
+            return (
+              <div
+                className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4"
+                role="presentation"
+                onMouseDown={(event) => {
+                  if (event.target === event.currentTarget) setStockEditorProductId(null);
+                }}
+              >
+                <section
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="stock-editor-title"
+                  className="w-full max-w-md rounded-2xl border border-outline-variant bg-surface-container-lowest p-5 shadow-2xl"
+                >
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-wide text-secondary">Inventory adjustment</p>
+                      <h2 id="stock-editor-title" className="mt-1 font-headline text-xl font-semibold text-primary">Edit available stock</h2>
+                      <p className="mt-1 text-sm text-on-surface-variant">{editingProduct.name}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setStockEditorProductId(null);
+                        setStockAdjustments((current) => ({ ...current, [editingProduct.id]: "" }));
+                        setStockReasons((current) => ({ ...current, [editingProduct.id]: "" }));
+                      }}
+                      aria-label="Close stock editor"
+                      className="rounded-full p-2 text-on-surface-variant hover:bg-surface-container-high hover:text-primary"
+                    >
+                      <X className="h-5 w-5" aria-hidden="true" />
+                    </button>
+                  </div>
+                  <div className="mt-4 rounded-xl bg-surface p-3">
+                    <p className="text-xs font-semibold text-on-surface-variant">Current available stock</p>
+                    <p className="mt-1 font-headline text-3xl font-semibold text-primary tabular-nums">
+                      {productStock[editingProduct.id] ?? 0} <span className="text-sm font-normal text-on-surface-variant">units</span>
+                    </p>
+                  </div>
+                  <label className="mt-4 block text-xs font-semibold text-on-surface-variant">Quantity to adjust</label>
+                  <input
+                    type="number"
+                    min="1"
+                    step="1"
+                    inputMode="numeric"
+                    value={stockAdjustments[editingProduct.id] ?? ""}
+                    onChange={(event) => setStockAdjustments((current) => ({ ...current, [editingProduct.id]: event.target.value }))}
+                    placeholder="Enter quantity"
+                    aria-label={`Quantity to adjust for ${editingProduct.name}`}
+                    autoFocus
+                    className="mt-1 w-full rounded-lg border border-outline-variant bg-surface px-3 py-2.5 text-sm text-on-surface outline-none focus:border-primary"
+                  />
+                  <label className="mt-3 block text-xs font-semibold text-on-surface-variant">Reason (optional)</label>
+                  <input
+                    type="text"
+                    value={stockReasons[editingProduct.id] ?? ""}
+                    onChange={(event) => setStockReasons((current) => ({ ...current, [editingProduct.id]: event.target.value }))}
+                    placeholder="e.g. New delivery received"
+                    aria-label={`Reason for stock adjustment for ${editingProduct.name}`}
+                    className="mt-1 w-full rounded-lg border border-outline-variant bg-surface px-3 py-2.5 text-sm text-on-surface outline-none focus:border-primary"
+                  />
+                  <div className="mt-5 grid grid-cols-2 gap-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (updateProductStock(editingProduct.id, "add")) setStockEditorProductId(null);
+                      }}
+                      className="rounded-full bg-primary px-4 py-3 text-sm font-semibold text-on-primary hover:bg-secondary"
+                    >
+                      Add stock
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (updateProductStock(editingProduct.id, "reduce")) setStockEditorProductId(null);
+                      }}
+                      disabled={(productStock[editingProduct.id] ?? 0) === 0}
+                      className="rounded-full border border-error/40 px-4 py-3 text-sm font-semibold text-error hover:bg-error-container/40 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      Reduce stock
+                    </button>
+                  </div>
+                </section>
+              </div>
+            );
+          })()}
+
           {statusNote && (
             <div className="p-3.5 rounded-xl bg-primary-container border border-tertiary text-xs font-semibold text-primary flex items-center justify-between">
               <span className="inline-flex items-center gap-2">
@@ -724,70 +814,6 @@ export default function ManufacturerPortalPage() {
                             </div>
                           )}
                           <p className="mt-2 font-headline text-3xl font-semibold text-primary tabular-nums">{productStock[product.id] ?? 0} <span className="text-sm font-normal text-on-surface-variant">units</span></p>
-                          {stockEditorProductId === product.id && (
-                            <div className="mt-4 border-t border-outline-variant pt-4">
-                              <div className="mb-3 flex items-center justify-between gap-3">
-                                <div>
-                                  <p className="text-sm font-semibold text-primary">Edit available stock</p>
-                                  <p className="mt-0.5 text-xs text-on-surface-variant">Enter the quantity to add or reduce.</p>
-                                </div>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setStockEditorProductId(null);
-                                    setStockAdjustments((current) => ({ ...current, [product.id]: "" }));
-                                    setStockReasons((current) => ({ ...current, [product.id]: "" }));
-                                  }}
-                                  aria-label="Close stock editor"
-                                  className="rounded-full p-1.5 text-on-surface-variant hover:bg-surface-container-high hover:text-primary"
-                                >
-                                  <X className="h-4 w-4" aria-hidden="true" />
-                                </button>
-                              </div>
-                              <label className="block text-xs font-semibold text-on-surface-variant">Quantity to adjust</label>
-                              <input
-                                type="number"
-                                min="1"
-                                step="1"
-                                inputMode="numeric"
-                                value={stockAdjustments[product.id] ?? ""}
-                                onChange={(event) => setStockAdjustments((current) => ({ ...current, [product.id]: event.target.value }))}
-                                placeholder="Enter quantity"
-                                aria-label={`Quantity to adjust for ${product.name}`}
-                                className="mt-1 w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2.5 text-sm text-on-surface outline-none focus:border-primary"
-                              />
-                              <label className="mt-3 block text-xs font-semibold text-on-surface-variant">Reason (optional)</label>
-                              <input
-                                type="text"
-                                value={stockReasons[product.id] ?? ""}
-                                onChange={(event) => setStockReasons((current) => ({ ...current, [product.id]: event.target.value }))}
-                                placeholder="e.g. New delivery received"
-                                aria-label={`Reason for stock adjustment for ${product.name}`}
-                                className="mt-1 w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2.5 text-sm text-on-surface outline-none focus:border-primary"
-                              />
-                              <div className="mt-3 grid grid-cols-2 gap-2">
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    if (updateProductStock(product.id, "add")) setStockEditorProductId(null);
-                                  }}
-                                  className="inline-flex items-center justify-center gap-1.5 rounded-full bg-primary px-3 py-2.5 text-xs font-semibold text-on-primary hover:bg-secondary"
-                                >
-                                  Add stock
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    if (updateProductStock(product.id, "reduce")) setStockEditorProductId(null);
-                                  }}
-                                  disabled={(productStock[product.id] ?? 0) === 0}
-                                  className="inline-flex items-center justify-center gap-1.5 rounded-full border border-error/40 px-3 py-2.5 text-xs font-semibold text-error hover:bg-error-container/40 disabled:cursor-not-allowed disabled:opacity-40"
-                                >
-                                  Reduce stock
-                                </button>
-                              </div>
-                            </div>
-                          )}
                         </div>
                         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant pt-4">
                           <span className="font-headline text-xl font-semibold text-primary tabular-nums">
