@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -15,13 +15,30 @@ import {
 } from "lucide-react";
 import { formatINR } from "@/data/catalogue";
 import { useStore } from "@/context/StoreContext";
+import { useRouter } from "next/navigation";
 import type { CustomerOrder } from "@/types/store";
 
 type StepNum = 1 | 2 | 3 | 4 | 5;
 
 export default function CheckoutPage() {
-  const { hydrated } = useStore();
-  return <CheckoutInner key={hydrated ? "hydrated" : "ssr"} />;
+  const { hydrated, isLoggedIn } = useStore();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (hydrated && !isLoggedIn) {
+      router.replace("/customer/auth?next=/checkout");
+    }
+  }, [hydrated, isLoggedIn, router]);
+
+  if (!hydrated || !isLoggedIn) {
+    return (
+      <main className="flex-1 grid place-items-center px-4 py-16 text-center">
+        <p className="text-sm text-on-surface-variant">Checking customer access...</p>
+      </main>
+    );
+  }
+
+  return <CheckoutInner key="customer-checkout" />;
 }
 
 function CheckoutInner() {
