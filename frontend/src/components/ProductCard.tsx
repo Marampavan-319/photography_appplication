@@ -51,7 +51,9 @@ export function ProductCard({ product }: ProductCardProps) {
               </span>
               <span
                 className={`px-2.5 py-0.5 rounded-full font-label text-xs font-semibold ${
-                  product.availability === "In Stock"
+                  outOfStock
+                    ? "bg-error-container text-error"
+                    : product.availability === "In Stock"
                     ? "bg-primary/10 text-primary"
                     : product.availability === "Limited Stock"
                     ? "bg-tertiary-container text-on-tertiary-container"
