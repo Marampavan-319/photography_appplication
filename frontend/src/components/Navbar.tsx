@@ -14,7 +14,7 @@ import {
   User,
   X,
 } from "lucide-react";
-import { CATEGORIES } from "@/data/catalogue";
+import { CATEGORIES, PRODUCTS } from "@/data/catalogue";
 import { useStore } from "@/context/StoreContext";
 import { UserAvatar } from "@/components/UserAvatar";
 
@@ -33,6 +33,7 @@ export function Navbar() {
   const [catOpen, setCatOpen] = useState(false);
   const [profOpen, setProfOpen] = useState(false);
   const [searchText, setSearchText] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const catRef = useRef<HTMLDivElement>(null);
@@ -59,8 +60,17 @@ export function Navbar() {
   function handleSearchSubmit(e: React.FormEvent) {
     e.preventDefault();
     const q = searchText.trim();
+    setSearchOpen(false);
     router.push(q ? `/products?q=${encodeURIComponent(q)}` : "/products");
   }
+
+  const searchResults = searchText.trim()
+    ? PRODUCTS.filter((product) =>
+        `${product.name} ${product.category} ${product.description}`
+          .toLowerCase()
+          .includes(searchText.trim().toLowerCase())
+      ).slice(0, 5)
+    : [];
 
   const isHome = pathname === "/";
   const isProducts = pathname.startsWith("/products");
@@ -71,8 +81,11 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 w-full min-w-0 bg-surface-container-lowest border-b-4 border-tertiary border-gold-frame">
-      {/* Row 1: Top Navigation Bar (Logo | Home | Products | Wishlist | Cart | My Profile | Login) */}
+      {/* Row 1: Mobile menu at left, logo, and compact account avatar */}
       <div className="w-full max-w-7xl mx-auto px-3 sm:px-4 md:px-8 py-3 sm:py-3.5 flex items-center justify-between gap-2 sm:gap-4 min-w-0">
+        <button type="button" onClick={() => setMobileOpen((v) => !v)} aria-label={mobileOpen ? "Close menu" : "Open menu"} aria-expanded={mobileOpen} className="lg:hidden w-10 h-10 shrink-0 rounded-md border border-tertiary text-primary inline-flex items-center justify-center hover:bg-primary-container cursor-pointer">
+          {mobileOpen ? <X className="w-5 h-5" aria-hidden="true" /> : <Menu className="w-5 h-5" aria-hidden="true" />}
+        </button>
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2 sm:gap-2.5 min-w-0 shrink">
           <span className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-md bg-gradient-to-br from-primary to-secondary text-on-primary inline-flex items-center justify-center shadow-sm">
@@ -172,7 +185,7 @@ export function Navbar() {
                 }}
                 aria-expanded={profOpen}
                 aria-haspopup="true"
-                className="inline-flex items-center gap-1 sm:gap-2 rounded-full pl-1 pr-2 sm:pr-3 py-1 bg-surface border border-tertiary/70 text-primary font-label text-xs sm:text-sm font-semibold hover:bg-primary-container transition-colors shadow-sm cursor-pointer max-w-[132px] sm:max-w-none"
+                className="inline-flex items-center justify-center rounded-full p-1 bg-surface border border-tertiary/70 text-primary hover:bg-primary-container transition-colors shadow-sm cursor-pointer"
               >
                 <UserAvatar
                   avatarUrl={profile.avatarUrl}
@@ -275,51 +288,61 @@ export function Navbar() {
             </Link>
           )}
 
-          <button
-            type="button"
-            onClick={() => setMobileOpen((v) => !v)}
-            aria-label={mobileOpen ? "Close menu" : "Open menu"}
-            aria-expanded={mobileOpen}
-            className="lg:hidden w-10 h-10 shrink-0 rounded-md border border-tertiary text-primary inline-flex items-center justify-center hover:bg-primary-container cursor-pointer"
-          >
-            {mobileOpen ? (
-              <X className="w-5 h-5" aria-hidden="true" />
-            ) : (
-              <Menu className="w-5 h-5" aria-hidden="true" />
-            )}
-          </button>
         </div>
       </div>
 
       {/* Row 2: Persistent Second-Row Search Bar + Categories Dropdown Immediately to the Right of Search Button */}
       <div className="w-full min-w-0 border-t border-outline-variant bg-surface px-3 sm:px-4 md:px-8 py-2.5">
         <div className="w-full max-w-4xl mx-auto flex items-center gap-1.5 sm:gap-3 min-w-0">
-          <form
-            onSubmit={handleSearchSubmit}
-            className="flex-1 flex items-center gap-1.5 sm:gap-2 min-w-0"
-          >
-            <div className="relative flex-1 min-w-0">
-              <Search
-                className="w-4 h-4 text-on-surface-variant absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                aria-hidden="true"
-              />
+          <form onSubmit={handleSearchSubmit} className="flex-1 min-w-0">
+            <div className="relative w-full">
               <input
                 type="search"
-                aria-label="Search"
+                aria-label="Search products"
                 value={searchText}
-                onChange={(e) => setSearchText(e.target.value)}
-                placeholder="Albums, frames, cotton prints, calendars..."
-                className="w-full min-w-0 rounded-full border border-outline-variant bg-surface-container-lowest pl-9 sm:pl-10 pr-2 sm:pr-4 py-2.5 text-[13px] sm:text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                onFocus={() => setSearchOpen(true)}
+                onChange={(e) => {
+                  setSearchText(e.target.value);
+                  setSearchOpen(true);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") setSearchOpen(false);
+                }}
+                placeholder="Search albums, frames, cotton prints..."
+                className="w-full min-w-0 rounded-full border border-outline-variant bg-surface-container-lowest px-4 sm:px-5 py-2.5 text-sm text-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
               />
+              {searchOpen && searchText.trim() && (
+                <div className="absolute left-0 right-0 top-full mt-2 overflow-hidden rounded-2xl border border-outline-variant bg-white text-gray-800 shadow-[0_16px_40px_rgba(0,0,0,0.16)] z-50">
+                  {searchResults.length > 0 ? (
+                    <>
+                      <p className="px-4 pt-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-gray-500">Matching products</p>
+                      {searchResults.map((product) => (
+                        <Link
+                          key={product.id}
+                          href={"/products/" + product.id}
+                          onClick={() => {
+                            setSearchOpen(false);
+                            setSearchText("");
+                          }}
+                          className="flex items-center gap-3 px-4 py-3 text-sm hover:bg-gray-50"
+                        >
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate font-semibold text-gray-900">{product.name}</span>
+                            <span className="block text-xs text-gray-500">{product.category}</span>
+                          </span>
+                          <span className="text-xs font-semibold text-primary">₹{product.price.toLocaleString("en-IN")}</span>
+                        </Link>
+                      ))}
+                    </>
+                  ) : (
+                    <p className="px-4 py-4 text-sm text-gray-600">No matching products found.</p>
+                  )}
+                  <button type="submit" className="w-full border-t border-gray-100 px-4 py-3 text-left text-xs font-semibold text-primary hover:bg-gray-50">
+                    View all results for “{searchText.trim()}”
+                  </button>
+                </div>
+              )}
             </div>
-            <button
-              type="submit"
-              aria-label="Search"
-              title="Search"
-              className="w-10 h-10 shrink-0 rounded-full bg-primary text-on-primary inline-flex items-center justify-center hover:bg-secondary transition-colors cursor-pointer shadow-sm"
-            >
-              <Search className="w-4 h-4" aria-hidden="true" />
-            </button>
           </form>
 
           {/* Categories Dropdown Immediately to the Right of Search Button */}
