@@ -9,7 +9,6 @@ import {
   Heart,
   LogOut,
   Menu,
-  Search,
   ShoppingBag,
   User,
   X,
