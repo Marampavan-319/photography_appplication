@@ -3,7 +3,9 @@ export type CategoryName =
   | "Photo Albums"
   | "Photo Prints"
   | "Wedding Albums"
-  | "Photo Calendars";
+  | "Photo Calendars"
+  | "Journey Books"
+  | "Album Add-ons";
 
 export interface ProductOptionGroup {
   label: string;
@@ -15,6 +17,8 @@ export interface Product {
   name: string;
   category: CategoryName;
   price: number;
+  /** True when the catalogue requires a quotation instead of showing a numeric price. */
+  priceOnRequest?: boolean;
   img: string;
   gallery: string[];
   description: string;
