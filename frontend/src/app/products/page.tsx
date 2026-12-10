@@ -20,7 +20,7 @@ function ProductsContent() {
             Archival Prints, Albums, Frames &amp; Calendars
           </h1>
           <p className="text-sm md:text-base text-on-primary/85 mt-2 max-w-2xl">
-            Browse our 10 handcrafted studio editions across five curated
+            Browse our the standalone products in the current pricing catalogue across five curated
             categories, made to order at our Bengaluru bindery and print lab.
           </p>
         </div>
