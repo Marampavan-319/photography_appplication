@@ -817,7 +817,7 @@ export default function ManufacturerPortalPage() {
                         </div>
                         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant pt-4">
                           <span className="font-headline text-xl font-semibold text-primary tabular-nums">
-                            {formatINR(product.price)}
+                            {product.priceOnRequest ? "Price on Request" : formatINR(product.price)}
                           </span>
                           <button
                             type="button"
