@@ -41,7 +41,7 @@ export function CatalogueBrowser({
         setProductStock(readProductStock());
       } catch {
         setPausedProductIds([]);
-      setProductStock(readProductStock());
+        setProductStock(readProductStock());
       }
     };
     refreshPausedProducts();
