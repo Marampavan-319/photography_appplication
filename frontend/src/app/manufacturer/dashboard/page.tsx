@@ -55,7 +55,6 @@ import {
 type MfgTab =
   | "dashboard"
   | "products"
-  | "stock-history"
   | "orders"
   | "customers"
   | "quality"
@@ -83,6 +82,7 @@ export default function ManufacturerPortalPage() {
   const [stockMovements, setStockMovements] = useState<StockMovement[]>([]);
   const [stockMenuProductId, setStockMenuProductId] = useState<string | null>(null);
   const [stockEditorProductId, setStockEditorProductId] = useState<string | null>(null);
+  const [productSectionView, setProductSectionView] = useState<"catalogue" | "history">("catalogue");
   const [statusNote, setStatusNote] = useState<string | null>(null);
   const [ambassadorApplications, setAmbassadorApplications] = useState<SharedAmbassadorApplication[]>([]);
 
@@ -104,7 +104,7 @@ export default function ManufacturerPortalPage() {
   useEffect(() => {
     // Restore the last selected Manufacturer section after a browser refresh.
     const savedTab = window.localStorage.getItem(MANUFACTURER_ACTIVE_TAB_KEY) as MfgTab | null;
-    const validTabs: MfgTab[] = ["dashboard", "products", "stock-history", "orders", "customers", "quality", "payments", "profile", "ambassadors"];
+    const validTabs: MfgTab[] = ["dashboard", "products", "orders", "customers", "quality", "payments", "profile", "ambassadors"];
     if (savedTab && validTabs.includes(savedTab)) setActiveTab(savedTab);
     refreshPortalData();
     window.addEventListener("mp-portal-data-updated", refreshPortalData);
@@ -218,7 +218,6 @@ export default function ManufacturerPortalPage() {
   const navItems: { key: MfgTab; label: string; icon: React.ElementType }[] = [
     { key: "dashboard", label: "Dashboard", icon: LayoutDashboard },
     { key: "products", label: "Products", icon: Package },
-    { key: "stock-history", label: "Stock History", icon: History },
     { key: "orders", label: "Orders & Production", icon: ClipboardList },
     { key: "customers", label: "Customer Management", icon: Users },
     { key: "quality", label: "Quality & Dispatch", icon: ClipboardCheck },
@@ -555,6 +554,26 @@ export default function ManufacturerPortalPage() {
                 </p>
               </div>
 
+              <div className="flex flex-wrap gap-2 border-b border-outline-variant pb-3">
+                <button
+                  type="button"
+                  onClick={() => setProductSectionView("catalogue")}
+                  aria-pressed={productSectionView === "catalogue"}
+                  className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${productSectionView === "catalogue" ? "bg-primary text-on-primary" : "border border-outline-variant bg-surface-container-lowest text-primary hover:bg-primary-container"}`}
+                >
+                  Products
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setProductSectionView("history")}
+                  aria-pressed={productSectionView === "history"}
+                  className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${productSectionView === "history" ? "bg-primary text-on-primary" : "border border-outline-variant bg-surface-container-lowest text-primary hover:bg-primary-container"}`}
+                >
+                  <History className="h-4 w-4" aria-hidden="true" /> Stock History
+                </button>
+              </div>
+
+              {productSectionView === "catalogue" ? (
               <div className="flex flex-col gap-4">
                 <div className="flex flex-wrap gap-2">
                   <button
@@ -811,12 +830,10 @@ export default function ManufacturerPortalPage() {
                 </div>
               )}
 
+              </div>
+              ) : (
 
-            </section>
-          )}
-
-          {activeTab === "stock-history" && (
-            <section className="flex flex-col gap-5">
+            <div className="flex flex-col gap-5">
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wide text-secondary">Inventory records</p>
@@ -875,6 +892,8 @@ export default function ManufacturerPortalPage() {
                 </div>
               )}
               <p className="text-xs text-on-surface-variant">This history records manual stock adjustments made in this browser. It does not include automatic deductions from customer orders.</p>
+            </div>
+              )}
             </section>
           )}
 
