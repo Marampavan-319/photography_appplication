@@ -26,6 +26,10 @@ import {
   PauseCircle,
   PlayCircle,
   Wallet,
+  Boxes,
+  Plus,
+  Minus,
+  History,
 } from "lucide-react";
 import { CATEGORIES, PRODUCTS, formatINR } from "@/data/catalogue";
 import {
@@ -37,6 +41,11 @@ import {
   readApprovedAmbassadors,
   rejectAmbassadorApplication,
   setAmbassadorAccountStatus,
+  readProductStock,
+  adjustProductStock,
+  listStockMovements,
+  type ProductStock,
+  type StockMovement,
   type ManufacturerCustomer,
   type ManufacturerOrder,
   type SharedAmbassadorApplication,
@@ -67,6 +76,10 @@ export default function ManufacturerPortalPage() {
   const [productQuery, setProductQuery] = useState("");
   const [productSort, setProductSort] = useState("featured");
   const [pausedProductIds, setPausedProductIds] = useState<string[]>([]);
+  const [productStock, setProductStock] = useState<ProductStock>({});
+  const [stockAdjustments, setStockAdjustments] = useState<Record<string, string>>({});
+  const [stockReasons, setStockReasons] = useState<Record<string, string>>({});
+  const [stockMovements, setStockMovements] = useState<StockMovement[]>([]);
   const [statusNote, setStatusNote] = useState<string | null>(null);
   const [ambassadorApplications, setAmbassadorApplications] = useState<SharedAmbassadorApplication[]>([]);
 
@@ -75,6 +88,8 @@ export default function ManufacturerPortalPage() {
     setCustomers(listManufacturerCustomers());
     setAmbassadorApplications(readApplications());
     setApprovedAmbassadors(readApprovedAmbassadors());
+    setProductStock(readProductStock());
+    setStockMovements(listStockMovements());
     try {
       const paused = window.localStorage.getItem(PAUSED_PRODUCTS_KEY);
       setPausedProductIds(paused ? JSON.parse(paused) as string[] : []);
@@ -111,6 +126,33 @@ export default function ManufacturerPortalPage() {
     } catch {
       setStatusNote("Unable to save this product availability change in this browser.");
     }
+  }
+
+
+  function updateProductStock(productId: string, direction: "add" | "reduce") {
+    const quantity = Number(stockAdjustments[productId]);
+    if (!Number.isInteger(quantity) || quantity <= 0) {
+      setStatusNote("Enter a whole-number quantity greater than zero.");
+      return;
+    }
+
+    const change = direction === "add" ? quantity : -quantity;
+    const result = adjustProductStock(
+      productId,
+      change,
+      stockReasons[productId] || (direction === "add" ? "New stock received" : "Manual stock reduction")
+    );
+    if (!result.ok) {
+      setStatusNote(result.error);
+      return;
+    }
+
+    setProductStock(result.stock);
+    setStockMovements(listStockMovements());
+    setStockAdjustments((current) => ({ ...current, [productId]: "" }));
+    setStockReasons((current) => ({ ...current, [productId]: "" }));
+    const product = PRODUCTS.find((item) => item.id === productId);
+    setStatusNote(`${product?.name || "Product"} stock ${direction === "add" ? "increased" : "reduced"} by ${quantity}. New available stock: ${result.movement.newQuantity}.`);
   }
 
   function updateAmbassadorApplication(id: string, status: "Approved" | "Rejected") {
