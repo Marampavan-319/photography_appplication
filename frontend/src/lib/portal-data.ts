@@ -256,6 +256,27 @@ const DEMO_PRODUCT_STOCK: ProductStock = {
   "mp-pa-02": 20,
   "mp-pp-02": 40,
   "mp-pc-02": 15,
+  // Demo-only starting quantities for the newly transcribed catalogue items.
+  "mm-album-a4-80": 10,
+  "mm-album-a4-100": 10,
+  "mm-album-a4-150": 10,
+  "mm-album-a4-200": 10,
+  "mm-album-a3-premium-80": 10,
+  "mm-album-a3-premium-100": 10,
+  "mm-album-a3-premium-150": 10,
+  "mm-album-a3-premium-200": 10,
+  "mm-album-signature-80": 10,
+  "mm-album-signature-100": 10,
+  "mm-album-signature-150": 10,
+  "mm-album-signature-200": 10,
+  "mm-frame-12x8": 10,
+  "mm-frame-12x18": 10,
+  "mm-calendar-3-page": 10,
+  "mm-calendar-6-page": 10,
+  "mm-polaroid-10": 10,
+  "mm-journey-book": 10,
+  "mm-addon-mixing-sheets": 10,
+  "mm-addon-suitcase-album": 10,
 };
 
 export function readProductStock(): ProductStock {
