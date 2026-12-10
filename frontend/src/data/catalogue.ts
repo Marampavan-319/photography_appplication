@@ -9,38 +9,6 @@ import type {
   SavedAddress,
 } from "@/types/store";
 
-export const CATEGORIES: {
-  name: CategoryName;
-  subtitle: string;
-  img: string;
-}[] = [
-  {
-    name: "Photo Frames",
-    subtitle: "Walnut & brushed brass",
-    img: "/images/cat_photo_frames.jpg",
-  },
-  {
-    name: "Photo Albums",
-    subtitle: "Layflat linen keepsakes",
-    img: "/images/cat_photo_albums.jpg",
-  },
-  {
-    name: "Photo Prints",
-    subtitle: "310gsm cotton rag prints",
-    img: "/images/cat_photo_prints.jpg",
-  },
-  {
-    name: "Wedding Albums",
-    subtitle: "Mulberry silk & velvet",
-    img: "/images/cat_wedding_albums.jpg",
-  },
-  {
-    name: "Photo Calendars",
-    subtitle: "Brass easel & wall sets",
-    img: "/images/cat_photo_calendars.jpg",
-  },
-];
-
 export { PRODUCTS, CATEGORIES } from "@/data/catalogue-session1";
 import { PRODUCTS } from "@/data/catalogue-session1";
 
