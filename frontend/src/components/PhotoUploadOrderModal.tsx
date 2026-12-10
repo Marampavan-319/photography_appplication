@@ -106,7 +106,7 @@ function PhotoUploadOrderModalInner({
                 {product.name}
               </h3>
               <p className="font-title text-sm font-semibold text-primary tabular-nums mt-0.5">
-                {formatINR(product.price)}
+                {product.priceOnRequest ? "Price on Request" : formatINR(product.price)}
               </p>
             </div>
           </div>
