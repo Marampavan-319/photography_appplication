@@ -2,8 +2,7 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
-import { ArrowLeft, Factory, ShieldCheck } from "lucide-react";
+import { Factory, ShieldCheck } from "lucide-react";
 
 export default function ManufacturerAuthPage() {
   const router = useRouter();
@@ -41,10 +40,7 @@ export default function ManufacturerAuthPage() {
 
   return (
     <main className="flex-1 w-full max-w-xl mx-auto px-4 py-12">
-      <Link href="/manufacturer" className="inline-flex items-center gap-2 text-sm font-semibold text-secondary hover:text-primary">
-        <ArrowLeft className="w-4 h-4" aria-hidden="true" /> Back to Manufacturer Landing Page
-      </Link>
-      <div className="mb-7 mt-8 text-center">
+      <div className="mb-7 mt-2 text-center">
         <span className="mx-auto mb-4 inline-flex h-14 w-14 items-center justify-center rounded-full bg-primary-container text-primary">
           <Factory className="h-7 w-7" aria-hidden="true" />
         </span>
