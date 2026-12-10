@@ -76,7 +76,7 @@ export function ProductCard({ product }: ProductCardProps) {
 
             <div className="flex items-center justify-between pt-2">
               <p className="font-title text-xl font-semibold text-primary tabular-nums">
-                {formatINR(product.price)}
+                {product.priceOnRequest ? "Price on Request" : formatINR(product.price)}
               </p>
               <span className="inline-flex items-center gap-1 text-xs font-semibold text-on-surface-variant">
                 <Star
@@ -94,11 +94,11 @@ export function ProductCard({ product }: ProductCardProps) {
           <button
             type="button"
             onClick={() => setUploadModalOpen(true)}
-            disabled={outOfStock}
+            disabled={outOfStock || product.priceOnRequest}
             className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full bg-primary text-on-primary font-label text-xs font-semibold hover:bg-secondary transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
           >
             <ShoppingBag className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>{outOfStock ? "Out of Stock" : "Add to Cart"}</span>
+            <span>{outOfStock ? "Out of Stock" : product.priceOnRequest ? "Quote Required" : "Add to Cart"}</span>
           </button>
 
           <button
