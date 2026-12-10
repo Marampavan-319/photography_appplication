@@ -55,6 +55,7 @@ import {
 type MfgTab =
   | "dashboard"
   | "products"
+  | "stock-history"
   | "orders"
   | "customers"
   | "quality"
@@ -103,7 +104,7 @@ export default function ManufacturerPortalPage() {
   useEffect(() => {
     // Restore the last selected Manufacturer section after a browser refresh.
     const savedTab = window.localStorage.getItem(MANUFACTURER_ACTIVE_TAB_KEY) as MfgTab | null;
-    const validTabs: MfgTab[] = ["dashboard", "products", "orders", "customers", "quality", "payments", "profile", "ambassadors"];
+    const validTabs: MfgTab[] = ["dashboard", "products", "stock-history", "orders", "customers", "quality", "payments", "profile", "ambassadors"];
     if (savedTab && validTabs.includes(savedTab)) setActiveTab(savedTab);
     refreshPortalData();
     window.addEventListener("mp-portal-data-updated", refreshPortalData);
@@ -217,6 +218,7 @@ export default function ManufacturerPortalPage() {
   const navItems: { key: MfgTab; label: string; icon: React.ElementType }[] = [
     { key: "dashboard", label: "Dashboard", icon: LayoutDashboard },
     { key: "products", label: "Products", icon: Package },
+    { key: "stock-history", label: "Stock History", icon: History },
     { key: "orders", label: "Orders & Production", icon: ClipboardList },
     { key: "customers", label: "Customer Management", icon: Users },
     { key: "quality", label: "Quality & Dispatch", icon: ClipboardCheck },
@@ -809,33 +811,70 @@ export default function ManufacturerPortalPage() {
                 </div>
               )}
 
-              <section className="rounded-2xl border border-outline-variant bg-surface-container-lowest p-5 shadow-sm">
-                <div className="flex items-center gap-2">
-                  <History className="h-5 w-5 text-primary" aria-hidden="true" />
-                  <h3 className="font-headline text-xl font-semibold text-primary">Recent stock activity</h3>
+
+            </section>
+          )}
+
+          {activeTab === "stock-history" && (
+            <section className="flex flex-col gap-5">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-secondary">Inventory records</p>
+                  <h2 className="mt-1 font-headline text-2xl font-semibold text-primary">Stock History</h2>
+                  <p className="mt-1 text-sm text-on-surface-variant">Review every stock addition and reduction made from the Manufacturer portal, including the reason and resulting balance.</p>
                 </div>
-                {stockMovements.length === 0 ? (
-                  <p className="mt-3 text-sm text-on-surface-variant">No stock changes recorded yet. Add or reduce stock to create the first activity entry.</p>
-                ) : (
-                  <div className="mt-4 divide-y divide-outline-variant">
-                    {stockMovements.slice(0, 8).map((movement) => {
+                <div className="rounded-xl border border-outline-variant bg-surface-container-lowest px-4 py-3">
+                  <p className="text-xs font-semibold text-on-surface-variant">Recorded changes</p>
+                  <p className="mt-1 font-headline text-2xl font-semibold text-primary tabular-nums">{stockMovements.length}</p>
+                </div>
+              </div>
+
+              {stockMovements.length === 0 ? (
+                <div className="rounded-2xl border border-dashed border-outline-variant bg-surface-container-lowest px-6 py-14 text-center">
+                  <History className="mx-auto h-9 w-9 text-primary" aria-hidden="true" />
+                  <h3 className="mt-3 font-headline text-xl font-semibold text-primary">No stock history yet</h3>
+                  <p className="mt-1 text-sm text-on-surface-variant">Stock changes will appear here after you add or reduce a product's quantity.</p>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("products")}
+                    className="mt-4 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-on-primary hover:bg-secondary"
+                  >
+                    Go to Products
+                  </button>
+                </div>
+              ) : (
+                <div className="overflow-hidden rounded-2xl border border-outline-variant bg-surface-container-lowest shadow-sm">
+                  <div className="hidden grid-cols-[minmax(0,1.5fr)_minmax(100px,0.7fr)_minmax(110px,0.8fr)_minmax(130px,1fr)] gap-4 border-b border-outline-variant bg-surface-container-low px-5 py-3 text-xs font-semibold uppercase tracking-wide text-on-surface-variant md:grid">
+                    <span>Product / Reason</span>
+                    <span>Change</span>
+                    <span>Stock balance</span>
+                    <span>Date &amp; Time</span>
+                  </div>
+                  <div className="divide-y divide-outline-variant">
+                    {stockMovements.map((movement) => {
                       const item = PRODUCTS.find((product) => product.id === movement.productId);
                       return (
-                        <div key={movement.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                        <article key={movement.id} className="grid grid-cols-1 gap-2 px-5 py-4 md:grid-cols-[minmax(0,1.5fr)_minmax(100px,0.7fr)_minmax(110px,0.8fr)_minmax(130px,1fr)] md:items-center md:gap-4">
                           <div className="min-w-0">
                             <p className="text-sm font-semibold text-primary">{item?.name || movement.productId}</p>
-                            <p className="text-xs text-on-surface-variant">{movement.reason} · {new Date(movement.createdAt).toLocaleString()}</p>
+                            <p className="mt-1 text-xs text-on-surface-variant">{movement.reason || "No reason provided"}</p>
                           </div>
-                          <div className="text-right">
-                            <p className={`text-sm font-semibold tabular-nums ${movement.change > 0 ? "text-primary" : "text-error"}`}>{movement.change > 0 ? "+" : ""}{movement.change} units</p>
-                            <p className="text-xs text-on-surface-variant">{movement.previousQuantity} → {movement.newQuantity} available</p>
+                          <div>
+                            <span className="text-xs text-on-surface-variant md:hidden">Quantity change: </span>
+                            <span className={`text-sm font-semibold tabular-nums ${movement.change > 0 ? "text-primary" : "text-error"}`}>{movement.change > 0 ? "+" : ""}{movement.change} units</span>
                           </div>
-                        </div>
+                          <div>
+                            <span className="text-xs text-on-surface-variant md:hidden">Previous → New: </span>
+                            <span className="text-sm font-medium tabular-nums text-on-surface">{movement.previousQuantity} → {movement.newQuantity}</span>
+                          </div>
+                          <p className="text-xs text-on-surface-variant">{new Date(movement.createdAt).toLocaleString("en-IN")}</p>
+                        </article>
                       );
                     })}
                   </div>
-                )}
-              </section>
+                </div>
+              )}
+              <p className="text-xs text-on-surface-variant">This history records manual stock adjustments made in this browser. It does not include automatic deductions from customer orders.</p>
             </section>
           )}
 
