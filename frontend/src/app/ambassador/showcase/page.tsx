@@ -128,7 +128,7 @@ export default function AmbassadorShowcasePage() {
                   <Link href={`/ambassador/showcase/${product.id}`} className="mt-3 font-headline text-xl font-semibold text-primary hover:text-secondary">{product.name}</Link>
                   <p className="mt-2 flex-1 text-sm leading-relaxed text-on-surface-variant">{product.description}</p>
                   <div className="mt-5 flex items-center justify-between gap-3 border-t border-outline-variant pt-4">
-                    <span className="font-headline text-xl font-semibold text-primary">{formatINR(product.price)}</span>
+                    <span className="font-headline text-xl font-semibold text-primary">{product.priceOnRequest ? "Price on Request" : formatINR(product.price)}</span>
                     <Link href={`/ambassador/showcase/${product.id}`} className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-on-primary hover:bg-secondary">View Details</Link>
                   </div>
                 </div>
