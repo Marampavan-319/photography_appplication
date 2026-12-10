@@ -131,11 +131,11 @@ export default function ManufacturerPortalPage() {
   }
 
 
-  function updateProductStock(productId: string, direction: "add" | "reduce") {
+  function updateProductStock(productId: string, direction: "add" | "reduce"): boolean {
     const quantity = Number(stockAdjustments[productId]);
     if (!Number.isInteger(quantity) || quantity <= 0) {
       setStatusNote("Enter a whole-number quantity greater than zero.");
-      return;
+      return false;
     }
 
     const change = direction === "add" ? quantity : -quantity;
@@ -146,7 +146,7 @@ export default function ManufacturerPortalPage() {
     );
     if (!result.ok) {
       setStatusNote(result.error);
-      return;
+      return false;
     }
 
     setProductStock(result.stock);
@@ -155,6 +155,7 @@ export default function ManufacturerPortalPage() {
     setStockReasons((current) => ({ ...current, [productId]: "" }));
     const product = PRODUCTS.find((item) => item.id === productId);
     setStatusNote(`${product?.name || "Product"} stock ${direction === "add" ? "increased" : "reduced"} by ${quantity}. New available stock: ${result.movement.newQuantity}.`);
+    return true;
   }
 
   function updateAmbassadorApplication(id: string, status: "Approved" | "Rejected") {
@@ -745,8 +746,7 @@ export default function ManufacturerPortalPage() {
                                 <button
                                   type="button"
                                   onClick={() => {
-                                    updateProductStock(product.id, "add");
-                                    setStockEditorProductId(null);
+                                    if (updateProductStock(product.id, "add")) setStockEditorProductId(null);
                                   }}
                                   className="inline-flex items-center justify-center gap-1.5 rounded-full bg-primary px-3 py-2.5 text-xs font-semibold text-on-primary hover:bg-secondary"
                                 >
@@ -755,8 +755,7 @@ export default function ManufacturerPortalPage() {
                                 <button
                                   type="button"
                                   onClick={() => {
-                                    updateProductStock(product.id, "reduce");
-                                    setStockEditorProductId(null);
+                                    if (updateProductStock(product.id, "reduce")) setStockEditorProductId(null);
                                   }}
                                   disabled={(productStock[product.id] ?? 0) === 0}
                                   className="inline-flex items-center justify-center gap-1.5 rounded-full border border-error/40 px-3 py-2.5 text-xs font-semibold text-error hover:bg-error-container/40 disabled:cursor-not-allowed disabled:opacity-40"
