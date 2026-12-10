@@ -13,7 +13,7 @@ import {
   ORDER_STAGES,
   getProductById,
 } from "@/data/catalogue";
-import { isProductPaused } from "@/lib/portal-data";
+import { isProductPaused, readProductStock } from "@/lib/portal-data";
 import { seedDemoDataset } from "@/lib/demo-seed";
 import type {
   CartItem,
@@ -419,10 +419,30 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       uploadedPhoto?: UploadedCustomerPhoto
     ): { ok: boolean; error?: string } => {
       if (isProductPaused(product.id)) {
-        const error = "This product is temporarily unavailable. Please choose another product.";
+        const error = "This product is temporarily unavailable. Please choose another product."; 
         showToast(error, "error");
         return { ok: false, error };
       }
+
+      // Check inventory for every add-to-cart entry point, including the quick-order modal.
+      const availableStock = readProductStock()[product.id] ?? 0;
+      const alreadyInCart = cart
+        .filter((item) => item.productId === product.id)
+        .reduce((total, item) => total + item.qty, 0);
+      if (availableStock <= 0) {
+        const error = "This product is currently out of stock."; 
+        showToast(error, "error");
+        return { ok: false, error };
+      }
+      if (!Number.isInteger(qty) || qty < 1 || alreadyInCart + qty > availableStock) {
+        const remaining = Math.max(0, availableStock - alreadyInCart);
+        const error = remaining > 0
+          ? "Only " + remaining + " more unit(s) can be added to your cart."
+          : "You already have the available stock quantity in your cart."; 
+        showToast(error, "error");
+        return { ok: false, error };
+      }
+
       if (!uploadedPhoto || !uploadedPhoto.dataUrl) {
         const error =
           "Please upload your photo before adding this product to cart.";
@@ -480,7 +500,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       showToast(`Added ${product.name} with your photo to Shopping Cart.`);
       return { ok: true };
     },
-    [accountEmail, showToast]
+    [accountEmail, cart, showToast]
   );
 
   const moveWishlistToCart = useCallback(
