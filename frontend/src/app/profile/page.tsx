@@ -64,7 +64,6 @@ function ProfileInner({ initialTab }: { initialTab: ProfileTab }) {
     updateAddress,
     deleteAddress,
     setDefaultAddress,
-    advanceOrderStage,
     getCustomerApplicationStatus,
     markNotificationsReadForEmail,
     logout,
@@ -425,19 +424,14 @@ function ProfileInner({ initialTab }: { initialTab: ProfileTab }) {
 
                   {/* 8-Stage Horizontal Order Tracking Progress */}
                   <div className="py-5">
-                    <div className="flex items-center justify-between mb-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
                       <p className="font-label text-xs font-semibold text-secondary uppercase tracking-wider">
                         8-Stage Studio Production &amp; Delivery Tracking
                       </p>
-                      {order.stageIndex < ORDER_STAGES.length - 1 && (
-                        <button
-                          type="button"
-                          onClick={() => advanceOrderStage(order.id)}
-                          className="text-xs font-label font-semibold text-primary underline hover:text-secondary cursor-pointer"
-                        >
-                          Simulate Next Stage →
-                        </button>
-                      )}
+                      <span className="inline-flex items-center gap-1.5 text-xs text-on-surface-variant">
+                        <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                        Status updates are managed by the Manufacturer
+                      </span>
                     </div>
 
                     <ol className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
