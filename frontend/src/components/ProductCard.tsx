@@ -58,7 +58,7 @@ export function ProductCard({ product }: ProductCardProps) {
                     : "bg-primary-container text-secondary"
                 }`}
               >
-                {product.availability}
+                {outOfStock ? "Out of Stock" : product.availability}
               </span>
             </div>
 
@@ -92,7 +92,8 @@ export function ProductCard({ product }: ProductCardProps) {
           <button
             type="button"
             onClick={() => setUploadModalOpen(true)}
-            className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full bg-primary text-on-primary font-label text-xs font-semibold hover:bg-secondary transition-colors cursor-pointer"
+            disabled={outOfStock}
+            className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full bg-primary text-on-primary font-label text-xs font-semibold hover:bg-secondary transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
           >
             <ShoppingBag className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{outOfStock ? "Out of Stock" : "Add to Cart"}</span>
