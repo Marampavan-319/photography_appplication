@@ -26,7 +26,7 @@ export default function AmbassadorShowcasePage() {
         setProductStock(readProductStock());
       } catch {
         setPausedProductIds([]);
-      setProductStock(readProductStock());
+        setProductStock(readProductStock());
       }
     };
     refreshPausedProducts();
