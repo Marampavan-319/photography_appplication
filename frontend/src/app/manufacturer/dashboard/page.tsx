@@ -105,7 +105,8 @@ export default function ManufacturerPortalPage() {
     // Restore the last selected Manufacturer section after a browser refresh.
     const savedTab = window.localStorage.getItem(MANUFACTURER_ACTIVE_TAB_KEY) as MfgTab | null;
     const validTabs: MfgTab[] = ["dashboard", "products", "orders", "customers", "quality", "payments", "profile", "ambassadors"];
-    if (savedTab && validTabs.includes(savedTab)) setActiveTab(savedTab);
+    if (savedTab === "stock-history") setActiveTab("products");
+    else if (savedTab && validTabs.includes(savedTab)) setActiveTab(savedTab);
     refreshPortalData();
     window.addEventListener("mp-portal-data-updated", refreshPortalData);
     window.addEventListener("storage", refreshPortalData);
@@ -853,7 +854,7 @@ export default function ManufacturerPortalPage() {
                   <p className="mt-1 text-sm text-on-surface-variant">Stock changes will appear here after you add or reduce a product's quantity.</p>
                   <button
                     type="button"
-                    onClick={() => setActiveTab("products")}
+                    onClick={() => setProductSectionView("catalogue")}
                     className="mt-4 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-on-primary hover:bg-secondary"
                   >
                     Go to Products
