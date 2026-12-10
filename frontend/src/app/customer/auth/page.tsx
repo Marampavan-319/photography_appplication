@@ -68,14 +68,14 @@ export default function CustomerAuthPage() {
       if (!res.ok) {
         setLoginError(res.error || "Unable to sign in.");
       } else {
-        router.push("/profile");
+        router.replace("/");
       }
     }, 250);
   }
 
   function handleDemoLogin() {
     loginDemo();
-    router.push("/profile");
+    router.replace("/");
   }
 
   function handleForgotSubmit(e: React.FormEvent) {
@@ -109,7 +109,7 @@ export default function CustomerAuthPage() {
       if (!res.ok) {
         setRegError(res.error || "Please review your registration details.");
       } else {
-        router.push("/profile");
+        router.replace("/");
       }
     }, 250);
   }
