@@ -63,7 +63,7 @@ The current frontend is a demonstration application. Some authentication, cart, 
 |---|---|---|
 | Customer | Public website; current customer authentication includes `/customer/auth`, with legacy `/auth` redirect | Public browsing; customer authentication for private account features and ordering |
 | Ambassador | Separate restricted login; current frontend route `/ambassador/auth`; original requirements also refer to `/ambassador/login` | Approved and active ambassadors |
-| Manufacturer | Separate restricted login at `/manufacturer/login`; legacy `/manufacturer/auth` redirect | Authorized manufacturer personnel |
+| Manufacturer | Separate restricted login at `/manufacturer/login` | Authorized manufacturer personnel |
 
 Route names in the original product overview were illustrative. Compatibility redirects may exist; preserve working links when changing routes.
 
