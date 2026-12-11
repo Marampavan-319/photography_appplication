@@ -306,9 +306,19 @@ export default function ManufacturerPortalPage() {
             type="button"
             onClick={async () => {
               setMobileOpen(false);
-              await fetch("/api/manufacturer/logout", { method: "POST" });
-              router.replace("/manufacturer/login");
-              router.refresh();
+              try {
+                const response = await fetch("/api/manufacturer/logout", {
+                  method: "POST",
+                  cache: "no-store",
+                });
+                if (!response.ok) {
+                  setStatusNote("Unable to log out. Please try again.");
+                  return;
+                }
+                window.location.replace("/manufacturer/login");
+              } catch {
+                setStatusNote("Unable to connect while logging out. Please try again.");
+              }
             }}
             className="flex w-full items-center gap-3 rounded-xl px-3 py-3.5 text-left text-sm font-semibold text-on-surface-variant transition-colors hover:bg-primary-container hover:text-primary"
           >
