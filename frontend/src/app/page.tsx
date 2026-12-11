@@ -383,7 +383,7 @@ export default function StorefrontHomePage() {
                 Mindful Photography and introduce our collections to your community.
               </p>
               <Link
-                href="/ambassador/request"
+                href="/apply-ambassador"
                 className="mt-7 inline-flex items-center gap-2 rounded-full bg-gold-shimmer px-7 py-3.5 font-label text-sm font-semibold text-on-tertiary shadow-md transition-opacity hover:opacity-95"
               >
                 Apply to Become an Ambassador
